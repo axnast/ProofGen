@@ -28,7 +28,9 @@ Combines all machine-verified proofs for WOWII Conjecture 84:
 7. `conjecture84_isTree` (`G.IsTree`)
 8. `two_mul_rad_le_tree_of_leaf_ecc` (leaf `u` with neighbor `v` and `2 * rad - 2 ≤ ecc(v)`)
 9. `conjecture84_rad_ge_four_of_ecc_eq_two_mul_rad_sub_three` (`ecc(v) = 2 * rad - 3`)
-10. `rad_le_diam_sub_one_of_rad_ge_two` (`G.minDegree = 1`, `2 ≤ rad` ⇒ `rad + 1 ≤ diam`)
+
+`conjecture84` exposes the unconditional proof (`conjecture84_unconditional` from
+`ProofGen.Conjecture84CutVertex`).
 -/
 
 @[expose] public section

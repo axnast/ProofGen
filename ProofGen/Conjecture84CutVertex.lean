@@ -9,7 +9,7 @@ Copyright (c) 2026 ProofGen contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 
 This file adapts, for the definitions of `ProofGen.Conjecture84`, the Lean 4
-formalization `wowii84-lean` (Apache-2.0) of
+formalization `ProblemHunter/wowii84-lean` (Apache-2.0) of
 
   Jonas J. Gebendorfer, *Induced trees in graphs with a cut vertex:
   A proof of Written on the Wall II, Conjecture 84*, manuscript (2026).
@@ -34,7 +34,7 @@ contradiction with a minimal counterexample, which is reduced to a `2`-connected
 core with pendant paths of common positive length; an induced path of the core
 is then lifted to an induced tree of the whole graph.
 
-The proof is a port of `wowii84-lean` (Apache-2.0) to Lean 4.36 and to the
+The proof is a port of `ProblemHunter/wowii84-lean` (Apache-2.0) to Lean 4.36 and to the
 definitions in `ProofGen.Conjecture84`.
 -/
 
@@ -46,7 +46,6 @@ set_option linter.unusedSimpArgs false
 set_option linter.style.haveILetI false
 set_option linter.style.longLine false
 set_option linter.style.header false
-set_option maxSynthPendingDepth 3
 
 @[expose] public section
 
@@ -136,7 +135,7 @@ lemma two_mul_radius_le_largestInducedTreeSize_of_isTree {G : SimpleGraph α}
   rw [largestInducedTreeSize_eq_card_of_isTree hG]
   exact two_mul_radius_le_card hG.connected
 
-/-! ## 3. A radius drop produces a centre with a unique farthest vertex -/
+/-! ## 4. A radius drop produces a centre with a unique farthest vertex -/
 
 /-- A strict radius decrease on deletion produces a center with a unique farthest vertex. -/
 lemma radius_drop_witness {G : SimpleGraph α} (hG : G.Connected) (x : α)
@@ -197,7 +196,7 @@ lemma radius_drop_witness {G : SimpleGraph α} (hG : G.Connected) (x : α)
     simpa only [hzx] using hdz
   exact ⟨c, hcx, heq, hdistxeq, hother⟩
 
-/-! ## 4. Induced trees from geodesics -/
+/-! ## 5. Induced trees from geodesics -/
 
 /-- A geodesic meeting an induced tree only at its end attaches without creating a cycle
 when every edge from the new vertices to the tree ends at that common vertex. -/
@@ -338,7 +337,7 @@ lemma geodesic_branches_bound {G : SimpleGraph α} (hG : G.Connected)
   rw [Finset.card_union, hcardp, hcardq, hinterset, Finset.card_singleton] at hbound
   omega
 
-/-! ## 5. The cut-vertex decomposition -/
+/-! ## 6. The cut-vertex decomposition -/
 
 /-- After removing the initial vertex of a geodesic, its remaining vertices still reach
 the endpoint in the deletion graph. -/
@@ -555,7 +554,7 @@ lemma not_connected_induce_delete_of_separated_pair {G : SimpleGraph α}
   intro hconn
   exact hsep ((hconn a' b').map f)
 
-/-! ## 6. Two-side reduction at a cut vertex -/
+/-! ## 7. Two-side reduction at a cut vertex -/
 
 /-- In a minimal counterexample, every cut vertex has one whole side and a shallower
 geodesic as its other side. -/
@@ -645,7 +644,7 @@ lemma cut_vertex_two_side_reduction {G : SimpleGraph α} (hG : G.Connected)
   have hz : z ∈ U := hUeq ▸ Set.mem_univ z
   exact hz
 
-/-! ## 7. Cycles, cores and induced subgraphs -/
+/-! ## 8. Cycles, cores and induced subgraphs -/
 
 /-- A proper prefix of a path does not contain its terminal vertex. -/
 lemma end_not_mem_takeUntil {G : SimpleGraph α} {u v z : α} (p : G.Walk u v)
@@ -1135,7 +1134,7 @@ lemma shallow_geodesic_meets_core {G : SimpleGraph α} (hG : G.Connected)
   · exact hzc heq
   · exact hsep (haz.trans hzb)
 
-/-! ## 8. Pendant geodesics attached to a core -/
+/-! ## 9. Pendant geodesics attached to a core -/
 
 /-- Geodesics attached to a core, with no edges leaving their positive tails. -/
 structure PendantGeodesics (G : SimpleGraph α) (K : Finset α) where
@@ -1656,7 +1655,7 @@ lemma lift_induced_tree (hG : G.Connected) (L : ℕ)
 
 end PendantGeodesics
 
-/-! ## 9. The cut-vertex theorem -/
+/-! ## 10. The cut-vertex theorem -/
 
 /-- A geodesic plus one vertex: the vertices of a geodesic form an induced tree. -/
 lemma dist_add_one_le_largestInducedTreeSize {G : SimpleGraph α} {u v : α}
@@ -1811,7 +1810,7 @@ theorem two_mul_rad_le_largestInducedTreeSize_of_cut_vertex
   have h := two_mul_radius_le_largestInducedTreeSize_of_cut_vertex_mathlib G hconn hcut
   rwa [← radius_eq_simpleGraph_radius G] at h
 
-/-! ## 10. WOWII Conjecture 84, unconditionally -/
+/-! ## 11. WOWII Conjecture 84, unconditionally -/
 
 /-- **WOWII Conjecture 84**: for every finite simple connected graph `G` on a
 nontrivial vertex type with positive minimum degree,
