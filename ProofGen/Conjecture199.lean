@@ -499,4 +499,51 @@ theorem conjecture199_of_kappa_le_one (G : SimpleGraph α) [Nontrivial α]
     ∃ a b : α, ∃ p : G.Walk a b, p.IsHamiltonian :=
   conjecture199_of_tree_le_three G hconn (by omega)
 
+/-! ## Comparison with the upstream definition -/
+
+/-- The vertex-connectivity definition used by upstream `formal-conjectures`
+(`FormalConjecturesForMathlib/Combinatorics/SimpleGraph/Connectivity.lean`):
+the `if` is guarded by `card V ≤ 1` instead of `G.Connected`. -/
+noncomputable def upstreamVertexConnectivity (G : SimpleGraph α) : ℕ :=
+  if Fintype.card α ≤ 1 then 0 else
+    sInf {k : ℕ | ∃ S : Finset α, S.card = k ∧
+      (¬ (G.induce (S : Set α)ᶜ).Connected ∨ S.card = Fintype.card α - 1)}
+
+/-- `vertexConnectivity` agrees with the upstream definition
+`upstreamVertexConnectivity`. -/
+theorem vertexConnectivity_eq_upstream (G : SimpleGraph α) :
+    vertexConnectivity G = upstreamVertexConnectivity G := by
+  classical
+  unfold vertexConnectivity upstreamVertexConnectivity
+  by_cases hconn : G.Connected
+  · rw [ite_eq_left hconn]
+    by_cases hcard : Fintype.card α ≤ 1
+    · rw [ite_eq_left hcard]
+      have hnonempty : Nonempty α := hconn.nonempty
+      have hcard1 : Fintype.card α = 1 := by
+        have := Fintype.card_pos_iff.mpr hnonempty
+        omega
+      have h0 : (0 : ℕ) ∈ {k : ℕ | ∃ S : Finset α, S.card = k ∧
+          (¬ (G.induce (S : Set α)ᶜ).Connected ∨ S.card = Fintype.card α - 1)} := by
+        refine ⟨∅, by simp, ?_⟩
+        right
+        simp [hcard1]
+      simpa using Nat.sInf_le h0
+    · rw [ite_eq_right hcard]
+  · rw [ite_eq_right hconn]
+    by_cases hcard : Fintype.card α ≤ 1
+    · rw [ite_eq_left hcard]
+    · rw [ite_eq_right hcard]
+      have h0 : (0 : ℕ) ∈ {k : ℕ | ∃ S : Finset α, S.card = k ∧
+          (¬ (G.induce (S : Set α)ᶜ).Connected ∨ S.card = Fintype.card α - 1)} := by
+        refine ⟨∅, by simp, ?_⟩
+        left
+        rw [Finset.coe_empty]
+        have hiso : G.induce (Set.univ : Set α) ≃g G :=
+          ⟨Equiv.Set.univ α, by intro a b; rfl⟩
+        have hcompl : ((∅ : Set α)ᶜ) = Set.univ := Set.compl_empty
+        rw [hcompl]
+        exact hiso.connected_iff.not.mpr hconn
+      exact le_antisymm (Nat.zero_le _) (Nat.sInf_le h0)
+
 end ProofGen.Conjecture199
