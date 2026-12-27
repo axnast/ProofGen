@@ -55,6 +55,10 @@ Unconditional proof: `ProofGen.Conjecture84.conjecture84 : Conjecture84Statement
 in `ProofGen/Conjecture84/Conjecture84Main.lean` (line 111). Everything in this
 folder predates or is subsumed by that proof.
 
+Paper: `findings/conjecture84/conjecture84.pdf` (TeX source alongside; Rajveersinh
+Pardeshi & Ayan Asthana, 7 pp., Dec 2026) — the unconditional proof with a
+Lean-formalization-status section.
+
 ### Machine-checked subcases referenced by the notes
 
 | File | Content | Lean artifact |
@@ -193,6 +197,9 @@ all nonsquarefree `n ≠ 4`. Lemmas 1–4 and the Bertrand case (`4 ∣ n ∨ 9 
 are proved unconditionally in `ProofGen/A182750/`; the full conjecture is proved
 from explicit `NaguraHypothesis` and `DusartHypothesis` `Prop` hypotheses.
 
+Paper: `findings/a182750/a182750.pdf` (TeX source alongside; Rajveersinh
+Pardeshi & Ayan Asthana, 8 pp., Dec 2026).
+
 | File(s) | Content | Status |
 |---|---|---|
 | `findings/a182750/README.md` | Problem overview, theorem inventory, and reproduction commands. | Live index |
@@ -246,6 +253,72 @@ Exterior-algebraic and interlacing-involution proofs of the Generalized Window-I
 |---|---|---|
 | `findings/shah_kiselev_wronskian/README.md` | Problem overview, Lean inventory, honest scope, reproduction commands. | Live index |
 | `findings/shah_kiselev_wronskian/shah_kiselev_wronskian.pdf` | Research paper (Pardeshi & Asthana, Dec 2026), 9 pp.; TeX source alongside. | Paper |
+
+---
+
+## WOWII Conjecture 111 — Proved (Unconditional) (`findings/conjecture111/`)
+
+Unconditional proof of $\alpha(G)\le\lceil 1+\lvert\overline{N}(S)\rvert\,(l(G)-1)\rceil$ for every connected $G$, by strong induction on $\lvert V\rvert$ with the component bound $c(G-v)\le\lambda(v)$ and the double count $\sum_{u\in I}d(u)+\alpha\le\sum_v\lambda(v)$. Lean: `ProofGen.Conjecture111.conjecture111` (zero `sorry`, standard axioms only). Tight on stars (paper-level, not formalized).
+
+| File(s) | Content | Status |
+|---|---|---|
+| `findings/conjecture111/README.md` | Overview, Lean inventory, honest scope, reproduction commands. | Live index |
+| `findings/conjecture111/conjecture111.pdf` | Research paper (Pardeshi & Asthana, 8 pp., Dec 2026); TeX source alongside. | Paper |
+
+---
+
+## WOWII Conjecture 137 — Proved (Unconditional) (`findings/conjecture137/`)
+
+Unconditional proof of $\mathrm{path}(G)\ge 4/p(\overline{G})$ for connected $G$ on $n\ge2$ vertices, without Seinsche/cograph theory: a one-part path cover of $\overline{G}$ is an induced spanning path, so $G$ is the complement of a path and contains an induced $P_4$. Lean: `ProofGen.Conjecture137.conjecture137` (zero `sorry`, standard axioms only).
+
+| File(s) | Content | Status |
+|---|---|---|
+| `findings/conjecture137/README.md` | Overview, Lean inventory, honest scope, reproduction commands. | Live index |
+| `findings/conjecture137/conjecture137.pdf` | Research paper (Pardeshi & Asthana, 5 pp., Dec 2026); TeX source alongside. | Paper |
+
+---
+
+## WOWII Conjecture 179 — Proved (Unconditional) (`findings/conjecture179/`)
+
+Unconditional proof of $L_s(G)+b(G)\ge\Delta(G)+\gamma(G)+\max_v l(v)$ for finite simple connected $G$ with $\lvert V\rvert\ge2$, plus the strengthening with $i(G)$ in place of $\gamma(G)$, following the attached upstream argument (Lemmas 1–4). Lean: `ProofGen.Conjecture179.conjecture179`, `strengthened179` (zero `sorry`, standard axioms only). Upstream credit is preserved in the paper.
+
+| File(s) | Content | Status |
+|---|---|---|
+| `findings/conjecture179/README.md` | Overview, Lean inventory, honest scope, reproduction commands. | Live index |
+| `findings/conjecture179/conjecture179.pdf` | Research paper (Pardeshi & Asthana, 7 pp., Dec 2026); TeX source alongside. | Paper |
+
+---
+
+## WOWII Conjecture 189 — Proved (Unconditional) (`findings/conjecture189/`)
+
+Unconditional proof that a nontrivial finite simple connected $G$ with $\max_v\mathrm{dist}_{\mathrm{even}}(v)\le 1+\sigma(G)$ has a Hamiltonian path. Lean: `ProofGen.Conjecture189.conjecture189`, ported from the complete Apache-2.0 proof by `@ali-hamdan-007` and contributors (credited in the paper).
+
+| File(s) | Content | Status |
+|---|---|---|
+| `findings/conjecture189/README.md` | Overview, Lean inventory, honest scope, reproduction commands. | Live index |
+| `findings/conjecture189/conjecture189.pdf` | Research paper (Pardeshi & Asthana, 8 pp., Dec 2026); TeX source alongside. | Paper |
+
+---
+
+## WOWII Conjecture 392e — REFUTED (`findings/conjecture392e/`)
+
+Explicit connected 20-vertex counterexample (two 9-vertex blocks on a shared hub plus one leaf) with $\gamma_2=11>9+0+1=10$; a $k$-block family shows $\gamma_2(\mathcal F_k)=5k+1$ against right-hand side $4k+2$, with equality only at $k=1$. Lean: `ProofGen.WOWII392e.conjecture392e_false` (kernel `decide`/`omega`, no `native_decide`).
+
+| File(s) | Content | Status |
+|---|---|---|
+| `findings/conjecture392e/README.md` | Construction, verification, honest scope, reproduction commands. | Live index |
+| `findings/conjecture392e/conjecture392e.pdf` | Research paper (Pardeshi & Asthana, 6 pp., Dec 2026); TeX source alongside. | Paper |
+
+---
+
+## WOWII Conjecture 395a — REFUTED (`findings/conjecture395a/`)
+
+Explicit connected 33-vertex counterexample (hub, two isomorphic 9-vertex gadgets, fourteen leaves) with $\gamma_2\ge24>14+9+0\ge$ right-hand side. Lean: `ProofGen.WOWII395a.conjecture395a_false` (zero `sorry`, standard axioms only).
+
+| File(s) | Content | Status |
+|---|---|---|
+| `findings/conjecture395a/README.md` | Construction, verification, honest scope, reproduction commands. | Live index |
+| `findings/conjecture395a/conjecture395a.pdf` | Research paper (Pardeshi & Asthana, 7 pp., Dec 2026); TeX source alongside. | Paper |
 
 ---
 

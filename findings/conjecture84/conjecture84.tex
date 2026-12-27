@@ -1,0 +1,508 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+
+\sloppy
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+
+\newcommand{\tree}{\operatorname{tree}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\ecc}{\operatorname{ecc}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\deltaG}{\delta(G)}
+\newcommand{\Lc}{\texttt{ProofGen.Conjecture84}}
+
+\title{The Tree--Radius Bound: An Unconditional Proof\\ of WOWII Conjecture 84}
+\author{Rajveersinh Pardeshi and Ayan Asthana\\ \small ``ProofGen Project''}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We prove Written on the Wall II (WOWII) Conjecture 84 unconditionally:
+for every finite simple connected graph $G$ with $\delta(G) > 0$,
+\[
+  \tree(G) \;\ge\; \frac{2\,\rad(G)}{\delta(G)},
+\]
+where $\tree(G)$ is the largest number of vertices in an induced tree
+(subtree) of $G$, $\rad(G)$ is the radius of $G$, and $\delta(G)$ is the
+minimum degree of $G$.  The proof combines a formalized
+Erd\H{o}s--Saks--S\'os bound $\tree(G) \ge 2\rad(G)-1$ (Chung's argument)
+with Gebendorfer's cut-vertex theorem $\tree(G) \ge 2\rad(G)$ for graphs
+possessing a cut vertex: the case $\delta(G)\ge 2$ already follows from
+$\tree(G)\ge \rad(G)+1$, the case $\rad(G)\le 1$ from an induced edge, and
+the remaining case $\delta(G)=1$ is closed by the cut-vertex theorem
+together with the tree case.  The result is formalized in Lean~4; the
+headline theorem is
+\texttt{ProofGen.Conjecture84.conjecture84} \texttt{: Conjecture84Statement},
+kernel-verified (\texttt{lake build} exit~$0$) with only the standard
+axioms \texttt{[propext, Classical.choice, Quot.sound]} and no
+\texttt{sorry}, \texttt{native\_decide}, or custom axioms.  Both the
+Erd\H{o}s--Saks--S\'os bound and Gebendorfer's theorem are proved inside
+the Lean modules, not assumed.
+\end{abstract}
+
+\section{Introduction}
+
+Write $\tree(G)$ for the maximum order of an induced subtree of $G$,
+$\rad(G)$ for its radius, and $\delta(G)$ for its minimum degree.
+WOWII Conjecture~84 \cite{delavina} asserts that every finite simple
+connected graph $G$ with $\delta(G)>0$ satisfies
+\begin{equation}
+  \tree(G) \;\ge\; \frac{2\,\rad(G)}{\delta(G)}. \label{eq:conj84}
+\end{equation}
+The right-hand side interpolates between two extremes.  When
+$\delta(G)=1$ it demands the strong bound $\tree(G)\ge 2\rad(G)$; when
+$\delta(G)$ is large it is correspondingly weaker.  Two classical
+ingredients drive the proof:
+
+\begin{itemize}[leftmargin=*]
+  \item the Erd\H{o}s--Saks--S\'os bound \cite{ess1986}
+    $\tree(G)\ge 2\rad(G)-1$ for every connected $G$ (Theorem~2.2 of that
+    paper, whose proof is due to Fan Chung), formalized here from its
+    published proof; and
+  \item Gebendorfer's cut-vertex theorem \cite{gebendorfer}: a connected
+    graph with a cut vertex satisfies the stronger bound
+    $\tree(G)\ge 2\rad(G)$.
+\end{itemize}
+
+Earlier work in the ProofGen repository verified several regimes of
+\eqref{eq:conj84} separately ($\delta(G)\ge2$, $\rad(G)\le4$,
+$2\rad(G)-1\le\diam(G)$, $G$ a tree, and large-eccentricity leaf
+conditions; cf.\ the theorem \texttt{conjecture84\_verified\_regimes}).
+This paper presents only the final unconditional proof, in which the
+case analysis collapses to $\rad(G)\le1$, the cut-vertex case, the
+$\delta(G)\ge2$ case, and the tree case.  Section~2 fixes the Lean
+definitions; Section~3 states and outlines the two key bounds as
+formalized; Sections~4--5 treat the regimes $\delta(G)\ge2$ and
+$\delta(G)=1$; Section~6 assembles the proof exactly as in Lean;
+Section~7 records the formalization status.
+
+\section{Preliminaries: the Lean definitions}
+
+Fix a finite type $\alpha$ (\texttt{[Fintype] [DecidableEq]}) and a simple
+graph $G$ on $\alpha$.  Distances take values in $\mathbb{N}\cup\{\infty\}$
+(\texttt{ENat}, denoted \texttt{$\mathbb{N}\infty$}, in Lean).
+The definitions in \texttt{Conjecture84.lean} are:
+
+\begin{definition}[Eccentricity and radius]
+  \[
+    \ecc_G(v) \;=\; \sup_{w\in V(G)} \operatorname{edist}_G(v,w),
+    \qquad
+    \rad(G) \;=\; \inf_{v\in V(G)} \ecc_G(v),
+  \]
+  i.e.\ in Lean \texttt{eccentricity G v := Finset.univ.sup (fun w => G.edist v w)}
+  and \texttt{radius G := Finset.univ.inf (fun v => eccentricity G v)},
+  both in \texttt{$\mathbb{N}\infty$}.  For connected finite $G$ both are
+  finite ($\ne\top$).  The local \texttt{radius} agrees with Mathlib's
+  \texttt{SimpleGraph.radius} and \texttt{eccentricity G v} with
+  Mathlib's \texttt{G.eccent v} (proved in the development);
+  throughout we write
+  $\rad(G)$ for the natural number \texttt{(radius G).toNat}, which for
+  connected $G$ is the usual radius.
+\end{definition}
+
+\begin{definition}[Largest induced tree size]
+  \[
+    \tree(G) \;=\; \operatorname{sSup}\{\,k\in\mathbb{N} \;:\;
+      \exists\, S\subseteq V(G)\ \text{finite},\ 
+      G[S]\ \text{is a tree},\ |S|=k\,\},
+  \]
+  i.e.\ \texttt{largestInducedTreeSize G} is the \texttt{sSup} of the set of
+  cardinals $|S|$ over finite $S$ with \texttt{(G.induce S).IsTree},
+  where \texttt{IsTree}
+  is Mathlib's connected-and-acyclic.  Consequently every induced tree
+  on a vertex set $S$ gives $|S|\le\tree(G)$, and $\tree$ is monotone
+  under induced subgraphs.
+\end{definition}
+
+\begin{definition}[Conjecture 84 in Lean]
+  \texttt{Conjecture84Statement} is the proposition
+  \[
+    \forall\, G\ \text{connected},\ 0<\delta(G):\qquad
+    \frac{2\,\rad(G)}{\delta(G)} \;\le\; \tree(G)
+    \quad\text{in } \mathbb{R},
+  \]
+  quantified over all nontrivial finite vertex types $\alpha$ and all
+  simple graphs $G$ on $\alpha$ (in Lean, the cast inequality
+  $2\cdot\rad(G)/\delta(G)\le\tree(G)$ over $\mathbb{R}$).
+\end{definition}
+
+We use $\diam(G)$ for the diameter.  A \emph{geodesic} is a shortest
+path (distance-realizing walk); geodesics are chordless, hence the
+subgraph induced by the support of a geodesic is a tree.  A vertex
+$v$ is a \emph{cut vertex} if $G-v$ is disconnected.  A vertex of
+eccentricity $\rad(G)$ is a \emph{center}.
+
+\section{The two key bounds}
+
+Both bounds below are theorems proved inside the Lean development
+(\texttt{Conjecture84TreeBound.lean} and
+\texttt{Conjecture84CutVertex.lean}); neither is assumed.
+
+\subsection{The Erd\H{o}s--Saks--S\'os bound}
+
+\begin{theorem}[Erd\H{o}s--Saks--S\'os 1986, Thm.~2.2; proof by Chung]
+\label{thm:ess}
+Let $G$ be a finite connected simple graph.  Then
+$2\,\rad(G)-1 \le \tree(G)$.
+\end{theorem}
+In Lean: \texttt{two\_mul\_rad\_sub\_one\_le\_largestInducedTreeSize},
+in the $\mathbb{N}\infty$ form $2\cdot\rad(G)-1\le\tree(G)$,
+proved via the natural-number form
+\texttt{ess\_two\_mul\_rad\_sub\_one\_le\_tree\_nat}.
+
+\paragraph{Proof (as formalized).}
+Induction on $|V(G)|$.  If $G$ is a subsingleton then $\rad(G)=0$ and
+the bound is trivial; otherwise choose a non-cut vertex $v_r$ whose
+deletion $H=G-v_r$ is connected.  Deleting one vertex drops the radius
+by at most one: taking a center $c$ of $H$, every vertex of $G$ is
+within $\rad(H)+1$ of $c$ (for $v_r$ itself go via a neighbour in $H$,
+using $\operatorname{dist}_G\le\operatorname{dist}_H$), so
+$\rad(G)\le\rad(H)+1$ and hence $\rad(H)\in\{\rad(G),\,\rad(G)-1\}$
+(\texttt{ess\_radius\_le\_radius\_induce\_compl\_add\_one}).
+
+If $\rad(H)\ge\rad(G)$, the induction hypothesis in $H$ plus
+monotonicity $\tree(H)\le\tree(G)$ finishes.  The interesting case is
+the radius drop $\rad(H)=\rad(G)-1$ (the kernel
+\texttt{ess\_radius\_drop\_kernel}, which assumes $\rad(G)\ge2$; for
+$\rad(G)\le1$ the bound follows from $\tree(G)\ge1$).  Write
+$r=\rad(G)$.  A center $v_0$ of $H$ satisfies
+$\operatorname{dist}_G(v_0,v_r)=r$ exactly: $\le r$ via a neighbour of
+$v_r$ in $H$, and $\ge r$ because a farthest vertex of $v_0$ in $G$ at
+distance $\ge r$ cannot lie in $H$ (where all distances from $v_0$ are
+$\le r-1$).  Let $q$ be a geodesic $v_0\to v_r$ of length $r$, let $w$ be
+a farthest vertex from $q[2]$ (so $\operatorname{dist}(q[2],w)\ge r$),
+and let $p$ be a geodesic $v_0\to w$.  Then $w\ne v_r$ (since
+$\operatorname{dist}(q[2],v_r)=r-2<r$), so $p$ has length at most
+$\rad(H)=r-1$, and at least $r-2$ by the triangle inequality through
+$q[2]$.
+
+Distances from $v_0$ read off indices on each geodesic
+($\operatorname{dist}(v_0,q[j])=j$, $\operatorname{dist}(v_0,p[k])=k$).
+This forces the two ``positive parts'' to be essentially disjoint and
+without cross edges: $q[j]\ne p[k]$ for $j,k\ge1$, and any edge
+$q[j]$--$p[k]$ must be the single boundary edge $q[1]$--$p[1]$, in
+which case $|p|=r-1$ (both by the triangle inequality involving
+$\operatorname{dist}(q[2],w)\ge r$).  Hence:
+\begin{itemize}[leftmargin=*]
+  \item if the boundary edge $q[1]$--$p[1]$ is present, then
+    $c=\overleftarrow{(q\ \mathrm{drop}\ 1)}\mathbin{+\!\!+}
+    (q[1]\text{--}p[1]\text{-cons})(p\ \mathrm{drop}\ 1)$ is a chordless
+    path (appending/cons/drop of chordless walks with no cross edges
+    preserves chordlessness) whose support induces a tree on exactly
+    $2r-1$ vertices;
+  \item otherwise $c=\overleftarrow{q}\mathbin{+\!\!+}p$ is a chordless
+    path on $r+|p|+1\ge 2r-1$ vertices.
+\end{itemize}
+The support of a chordless path induces a tree (connected, with
+length-many edges), so $\tree(G)\ge 2r-1$. \qed
+
+\subsection{Gebendorfer's cut-vertex theorem}
+
+\begin{theorem}[Gebendorfer \cite{gebendorfer}]
+\label{thm:geb}
+Let $G$ be a finite connected nontrivial simple graph with a cut
+vertex.  Then $2\,\rad(G)\le\tree(G)$.
+\end{theorem}
+In Lean: \texttt{two\_mul\_rad\_le\_largestInducedTreeSize\_of\_cut\_vertex}
+(and its Mathlib-radius form
+\texttt{two\_mul\_radius\_le\_largestInducedTreeSize\_of\_cut\_vertex\_mathlib}).
+The formalization adapts the \texttt{ProblemHunter/wowii84-lean}
+project (Apache-2.0) \cite{wowii84lean}, substituting the locally proved
+Erd\H{o}s--Saks--S\'os bound above for the copy included there.
+
+\paragraph{Proof (as formalized).}
+Strong induction on $|V(G)|$, by contradiction (minimal
+counterexample): assume $G$ connected with a cut vertex and
+$\tree(G)<2\rad(G)$.  If $\rad(G)\le1$ then $\tree(G)\ge\rad(G)+1\ge
+2\rad(G)$ by the geodesic bound of Section~4, so $\rad(G)\ge2$.  If $G$
+itself is a tree, two geodesics from a center (to a farthest vertex,
+and from its neighbour on that geodesic to a farthest vertex) have
+disjoint tails of combined length $\ge2\rad(G)-1$, so
+$2\rad(G)\le|V(G)|=\tree(G)$ (\texttt{two\_mul\_radius\_le\_card}).
+Hence assume $G$ is not a tree.
+
+\emph{Deletion centers.}  For a proper connected induced $S\subsetneq G$
+with a cut vertex, the induction hypothesis
+(\texttt{hsmall}) gives $2\rad(S)\le\tree(S)\le\tree(G)$.  In particular
+if $H=G-x$ is connected and still has a cut vertex, Chung's bound
+$2\rad(H)\le\tree(H)+1\le\tree(G)+1<2\rad(G)+1$ forces
+$\rad(H)\le\rad(G)-1$, and then a center $c$ of $H$ is a center of $G$
+with $\operatorname{dist}(c,x)=\rad(G)$ and
+$\operatorname{dist}(c,z)\le\rad(G)-1$ for all $z\ne x$
+(\texttt{radius\_drop\_witness}): $x$ is the \emph{unique} farthest
+vertex from $c$.
+
+\emph{Two-side reduction.}  At a cut vertex $c$, let $a$ be a farthest
+vertex from $c$ and $b$, in another component of $G-c$, a vertex
+maximizing $\operatorname{dist}(c,\cdot)$.  Geodesics from $c$ into
+different components meet only at $c$ and have no cross edges, so
+$\operatorname{dist}(c,a)+\operatorname{dist}(c,b)+1\le\tree(G)$; with
+$\tree(G)<2\rad(G)\le2\operatorname{dist}(c,a)$ this gives the gap
+$\operatorname{dist}(c,b)+2\le\operatorname{dist}(c,a)$
+(\texttt{geodesic\_branches\_bound\_of\_not\_reachable}).  Let $q$ be a
+geodesic $c\to b$ and $S$ the union of the $a$-side of $c$ and the
+support of $q$.  Every discarded vertex is dominated (no farther from
+any retained vertex than some retained vertex), so $\rad(S)\ge\rad(G)$
+(\texttt{radius\_le\_radius\_induce\_of\_dominated}); $S$ has the cut
+vertex $c$, so minimality forces $S=V(G)$: every vertex lies on the
+$a$-side or on $q$
+(\texttt{cut\_vertex\_two\_side\_reduction}).
+
+\emph{Core and pendant geodesics.}  Since $G$ is not a tree it contains
+a cycle; starting from a shortest cycle, take a maximal vertex set $K$,
+$|K|\ge3$, with $G[K]$ connected and connected after deleting any
+single vertex (\texttt{exists\_maximal\_vertex\_core}).  Maximality
+implies that every path between core vertices stays in $K$ and that
+each outside component attaches to $K$ at a unique vertex
+(\texttt{path\_support\_subset\_maximal\_core},
+\texttt{maximal\_core\_unique\_attachment}).  The two-side reduction
+then covers $G$ by pendant geodesics rooted at core vertices
+(\texttt{exists\_pendant\_geodesic\_family}, structure
+\texttt{PendantGeodesics}): for each $c\in K$ a geodesic $P_c$ from $c$
+to an endpoint outside $K$ (possibly of length $0$, when $c$ is not a
+cut), meeting $K$ only at $c$, closed under neighbours off $c$ (no
+edges from its tail leave the path), with a depth gap
+$\operatorname{dist}(c,\cdot)\ge|P_c|+2$ somewhere when $|P_c|>0$; the
+supports for distinct roots are disjoint and every distance from the
+core to a point of $P_c$ passes through $c$
+(\texttt{dist\_from\_core}, \texttt{tail\_separated}).
+
+\emph{Common length.}  Some $|P_c|>0$ (else $K=V(G)$, contradicting the
+cut vertex).  Adjacent roots cannot have lengths $0$ and $>0$:
+deleting the $0$-root leaves a graph with a cut, so a deletion center
+exists by the paragraph above, and distance estimates through the
+positive pendant endpoint give a contradiction
+(\texttt{not\_zero\_adj\_positive}); connectivity of the core
+propagates positivity to every root (\texttt{all\_positive}).  Deleting
+the endpoint of $P_a$ (a leaf, whose deletion keeps $G$ connected)
+likewise yields $\lvert P_b\rvert\le\lvert P_a\rvert$ for adjacent
+$a,b$ (\texttt{length\_le\_of\_adj}); antisymmetry along edges and
+connectedness of $K$ give a common length $L>0$
+(\texttt{common\_length}).  Moreover
+$\rad(G)\le\rad(K)+L$: a center of $K$ reaches every vertex within
+$\rad(K)+L$, since its farthest vertex lies on some $P_c$
+(\texttt{radius\_le\_core\_radius\_add}).
+
+\emph{Lifting and counting.}  Take an induced tree $S$ in $K$ with
+$|S|=\tree(K)$.  Adjoining the pendant paths $P_c$ for $c\in S$ ---
+disjoint supports, each meeting the current tree only at its root,
+with no chords by closedness --- yields an induced tree of order
+$\tree(K)\cdot(L+1)\le\tree(G)$ (\texttt{lift\_induced\_tree}, by
+leaf-insertion induction).  Chung's bound for $K$,
+$2\rad(K)\le\tree(K)+1$, now closes the count: if $\rad(K)\le1$ then
+$\tree(K)\ge2$ and $\tree(G)\ge2(L+1)\ge2\rad(G)$; if $\rad(K)\ge2$ then
+$\tree(K)\ge3$ and
+$\tree(K)(L+1)\ge2\rad(K)+2L=2(\rad(K)+L)\ge2\rad(G)$.  Either way
+$\tree(G)\ge2\rad(G)$, contradicting the minimal-counterexample
+assumption. \qed
+
+\section{The regimes \texorpdfstring{$\delta(G)\ge2$}{delta>=2} and \texorpdfstring{$\rad(G)\le1$}{rad<=1}}
+
+\begin{lemma}[$\rad(G)+1\le\tree(G)$]
+\label{lem:radplus}
+For connected finite nonempty $G$, $\rad(G)+1\le\tree(G)$.
+\end{lemma}
+In Lean: \texttt{rad\_add\_one\_le\_largestInducedTreeSize}
+(\texttt{Conjecture84Lemmas.lean}).  Indeed, take a center $c$ and a
+vertex $w$ at distance $\rad(G)$ from $c$; a shortest $c$--$w$ path has
+$\rad(G)+1$ vertices and, being chordless, induces a tree.
+
+\begin{theorem}[Case $\delta(G)\ge2$]
+\label{thm:delta2}
+If $G$ is connected and $2\le\delta(G)$ then
+$2\rad(G)/\delta(G)\le\tree(G)$ in $\mathbb{R}$.
+\end{theorem}
+In Lean: \texttt{conjecture84\_minDegree\_two}.  The chain is short and
+uses only Lemma~\ref{lem:radplus} (not Theorem~\ref{thm:ess}):
+$\rad(G)\le\tree(G)$ since $\tree(G)\ge\rad(G)+1$, and
+$2\rad(G)/\delta(G)\le\rad(G)$ since $\delta(G)\ge2$ and
+$\rad(G)\ge0$.
+
+\begin{lemma}[Case $\rad(G)\le1$]
+\label{lem:rad1}
+If $G$ is connected, nontrivial, $0<\delta(G)$, and $\rad(G)\le1$, then
+$2\rad(G)/\delta(G)\le\tree(G)$.
+\end{lemma}
+In Lean: \texttt{conjecture84\_case\_radius\_le\_one}
+(\texttt{Conjecture84Cases.lean}).  Positive minimum degree gives an
+edge, whose two vertices induce a $K_2$, so $\tree(G)\ge2$; and
+$2\rad(G)/\delta(G)\le2$ since $\rad(G)\le1$ and $\delta(G)\ge1$.
+
+\section{The regime \texorpdfstring{$\delta(G)=1$}{delta=1}}
+
+\begin{lemma}[Leaf neighbours are cut vertices]
+\label{lem:leafcut}
+If $\delta(G)=1$ and $|V(G)|\ge3$, some neighbour of a leaf is a cut
+vertex.
+\end{lemma}
+In Lean: \texttt{exists\_cut\_vertex\_of\_minDegree\_eq\_one}
+(\texttt{Conjecture84CutVertex.lean}, \S10).  A vertex $u$ of degree
+$\delta(G)=1$ has a unique neighbour $v$; pick $w\ne u,v$ (possible as
+$|V(G)|\ge3$).  Any $u$--$w$ path in $G-v$ would have to start with an
+edge $u$--$v$, but $v$ is deleted --- impossible.  Hence $v$ is a cut
+vertex separating the leaf $u$.
+
+\begin{lemma}[Tree case]
+\label{lem:treecase}
+If $G$ is a tree then $2\rad(G)\le\tree(G)$.
+\end{lemma}
+In Lean: \texttt{two\_mul\_radius\_le\_largestInducedTreeSize\_of\_\allowbreak isTree}:
+$\tree(G)=|V(G)|$ for a tree, and $2\rad(G)\le|V(G)|$ by two disjoint
+geodesic tails from a center (\texttt{two\_mul\_radius\_le\_card}; see
+the proof of Theorem~\ref{thm:geb}).  (An alternative route via
+$2\rad(G)\le\diam(G)+1$ for trees, using the midpoint of a diametral
+path, is formalized separately as \texttt{conjecture84\_isTree} in
+\texttt{Conjecture84General.lean}; the unconditional assembly uses the
+cardinality form above.)
+
+\begin{corollary}[Case $\delta(G)=1$, $\rad(G)\ge2$]
+\label{cor:delta1}
+If $G$ is connected, $\delta(G)=1$, and $\rad(G)\ge2$, then
+$2\rad(G)\le\tree(G)$.
+\end{corollary}
+If $G$ has a cut vertex, Theorem~\ref{thm:geb} applies.  Otherwise:
+$\diam(G)\ge\rad(G)\ge2$ gives $|V(G)|\ge\diam(G)+1\ge3$
+(\texttt{diam\_add\_one\_le\_card}), so by Lemma~\ref{lem:leafcut} a cut
+vertex exists unless $G$ is a tree --- contradiction; hence $G$ is a
+tree and Lemma~\ref{lem:treecase} applies.
+
+\paragraph{Remark (an earlier leaf route).}
+The development also contains
+\texttt{two\_mul\_rad\_le\_tree\_of\_\allowbreak leaf\_ecc}
+(\texttt{Conjecture84General.lean}): if $u$ is a leaf with neighbour
+$v$ and $\ecc(v)\ge2\rad(G)-2$, then a shortest $v$--far path plus the
+leaf $u$ is an induced tree on $\ge2\rad(G)$ vertices.  This powered
+the earlier regime theorem \texttt{conjecture84\_verified\_regimes}
+but is not needed in the final unconditional chain of Section~6.
+
+\section{Assembly: the unconditional proof}
+
+\begin{theorem}[WOWII Conjecture 84]
+\label{thm:main}
+For every finite simple connected graph $G$ with $\delta(G)>0$,
+$\tree(G)\ge 2\rad(G)/\delta(G)$.  In Lean:
+\texttt{conjecture84 : Conjecture84Statement}, i.e.
+\texttt{ProofGen.\allowbreak Conjecture84.\allowbreak conjecture84} $=$
+\texttt{conjecture84\_unconditional}.
+\end{theorem}
+In Lean this is \texttt{conjecture84\_unconditional}
+(\texttt{Conjecture84CutVertex.lean}, \S11), re-exported as the
+headline \texttt{conjecture84} in \texttt{Conjecture84Main.lean}
+(line~111).  Its case order (the exposition above reorders steps
+3--5) is:
+
+\begin{enumerate}[leftmargin=*,label=\arabic*.]
+  \item \emph{Reduction.}  It suffices to prove
+    $2\rad(G)\le\tree(G)$ in $\mathbb{N}$: since $\delta(G)\ge1$ in
+    $\mathbb{R}$, $2\rad(G)/\delta(G)\le2\rad(G)\le\tree(G)$.
+  \item If $\rad(G)\le1$, Lemma~\ref{lem:rad1} concludes directly.
+  \item Assume $\rad(G)\ge2$.  If $G$ has a cut vertex,
+    Theorem~\ref{thm:geb} and step~1 conclude.
+  \item Else if $2\le\delta(G)$, Theorem~\ref{thm:delta2} concludes.
+  \item Else $\delta(G)=1$.  If $G$ is a tree,
+    Lemma~\ref{lem:treecase} and step~1 conclude.  Otherwise
+    $\diam(G)\ge2$, so $|V(G)|\ge3$, and Lemma~\ref{lem:leafcut}
+    produces a cut vertex --- contradicting step~3.
+\end{enumerate}
+All cases are exhausted, proving \eqref{eq:conj84} unconditionally.
+\qed
+
+\section{Lean formalization status}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\caption{Modules of the formalization (\texttt{ProofGen/Conjecture84/}).}
+\label{tab:modules}
+\begin{tabular}{@{}p{5.0cm}p{9.6cm}@{}}
+\toprule
+Module & Contents \\
+\midrule
+\texttt{Conjecture84.lean} & \texttt{eccentricity}, \texttt{radius},
+  \texttt{largestInducedTreeSize}, \texttt{Conjecture84Statement} \\
+\texttt{Conjecture84Lemmas.lean} & finiteness; chordless geodesics;
+  $\rad(G)+1\le\tree(G)$; $\delta\ge2$ case \\
+\texttt{Conjecture84Cases.lean} & $\rad\le1$ case; edge $K_2$;
+  $\tree(G)=|V|$ for trees; $\diam+1\le|V|$ \\
+\texttt{Conjecture84TreeBound.lean} & Erd\H{o}s--Saks--S\'os bound
+  (\texttt{two\_mul\_rad\_sub\_one\_\ldots}; Chung's proof) \\
+\texttt{Conjecture84CutVertex.lean} & Gebendorfer cut-vertex theorem;
+  \texttt{conjecture84\_unconditional} \\
+\texttt{Conjecture84General.lean} & leaf-eccentricity bound; tree case
+  via diameter (earlier regimes) \\
+\texttt{Conjecture84Main.lean} & headline \texttt{conjecture84};
+  \texttt{conjecture84\_verified\_regimes} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The headline theorem is
+\texttt{ProofGen.\allowbreak Conjecture84.\allowbreak conjecture84} with statement
+\texttt{Conjecture84Statement} (Section~2), defined in
+\texttt{Conjecture84Main.lean} as \texttt{conjecture84\_unconditional}
+from \texttt{Conjecture84CutVertex.lean} (which imports
+\texttt{Conjecture84TreeBound.lean} for the Erd\H{o}s--Saks--S\'os
+bound).  Verification facts for the development: \texttt{lake build}
+exits~$0$; the headline theorem depends only on the standard axioms
+\texttt{[propext, Classical.choice, Quot.sound]}; and a source scan of
+\texttt{ProofGen/Conjecture84/} finds no \texttt{sorry},
+\texttt{native\_decide}, or custom \texttt{axiom} declarations.
+Theorems~\ref{thm:ess} and~\ref{thm:geb} are proved in the modules
+above --- the former is an original formalization of Chung's published
+argument, the latter an adaptation (Apache-2.0) of Gebendorfer's
+manuscript proof via the \texttt{ProblemHunter/wowii84-lean}
+formalization \cite{wowii84lean} --- and are not cited as axioms.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{delavina}
+  E.~DeLaVina, \emph{Written on the Wall II, Conjectures of
+  Graffiti.pc}, Conjecture~84.  (Reference as recorded in
+  \texttt{Conjecture84.lean}.)
+
+\bibitem{ess1986}
+  P.~Erd\H{o}s, M.~Saks, and V.~T.~S\'os, \emph{Maximum Induced Trees
+  in Graphs}, Journal of Combinatorial Theory, Series B~41 (1986),
+  Theorem~2.2; the proof is due to Fan Chung.  (Reference as recorded
+  in \texttt{Conjecture84TreeBound.lean}.)
+
+\bibitem{gebendorfer}
+  J.~J.~Gebendorfer, \emph{Induced trees in graphs with a cut vertex:
+  A proof of Written on the Wall II, Conjecture 84}, manuscript
+  (2026).  (Reference as recorded in \texttt{Conjecture84CutVertex.lean}.)
+
+\bibitem{wowii84lean}
+  \texttt{ProblemHunter/wowii84-lean} (Apache-2.0), Lean formalization
+  of \cite{gebendorfer}, adapted in \texttt{Conjecture84CutVertex.lean}
+  with the locally proved Erd\H{o}s--Saks--S\'os bound substituted.
+
+\bibitem{lean}
+  The Lean Team, \emph{Lean~4}; and the Mathlib contributors,
+  \emph{Mathlib} (SimpleGraph library: \texttt{IsTree}, geodesics,
+  radius/distance API used throughout).
+
+\bibitem{proofgen}
+  Rajveersinh Pardeshi and Ayan Asthana (ProofGen Project),
+  \texttt{ProofGen.Conjecture84} modules, \texttt{ProofGen/Conjecture84/}
+  (Table~\ref{tab:modules}); headline theorem
+  \texttt{ProofGen.Conjecture84.conjecture84}.
+\end{thebibliography}
+
+\end{document}

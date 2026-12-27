@@ -1,0 +1,609 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\distEven}{\mathrm{distEven}}
+\newcommand{\sigmaG}{\sigma(G)}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\emergencystretch}{3em}
+\sloppy
+
+\title{Even Distances and Hamiltonian Paths: A Proof of WOWII Conjecture 189}
+\author{Rajveersinh Pardeshi and Ayan Asthana}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+ProofGen Project
+\end{center}
+
+\noindent\textbf{Keywords:} Hamiltonian path, even distance, second-smallest degree, vertex connectivity, longest cycle, rotation--extension, Menger's theorem, Lean formalization.
+
+\begin{abstract}
+We prove WOWII Conjecture~189 unconditionally: if $G$ is a finite, simple,
+connected, nontrivial graph in which every vertex has at most $1+\sigma(G)$
+vertices at even distance from it, where $\sigma(G)$ is the second-smallest
+degree of $G$, then $G$ has a Hamiltonian path. The proof is the complete
+Lean~4 formalization \code{ProofGen.Conjecture189.conjecture189} in
+\code{ProofGen/Conjecture189/Proof.lean} (52\,823 lines, 470 concatenated
+source modules, 1\,141 top-level \code{theorem}/\code{lemma} declarations),
+ported into the ProofGen project from the Apache-2.0 upstream proof by
+\href{https://github.com/ali-hamdan-007}{@ali-hamdan-007} and contributors
+(\S1.2). A full project build (\code{lake build}, 19\,520 jobs) exits with
+status~$0$, and \code{\#print axioms} reports exactly
+$[\mathrm{propext},\mathrm{Classical.choice},\mathrm{Quot.sound}]$; there is
+no \code{sorry}, \code{admit}, \code{native\_decide}, or custom axiom.
+This paper presents the statement with the file's exact definitions and a
+faithful structured outline of the formal proof: metric preliminaries
+bounding the diameter by~$5$, minimum-cut and corner combinatorics, a
+cone-completion/longest-cycle reduction, Menger and linkedness
+infrastructure, exterior rotation--extension arguments, a small-order
+window that confines any counterexample to $7\le\sigma(G)\le 21$ and
+$4\sigma(G)\le n+5\le 5\sigma(G)$, and a final case analysis on
+vertex-connectivity~$2$.
+\end{abstract}
+
+\section{Introduction}
+
+\subsection{The conjecture}
+
+Written on the Wall II (WOWII), Conjecture~189 concerns a parity-sensitive
+analogue of the classical degree conditions for Hamiltonian paths. For a
+vertex $v$ of a graph $G$, let $\distEven_G(v)$ be the number of vertices
+at even distance from $v$ (including $v$ itself, at distance~$0$), and let
+$\sigma(G)$ be the second-smallest degree of $G$. The conjecture asserts
+that if
+\[
+\distEven_G(v)\ \le\ 1+\sigma(G)\qquad\text{for every vertex }v,
+\]
+then every finite simple connected nontrivial graph~$G$ satisfying the
+hypothesis has a Hamiltonian path. Intuitively, the hypothesis forbids any
+vertex from ``seeing'' too many vertices at even distance, which in
+particular limits the order and diameter of~$G$ relative to its degree
+sequence (Lemmas~\ref{lem:order} and~\ref{lem:diam} below).
+
+\begin{theorem}[WOWII Conjecture~189]\label{thm:main}
+Let $G$ be a finite simple connected nontrivial graph. If
+$\max_v \distEven_G(v) \le 1+\sigma(G)$, then $G$ has a Hamiltonian
+\code{Walk} $p$ with \code{p.IsHamiltonian}, i.e.\ a path visiting every
+vertex exactly once.
+\end{theorem}
+
+Theorem~\ref{thm:main} is proved unconditionally in Lean~4 as
+\code{ProofGen.Conjecture189.conjecture189}
+(\code{ProofGen/Conjecture189/Proof.lean}, line~52814); see
+\S\ref{sec:lean} for the exact formal statement and build status.
+
+\subsection{Provenance and credit}\label{sec:credit}
+
+The mathematical argument formalized here is \emph{not} original to the
+ProofGen project. As recorded in the header of
+\code{ProofGen/Conjecture189/Proof.lean} (lines~21--35 and~50--58), the
+file is a port of the complete unconditional Lean~4 proof in
+\code{ali-hamdan-007/open-math-agents}, commit
+\code{be02fab7011704d4d4fcb24924d84da5d32617b2}, module
+\code{proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.lean},
+licensed under the Apache License~2.0 (the ProofGen copy carries the same
+license header, ``Copyright 2026 The Formal Conjectures Authors''). The
+upstream proof builds on contributions by:
+\begin{itemize}[leftmargin=*]
+\item \textbf{@carl2sheriff} --- short-order theorem and protected-path
+estimates (PR~22587 in \code{lefttosolve2/open-math-agents}), and the R2
+argument;
+\item \textbf{@computerfreak97} --- R1 path and metric arguments (PR~2971);
+\item \textbf{philipsaint} --- a Dirac-type formalization used in R2;
+\item \textbf{@mkahugu} --- contributing author of the upstream proof;
+\item \textbf{@koolkao} --- formalization of the linked-set theorem of
+Ma, Ning and Zhao (PR~7971);
+\item \textbf{@ali-hamdan-007} --- integration of the above into the
+complete upstream proof.
+\end{itemize}
+The ProofGen port supplies the invariant definitions locally in
+\code{ProofGen.Conjecture189.Defs} (matching
+\code{google-deepmind/formal-conjectures}) and restates the headline
+theorem in the \code{ProofGen.Conjecture189} namespace (line~52807).
+All credit for the proof itself belongs to the upstream authors above;
+this paper's contribution is expository: an exact-statement record and a
+structured account of the proof architecture.
+
+\subsection{How to read this paper}
+The Lean file is the proof. This paper is a \emph{structured outline}
+reconstructed from the file's declarations, module comments, and the
+statements/proofs of its key lemmas; it does not reproduce 52\,823 lines
+of formal proof. Statements labelled as Lean lemmas are transcribed
+faithfully from the file. Where the outline summarizes a large body of
+intermediate lemmas (notably the exterior rotation--extension material,
+\S\ref{sec:exterior}), this is flagged explicitly. Final assembly
+(\S\ref{sec:assembly}) and the small-order window (\S\ref{sec:window})
+are short in the file and are reproduced essentially completely.
+
+\section{Definitions}\label{sec:defs}
+
+All definitions are those of \code{ProofGen/Conjecture189/Defs.lean},
+matching \code{google-deepmind/formal-conjectures}. Let $G$ be a simple
+graph on a finite vertex type $\alpha$ with $\ge 2$ vertices
+(\code{[Nontrivial $\alpha$]}, \code{[Fintype $\alpha$]},
+\code{[DecidableEq $\alpha$]}, \code{[DecidableRel G.Adj]}).
+
+\begin{definition}[\code{distEven}, even-distance count]
+For $v\in V(G)$,
+\[
+\distEven_G(v)\;=\;\bigl|\{\,w\in V(G) : \operatorname{dist}_G(v,w)\text{ is even}\,\}\bigr|,
+\]
+formally \code{(Finset.univ.filter fun w => Even (G.dist v w)).card}.
+Distance~$0$ is even, so $v$ itself is always counted. Note this is a
+count of vertices at even distance, \emph{not} a distance.
+\end{definition}
+
+\begin{definition}[\code{degreeSequence} and $\sigma(G)$]
+The \code{degreeSequence} of $G$ is the list of vertex degrees sorted in
+nondecreasing order (the multiset $\{\deg v : v\in V\}$ sorted by~$\le$).
+The second-smallest degree is
+\[
+\sigma(G)\;=\;\code{secondSmallestDegree}\;=\;\code{(degreeSequence G).getD 1 0},
+\]
+i.e.\ the second entry of the sorted degree sequence, with the convention
+$\sigma(G)=0$ when $|V(G)|\le 1$ (excluded here by nontriviality).
+\end{definition}
+
+\begin{definition}[Connectivity invariants]
+\code{G.IsKConnected k} means $|V|>k$ and $G-S$ is connected for every
+$S\subseteq V$ with $|S|<k$. The \code{vertexConnectivity} $\kappa(G)$ is
+the least $k$ for which some $S$ with $|S|=k$ disconnects $G$ (or
+$|S|=|V|-1$), and~$0$ if $|V|\le 1$. The minimum degree is
+\code{G.minDegree}, written $\delta(G)$ in the file's statements.
+\end{definition}
+
+\begin{definition}[Hamiltonian path]
+A \code{G.Walk a b} $p$ with \code{p.IsHamiltonian} is a walk from $a$ to
+$b$ whose support contains every vertex exactly once; for $|V|\ge 2$ this
+is a Hamiltonian path. The conclusion
+$\exists a\,b,\ \exists p:\text{\code{G.Walk}}\ a\ b,\ \text{\code{p.IsHamiltonian}}$
+is the formal target throughout.
+\end{definition}
+
+Table~\ref{tab:defs} summarizes the file's vocabulary used below.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lll}
+\toprule
+Lean name & Mathematical meaning & Role \\
+\midrule
+\code{distEven G v} & \# vertices at even distance from $v$ & hypothesis cap $\le 1+\sigma(G)$ \\
+\code{secondSmallestDegree G} & $\sigma(G)$, 2nd-smallest degree & threshold \\
+\code{vertexConnectivity G} & $\kappa(G)$ & final case split $\kappa\ge3$ / $=2$ \\
+\code{CutSides G A B S} & partition $A\sqcup B\sqcup S$, no $A$--$B$ edges & minimum cuts \\
+\code{completeAt G z} & join $z$ to all other vertices & longest-cycle reduction \\
+\code{OMA.BondyK.menger} & $k$ disjoint $A$--$B$ paths from separators & linkedness engine \\
+\bottomrule
+\end{tabular}
+\caption{Principal definitions of \code{ProofGen/Conjecture189/Defs.lean} and \code{Proof.lean}.}
+\label{tab:defs}
+\end{table}
+
+\section{Main theorem}\label{sec:main}
+
+The headline result is stated at lines~52811--52819 of \code{Proof.lean},
+with the docstring ``\textbf{WOWII Conjecture 189, proved
+unconditionally.}'' Transcribed exactly:
+
+\begin{theorem}[\code{ProofGen.Conjecture189.conjecture189}]
+\label{thm:lean}
+Let $\alpha$ be a nontrivial finite type with decidable equality, $G$ a
+simple graph on $\alpha$ with decidable adjacency, \code{h : G.Connected},
+and
+\[
+\code{h$\sigma$ : (Finset.univ.image (distEven G)).max' (by simp)}
+\ \le\ 1+\code{secondSmallestDegree G}.
+\]
+Then $\exists a\,b:\alpha,\ \exists p:\text{\code{G.Walk}}\ a\ b,\
+\text{\code{p.IsHamiltonian}}$, proved by
+\code{Graph189FullProof.original G h h$\sigma$}.
+\end{theorem}
+
+Equivalently, in pointwise form used throughout the proof:
+$\forall v,\ \distEven_G(v)\le 1+\sigma(G)$. The proof of
+Theorem~\ref{thm:lean} is a one-line application of
+\code{Graph189FullProof.original} (\S\ref{sec:assembly}), which itself is
+proved by contradiction from the small-order window
+(\S\ref{sec:window}).
+
+\section{Proof roadmap}\label{sec:roadmap}
+
+The file concatenates 470 source modules (each introduced by a
+\code{-- Source module Graph189\ldots} comment) in dependency order. We
+group them into seven blocks. Lemma names are the file's; line numbers
+refer to \code{ProofGen/Conjecture189/Proof.lean}.
+
+\subsection{Metric preliminaries: the R1 block}
+\label{sec:r1}
+The first substantive block (source module \code{Graph189R1Metric},
+lines~793--1258, namespace
+\code{OMA.R\_WrittenOnTheWallII\_GraphConjecture189\_conjecture189\_R1};
+credited in the file header to @computerfreak97's R1 path/metric work)
+extracts the graph-metric consequences of the hypothesis. Three lemmas
+carry the load.
+
+\begin{lemma}[\code{degree\_pair}, line~799]
+\label{lem:degpair}
+For distinct vertices $x\ne y$,
+$\sigma(G)\le\deg x\ \lor\ \sigma(G)\le\deg y$; i.e.\ at most one vertex
+has degree $<\sigma(G)$. \emph{Argument in file:} the sorted degree
+sequence has at most one entry $<$ its second entry, hence at most one
+vertex has degree $<\sigma(G)$ (\code{Finset.card\_le\_one}).
+\end{lemma}
+
+\begin{lemma}[\code{geodesic}, line~834]
+\label{lem:geod}
+Subwalks of a shortest walk are shortest: if $p$ is a shortest $a$--$b$
+walk, then $\operatorname{dist}(p_i,p_j)=j-i$ for $i\le j\le|p|$.
+\end{lemma}
+
+\begin{lemma}[\code{order\_bound}, line~846]
+\label{lem:order}
+Under the hypothesis, $n=|V(G)|\le(\delta(G)+1)(\sigma(G)+1)$.
+\emph{Argument in file:} let $r$ be a minimum-degree vertex and
+$B=N[r]$ its closed neighbourhood ($|B|=\delta+1$). Every vertex $x$ lies
+in some even-distance set $E(y)=\{w:\operatorname{dist}(y,w)\text{ even}\}$
+with $y\in B$: either $x\in E(r)$, or the first step of a shortest
+$r$--$x$ path lands at a neighbour $y\in B$ with $x\in E(y)$ (Lemma
+\ref{lem:geod}). Each $|E(y)|=\distEven_G(y)\le\sigma(G)+1$, giving the
+bound.
+\end{lemma}
+
+The remaining R1 lemmas (\code{dist\_le\_one\_count} line~880,
+\code{profile\_bounds} line~900, \code{low\_bad\_left} line~915,
+\code{exists\_bad} line~962, \code{five\_low} line~998,
+\code{five\_hits\_low} line~1012, \code{no\_triangle\_at\_low\_middle}
+line~1080, \code{bad\_right\_middle} line~1138) perform a parity-profile
+count along a shortest path of length~$5$: vertices at positions
+$0,\dots,5$ have forced even-distance profiles, and the counting shows
+that one of the interior vertices must be ``low'' (degree
+$<\sigma(G)$), unless structural coincidences occur; the coincidences are
+then excluded one by one. The block culminates in:
+
+\begin{lemma}[\code{diameter\_le\_five}, line~1236]
+\label{lem:diam}
+Under the hypothesis, $\operatorname{diam}(G)\le 5$.
+\emph{Argument in file:} otherwise a shortest path of length~$6$ exists;
+\code{five\_endpoints} (line~1227: endpoints of a distance-$5$ pair
+include a low vertex) applied to positions $(0,5)$ and $(1,6)$, together
+with \code{degree\_pair} on $(v_0,v_1),(v_0,v_6),(v_1,v_5),(v_5,v_6)$,
+forces two distinct low vertices, contradicting Lemma~\ref{lem:degpair}
+(closure by \code{omega}).
+\end{lemma}
+
+\subsection{Cut sides, corners, and products}
+\label{sec:cuts}
+Source modules \code{Graph189CutSides} (line~97), \code{Graph189CutCorner}
+(line~169), \code{Graph189AtomCounts} (line~59), \code{Graph189Atom}
+(line~248), \code{Graph189MinimumCut} (line~1260) and
+\code{Graph189WedgeOrder} (line~1368) develop the minimum-cut calculus.
+
+A \code{CutSides G A B S} packages a partition $V=A\sqcup B\sqcup S$ with
+$A,B$ nonempty, $S$ disjoint from both, and no edges between $A$ and~$B$.
+Core facts: every $A$--$B$ walk meets~$S$ (\code{CutSides.meets},
+line~131, via \code{walk\_exits}); at a minimum cut this gives contacts:
+each $i\in S$ has neighbours in both $A$ and $B$
+(\code{CutSides.contacts\_of\_minimum}, line~160). Two cuts can be
+intersected at a corner: for \code{CutSides G A B S} and
+\code{CutSides G C D T} with $A\cap C\ne\emptyset$ there is a cut
+$(A\cap C,\,F,\,\partial)$ with boundary
+$\partial=(A\cap T)\cup(S\cap T)\cup(S\cap C)$
+(\code{CutCorner.corner}, line~198), with exact cardinality
+\code{boundary\_card} (line~188) and the three-part count
+\code{three\_parts} (line~176). Comparing corner sizes against
+minimality yields the atom vanishing of \code{atom\_count} (line~62):
+the corner atoms satisfy $a_c=a_d=0$ and $2a\le s$.
+
+Degree/separator products then bound side sizes:
+\code{pair\_bound} (line~580), \code{cut\_product} (line~650),
+\code{high\_product} (line~1306), \code{low\_cut\_product} /
+\code{low\_cut\_deficit} (lines~1574, 1596). The primitive used repeatedly
+is \code{connected\_after\_smaller\_deletion} (line~1561): deleting
+$<\kappa(G)$ vertices leaves $G$ connected.
+
+\subsection{Cone completion and longest-cycle transfer}
+\label{sec:cone}
+Source module \code{Graph189UniversalCycle} (line~345) introduces, for a
+vertex~$z$, the completed graph $\code{completeAt}\ G\ z$ obtained by
+joining $z$ to every other vertex, and proves the transfer principle:
+
+\begin{lemma}[\code{longest\_cycle\_transfer}, line~416]
+\label{lem:transfer}
+Let $K=\code{completeAt}\ G\ z$ and let $c$ be a longest cycle in~$K$.
+Then $z\in c$; deleting $z$ from $c$ yields a longest $z$-avoiding path
+$p$ in $G$ on the same vertex set, with $|p|+2=|c|$.
+\end{lemma}
+
+Companion lemmas (\code{completeAt\_longest} line~453,
+\code{longest\_in\_deletion} line~464) relate longest cycles in $G$ and
+in $G-z$, and \code{Graph189CompletionConnectivity} (line~1663) shows
+completion raises connectivity and degrees monotonically
+(\code{completeAt\_connectivity} line~1719,
+\code{degree\_le\_completeAt} line~1739,
+\code{secondDegree\_le\_completeAt\_minDegree} line~1758). Mathematically
+this reduces Hamiltonian-path questions for $G$ to longest-cycle
+questions in a denser graph where cycles through~$z$ are easier to build
+(\code{close\_path}, line~375).
+
+\subsection{Menger, Bondy--Chv\'atal closure, and linkedness}
+\label{sec:bondy}
+Source module \code{Graph189UpstreamBondy} (line~1932, namespace
+\code{OMA.BondyK}) formalizes the linkage infrastructure: list-chain
+calculus for $A$--$B$ paths (\code{ABP}, \code{Sep}; trimming;
+gluing \code{glue} line~2164; induction \code{step} line~2321), culminating
+in Menger's theorem:
+
+\begin{lemma}[\code{menger}, line~2383; \code{menger\_trim} line~2388]
+\label{lem:menger}
+If every $S$ meeting all $A$--$B$ paths has $|S|\ge k$, then there are
+$k$ pairwise internally disjoint $A$--$B$ paths (trimmed so interiors
+avoid $A,B$).
+\end{lemma}
+
+The same module develops cycle representations (\code{Cy}, \code{CL},
+\code{VL}), rotation/rerouting on a cycle (\code{reroute} line~2537,
+\code{R1} line~2554, \code{R3} line~2587, \code{R22} line~2622), and
+circumference bounds (\code{le\_circumference} line~2449). This is the
+formal home of the Ma--Ning--Zhao linked-set theorem credited to
+@koolkao in the file header, and of the Bondy--Chv\'atal-style closure
+arguments used to force long cycles. \emph{Summary note:} the internal
+proofs of these module-level lemmas are long; the statements above are
+transcribed exactly, while their elementary chain manipulations are not
+reproduced here.
+
+\subsection{Exterior vertices and rotation--extension}
+\label{sec:exterior}
+The bulk of the file (roughly lines~3700--45500, several hundred source
+modules from \code{Graph189RootedPath} through \code{Graph189FiveLow*})
+implements the classical longest-cycle method. Fix a longest cycle $C$
+(produced via \S\ref{sec:cone} when needed) and let $X=V\setminus C$ be
+the exterior. The argument skeleton, uniform across many modules, is:
+\begin{enumerate}[label=(E\arabic*),leftmargin=*]
+\item \emph{Attachment counting.} Each $x\in X$ attaches to $C$ in a set
+of neighbours; consecutive attachments on $C$ are nonadjacent on $C$,
+else $C$ extends. Even-distance profiles (via Lemmas~\ref{lem:geod} and
+\ref{lem:diam}) bound attachment sets: modules \code{Graph189{ExteriorDegree}},
+\code{Graph189{HighExteriorDegree}}, \code{Graph189{ProtectedExteriorDegree}}.
+\item \emph{Maximality exchanges.} Any long path/cycle configuration in
+$G[X\cup C]$ is compared against $C$; modules named
+\code{{*ExteriorExchange}}, \code{{*GapExchange}}, \code{{*Rotation*}}
+($\approx$30 modules) show exterior vertices can be inserted into $C$
+unless their attachments are clustered in short protected intervals.
+\item \emph{Forcing traceability.} If $X=\emptyset$, $C$ spans and is
+opened to a Hamiltonian path. Otherwise the clustered attachments,
+counted against the $\distEven$ cap, force $\sigma(G)$ and $n$ into
+narrow windows or produce a longer cycle --- contradiction. The
+\code{Graph189{TraceClosurePublic}} module (line~4082) packages the
+closure principle: \code{Graph189.traceable\_of\_sup\_edge} (line~4313)
+lifts traceability along edges of a supergraph/completion, which is how
+\S\ref{sec:cone} interfaces with the cycle arguments.
+\end{enumerate}
+\emph{Summary note:} this subsection is an outline reconstructed from
+module names, lemma statements (sampled throughout, e.g.\
+\code{traceable\_of\_side\_paths} line~15562,
+\code{traceable\_of\_near\_spanning} line~24515,
+\code{traceable\_of\_hamiltonian\_minimum\_deletion} line~25612), and the
+final-assembly call graph. It is \emph{not} a line-by-line reproduction
+of the $\sim$40\,000 lines involved; the Lean file is the authoritative
+proof of each step.
+
+\subsection{The short-order case: Theorem C}
+Source module \code{Graph189R2} (lines~12166--13402; R2 credited to
+@carl2sheriff, with @computerfreak97's R1 path/metric lemmas and
+philipsaint's Dirac formalization) proves the short-order theorem by a
+longest-path argument:
+
+\begin{lemma}[\code{theorem\_C}, line~13373]
+\label{lem:theoremC}
+If $G$ is connected, $\distEven_G(v)\le 1+\sigma(G)$ for all $v$, and
+$n\le 2\sigma(G)+2$, then $G$ has a Hamiltonian path.
+\emph{Argument in file:} take a vertex $x_0$ of minimum degree (every
+other vertex has degree $\ge\sigma(G)$ by Lemma~\ref{lem:degpair}) and a
+longest path $\ell$. If $|\ell|=n$ we are done. Else case~A: some longest
+path avoids $x_0$ at both ends (\code{caseA}), handled by rotation
+counting against the even-distance cap; case~B: every longest path has
+$x_0$ as an endpoint (\code{caseB}), handled by a predecessor/successor
+count on $\ell$. Both cases close by parity/degree counting
+(\code{ham\_of\_list} converts a spanning list-chain to the required
+Hamiltonian walk).
+\end{lemma}
+
+Theorem~C is the template for the many ``order'' modules that follow:
+each fixes a range of $\sigma(G)$ (or of $n/\sigma(G)$) and runs a
+longest-path/longest-cycle maximization with endpoint cases split on the
+unique low vertex. Representative endpoints of this development are
+\code{Graph189{ModerateSeven}} / \code{Graph189{ModerateEight}} (short
+orders just above Theorem~C's range), \code{Graph189{ThreeOriginal}},
+\code{Graph189{FourOriginal}}, \code{Graph189{FiveOriginal}},
+\code{Graph189{SixOriginal}} (fixed $\sigma(G)=3,4,5,6$, lines~42917 et
+seq.), and \code{Graph189{AllHighOrders}} ($\sigma(G)\ge 22$).
+
+\subsection{The small-order window}
+\label{sec:window}
+The confinement of counterexamples is isolated in one short module,
+\code{Graph189SmallOrderWindow} (lines~52694--52739), whose proof we
+reproduce in outline because it is short enough to do so faithfully:
+
+\begin{lemma}[\code{Graph189SmallOrderWindow.necessary}, line~52699]
+\label{lem:window}
+Let $G$ satisfy the hypothesis and suppose $G$ has \emph{no} Hamiltonian
+path (\code{bad}). Writing $k=\sigma(G)$ and $n=|V(G)|$,
+\[
+7\le k\le 21,\qquad 4k\le n+5,\qquad n\le 5k-5,\qquad
+\delta(G)\ge 3,\qquad \kappa(G)\ge 2.
+\]
+\emph{Proof in file (by contradiction on each bound):}
+$7\le k$: else $k\le2$, $k=3,4,5$, or $k=6$ (and $k\le2$ split internally)
+give a Hamiltonian path via \code{Graph189LowDegreeResidual.traceable\_low\_degree},
+\code{Graph189ThreeOriginal.traceable\_three},
+\code{Graph189FourOriginal.traceable\_four},
+\code{Graph189FiveOriginal.traceable\_five},
+\code{Graph189SixOriginal.traceable\_six}.
+$k\le21$: else \code{Graph189AllHighOrders.traceable}.
+$4k\le n+5$: else \code{Graph189ModerateEight.original\_below\_four}.
+$\kappa(G)\ge2$: no vertex deletion disconnects $G$, else
+\code{Graph189CutH1.cut\_vertex\_case} applies; then
+\code{Graph189ParentConnectivity.two\_of\_deletions} gives $\kappa\ge2$.
+$\delta(G)\ge3$: else a minimum-degree vertex has degree~$\le2$ while
+$\kappa=2$, and \code{Graph189DegreeTwoOriginal.traceable} applies.
+$n\le5k-5$: else \code{Graph189LastCliqueOrders.traceable}.
+\end{lemma}
+
+Thus any counterexample lives in the window
+$\sigma(G)\in[7,21]$, $n\in[4\sigma(G)-5,\,5\sigma(G)-5]$,
+$\delta(G)\ge3$, $\kappa(G)\in\{2\}\cup[3,\infty)$ --- precisely the
+regime discharged by the final assembly.
+
+\subsection{Final assembly}
+\label{sec:assembly}
+\code{Graph189FullProof.original} (lines~52757--52802) proves the
+\code{ExactStatement} of \code{Graph189ParentAssembly} (line~12160) ---
+the universally quantified form of Theorem~\ref{thm:lean} --- by
+contradiction. We reproduce its case tree faithfully:
+
+\begin{enumerate}[label=(A\arabic*),leftmargin=*]
+\item Assume \code{bad}: no Hamiltonian path. Lemma~\ref{lem:window}
+gives $7\le\sigma$, $4\sigma\le n+5$, $\delta\ge3$, $\kappa\ge2$.
+\item \textbf{Case $\kappa\ge3$.} \code{Graph189ExteriorLeaf.traceable\_three\_connected}
+(line~52747) closes directly: inside its proof,
+\code{Graph189FanCycle.induced\_long\_cycles} supplies long induced
+cycles and \code{three\_connected\_of\_long\_cycles} converts them, at
+connectivity~$\ge3$, into a Hamiltonian path --- contradicting \code{bad}.
+\item \textbf{Case $\kappa=2$, $\sigma\ge10$.}
+\code{Graph189TwoConnectivity.of\_ten} gives a Hamiltonian path.
+\item \textbf{Case $\kappa=2$, $\sigma\le9$, $n>3\sigma+2$.}
+\code{Graph189ModerateSeven.original} gives a Hamiltonian path.
+\item \textbf{Remaining core:} $\kappa=2$, $\sigma\le9$, $n\le3\sigma+2$.
+Choose a least $2$-cut $\{p,q\}$ with sides $A,B$:
+\code{Graph189TwoCutSelect.exists\_connected\_least\_cut} provides
+$p\ne q$, \code{CutSides G A B \{p,q\}}, connectivity contacts
+$A$--$\{p,q\}$ and $B$--$\{p,q\}$, minimality (\code{least}), and the
+bounds from Lemma~\ref{lem:window}. Let $C(H)$ be the predicate ``some
+$x\in H$ is adjacent to both $p$ and~$q$''; if $\neg C(H)$ then no vertex
+of $H$ is adjacent to both cut vertices (\code{free}).
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item $C(A)\wedge C(B)$: \code{Graph189SmallMixedPair.both}.
+\item $C(A)\wedge\neg C(B)$, $p\sim q$: \code{Graph189AdjacentPrivateCut.above\_moderate} (sides swapped).
+\item $C(A)\wedge\neg C(B)$, $p\nsim q$: \code{Graph189SmallMixedPair.nonadjacent\_from\_seven}.
+\item $\neg C(A)\wedge C(B)$: symmetric to (b)/(c) via \code{sides.swap}
+and minimality on the swapped side.
+\item $\neg C(A)\wedge\neg C(B)$: \code{Graph189SmallPrivatePair.private\_from\_seven}.
+\end{enumerate}
+Each branch produces a Hamiltonian path, contradicting \code{bad}. \qed
+\end{enumerate}
+This completes the proof of Theorem~\ref{thm:main}: the external cases
+($\kappa\ge3$; $\sigma\ge10$; large order) are discharged by their
+dedicated modules, and the residual $2$-cut core is discharged by the
+common-neighbour case analysis (a)--(e), where the window bounds
+$7\le\sigma\le9$, $4\sigma\le n+5$, $n\le3\sigma+2$ are exactly what the
+mixed/private-pair lemmas consume.
+
+\section{Lean formalization status}\label{sec:lean}
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Statement.} \code{ProofGen.Conjecture189.conjecture189},
+\code{ProofGen/Conjecture189/Proof.lean} line~52814, unfolding the exact
+definitions of \S\ref{sec:defs} (\code{ProofGen/Conjecture189/Defs.lean}).
+\item \textbf{Proof.} A single-file port: 52\,823 lines concatenating 470
+upstream source modules (\code{Graph189AtomCounts} \ldots\
+\code{Graph189Unconditional}), 1\,141 top-level \code{theorem}/\code{lemma}
+declarations, plus the local \code{Defs} module. The file imports
+\code{ProofGen.Conjecture189.Defs} and all of Mathlib, and is imported by
+the project root (\code{ProofGen.lean}, lines~35--36).
+\item \textbf{Build.} Project-wide \code{lake build} exits with status~$0$
+(19\,520 jobs). Prepared for this paper by source audit: the file contains
+zero occurrences of \code{sorry}, \code{admit}, \code{native\_decide}, or
+custom \code{axiom} declarations.
+\item \textbf{Axiom audit.} \code{\#print axioms
+ProofGen.Conjecture189.conjecture189} (line~52821) reports exactly
+$[\mathrm{propext},\mathrm{Classical.choice},\mathrm{Quot.sound}]$ --- the
+standard Mathlib trust base, no additional axioms.
+\item \textbf{Provenance.} Apache-2.0 upstream proof by @ali-hamdan-007
+(commit \code{be02fab7\ldots}) with contributions by @carl2sheriff,
+@computerfreak97, @mkahugu, philipsaint, and @koolkao (\S\ref{sec:credit});
+definitions match \code{google-deepmind/formal-conjectures}.
+\end{itemize}
+
+\begin{remark}[Scope of this paper]
+This article is an expository companion to the formal proof, not a
+substitute for it. \S\ref{sec:r1}, \S\ref{sec:cuts}, \S\ref{sec:cone},
+\S\ref{sec:window}, and \S\ref{sec:assembly} follow the file closely
+(statements transcribed; short proofs outlined from the file's own
+tactic structure). \S\ref{sec:bondy} and especially \S\ref{sec:exterior}
+summarize large bodies of intermediate lemmas by their statements,
+module organization, and role in the call graph leading to
+\S\ref{sec:assembly}; the detailed formal verification of those steps
+resides in \code{Proof.lean} and is checked by the Lean kernel on every
+build.
+\end{remark}
+
+\begin{thebibliography}{9}
+\small
+\bibitem{upstream}
+@ali-hamdan-007 and contributors (@carl2sheriff, @computerfreak97,
+@mkahugu, philipsaint, @koolkao). \emph{Complete unconditional Lean~4
+proof of WOWII Conjecture~189}, module
+\code{proofs/WrittenOnTheWallII.GraphConjecture189.conjecture189.lean} in
+\code{ali-hamdan-007/open-math-agents}, commit
+\code{be02fab7011704d4d4fcb24924d84da5d32617b2}, Apache License~2.0, 2026.
+Short-order/protected-path estimates and R2 by @carl2sheriff
+(\href{https://github.com/lefttosolve2/open-math-agents/pull/22587}{PR~22587});
+R1 path/metric arguments by @computerfreak97 (PR~2971); Ma--Ning--Zhao
+linked-set theorem by @koolkao
+(\href{https://github.com/lefttosolve2/open-math-agents/pull/7971}{PR~7971});
+Dirac formalization by philipsaint; integration by @ali-hamdan-007.
+
+\bibitem{proofgen}
+Rajveersinh Pardeshi and Ayan Asthana (ProofGen Project).
+\emph{ProofGen.Conjecture189}: local definitions
+(\code{ProofGen/Conjecture189/Defs.lean}) and ported proof
+(\code{ProofGen/Conjecture189/Proof.lean}), Apache License~2.0, 2026.
+
+\bibitem{wowii}
+Written on the Wall II conjecture list, Conjecture~189.
+\url{https://www.uhd.edu/academics/sciences/mathematics-statistics/wowii/index.html}
+
+\bibitem{formalconjectures}
+Google DeepMind. \emph{Formal Conjectures} project
+(\code{google-deepmind/formal-conjectures}): source of the invariant
+definitions reproduced in \code{Defs.lean}
+(\code{SimpleGraph.distEven}, \code{degreeSequence},
+\code{secondSmallestDegree}, connectivity and circumference).
+
+\bibitem{mathlib}
+The Mathlib Community. \emph{Mathlib: A Lean library of formalized
+mathematics}, 2026. \url{https://leanprover-community.github.io/mathlib4/}
+
+\bibitem{bondychvatal}
+J.~A.~Bondy and V.~Chv\'atal. A method in graph theory. \emph{Discrete
+Mathematics} 15 (1976), 111--135. (Closure method formalized in the
+\code{OMA.BondyK} block, \S\ref{sec:bondy}.)
+
+\bibitem{maningzhao}
+Ma, Ning and Zhao. Linked-set theorem for graphs (as credited and
+formalized in the upstream proof; see \cite{upstream}).
+\end{thebibliography}
+
+\end{document}
