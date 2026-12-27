@@ -27,6 +27,10 @@ import ProofGen.Conjecture84.Conjecture84TreeBound
 import ProofGen.Conjecture84.Conjecture84CutVertex
 import ProofGen.Conjecture84.Conjecture84Main
 
+-- ## OEIS A006165 (Peter Bala's Conjectures (i)-(vi))
+import ProofGen.A006165.Defs
+import ProofGen.A006165.Proof
+
 -- ## WOWII Conjecture 179 (spanning-tree leaves + bipartite number)
 import ProofGen.Conjecture179.Defs
 import ProofGen.Conjecture179.Proof
