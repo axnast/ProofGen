@@ -227,6 +227,28 @@ Complete proof of real-rootedness of the labelling-averaged matching polynomial 
 
 ---
 
+## Gurvich–Naumova 3-good multiplicity — core Lean proof + paper (`findings/gurvich_naumova/`)
+
+Complete mathematical proof (modulo Bhattacharjee–Bhattacharya Results B1–B3) of the disproof family $f(3^t-6)=2$ ($t\ge3$) and the full multiplicity classification, by Rajveersinh Pardeshi & Ayan Asthana. Kernel-verified Lean core in `ProofGen/GurvichNaumova/Main.lean` (`f_eq_two_sub_six`, Lemma 2, Lemma 1(i)); the $f(n)\ge3$ direction is in the paper proof but not yet Lean-formalized (see the paper's Lean-status section).
+
+| File(s) | Content | Status |
+|---|---|---|
+| `findings/gurvich_naumova/README.md` | Problem overview, Lean inventory, honest scope, reproduction commands. | Live index |
+| `findings/gurvich_naumova/gurvich_naumova_multiplicity.pdf` | Research paper (Pardeshi & Asthana, Dec 2026), 10 pp.; TeX source alongside. | Paper |
+
+---
+
+## Shah–Kiselev Wronskian constants (OEIS A392714) — window theorem + paper (`findings/shah_kiselev_wronskian/`)
+
+Exterior-algebraic and interlacing-involution proofs of the Generalized Window-Invariant Theorem, Wilson reduction, and $v_p(c(p))=p-1$ with sharp residue $(-1)^{p(p+1)/2}$, by Rajveersinh Pardeshi & Ayan Asthana. Kernel-verified Lean core in `ProofGen/ShahKiselev/Main.lean` (DP-form `window_invariant`; valuation under SK monomial identity `hmono` — see the paper's Lean-status section).
+
+| File(s) | Content | Status |
+|---|---|---|
+| `findings/shah_kiselev_wronskian/README.md` | Problem overview, Lean inventory, honest scope, reproduction commands. | Live index |
+| `findings/shah_kiselev_wronskian/shah_kiselev_wronskian.pdf` | Research paper (Pardeshi & Asthana, Dec 2026), 9 pp.; TeX source alongside. | Paper |
+
+---
+
 ## Root files
 
 | File | Content | Status |
