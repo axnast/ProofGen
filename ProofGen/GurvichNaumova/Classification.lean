@@ -500,6 +500,93 @@ private lemma lemma1_reflection (t j : ℕ) {T : ℕ} {D W : Finset ℕ}
       · simpa [show T - (T - z) = z by omega] using hzD
   exact ⟨hunion, hEF, hER, hFR, hEsym⟩
 
+/-! ### Lemma 2: prescribed-sum matchings of [1, 2k] -/
+
+private def Sk (k : ℕ) : Finset ℕ := (Finset.Icc 1 k).image (fun i => k + 2 * i)
+
+private def Mstd (k : ℕ) : Finset (Finset ℕ) :=
+  (Finset.Icc 1 k).image (fun i => ({i, k + i} : Finset ℕ))
+
+private def IsKMatching (k : ℕ) (M : Finset (Finset ℕ)) : Prop :=
+  (∀ A ∈ M, A.card = 2) ∧
+  (∀ A ∈ M, ∀ B ∈ M, A ≠ B → Disjoint A B) ∧
+  M.biUnion id = Finset.Icc 1 (2 * k) ∧
+  M.image (fun A => A.sum id) = Sk k
+
+private lemma pair_card_two {a b : ℕ} (h : a ≠ b) : ({a, b} : Finset ℕ).card = 2 := by
+  simp [h]
+
+private lemma pair_sum {a b : ℕ} (h : a ≠ b) : ({a, b} : Finset ℕ).sum id = a + b := by
+  simp [h]
+
+private lemma Mstd_matching (k : ℕ) (hk : 1 ≤ k) : IsKMatching k (Mstd k) := by
+  have hinj : Set.InjOn (fun i : ℕ => ({i, k + i} : Finset ℕ)) (Finset.Icc 1 k : Set ℕ) := by
+    intro i hi j hj hEq
+    have hij : i = j := by
+      have hi_mem : i ∈ ({j, k + j} : Finset ℕ) := by
+        simpa [hEq] using (by simp : i ∈ ({i, k + i} : Finset ℕ))
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hi_mem
+      rcases hi_mem with h | h
+      · exact h
+      · have hi1 := (Finset.mem_Icc.mp hi).1
+        have hik := (Finset.mem_Icc.mp hi).2
+        have hj1 := (Finset.mem_Icc.mp hj).1
+        omega
+    exact hij
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro A hA
+    rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+    exact pair_card_two (by have := (Finset.mem_Icc.mp hi).1; omega)
+  · intro A hA B hB hne
+    rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+    rcases Finset.mem_image.mp hB with ⟨j, hj, rfl⟩
+    have hij : i ≠ j := by
+      intro h
+      apply hne
+      rw [h]
+    rw [Finset.disjoint_left]
+    intro z hzA hzB
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hzA hzB
+    have hi1 := (Finset.mem_Icc.mp hi).1
+    have hik := (Finset.mem_Icc.mp hi).2
+    have hj1 := (Finset.mem_Icc.mp hj).1
+    have hjk := (Finset.mem_Icc.mp hj).2
+    have hij' : i = j := by
+      rcases hzA with hzA | hzA <;> rcases hzB with hzB | hzB <;> omega
+    exact hij hij'
+  · ext z
+    constructor
+    · intro hz
+      rcases Finset.mem_biUnion.mp hz with ⟨A, hA, hzA⟩
+      rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+      have hzA' : z = i ∨ z = k + i := by simpa using hzA
+      rcases hzA' with rfl | rfl
+      · exact Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hi).1, by have := (Finset.mem_Icc.mp hi).2; omega⟩
+      · exact Finset.mem_Icc.mpr ⟨by have := (Finset.mem_Icc.mp hi).1; omega,
+          by have := (Finset.mem_Icc.mp hi).2; omega⟩
+    · intro hz
+      have hzI := Finset.mem_Icc.mp hz
+      by_cases hzk : z ≤ k
+      · exact Finset.mem_biUnion.mpr ⟨{z, k + z},
+          Finset.mem_image.mpr ⟨z, Finset.mem_Icc.mpr ⟨hzI.1, hzk⟩, rfl⟩, by simp⟩
+      · have hzpos : 1 ≤ z - k := by omega
+        have hzle : z - k ≤ k := by omega
+        exact Finset.mem_biUnion.mpr ⟨{z - k, k + (z - k)},
+          Finset.mem_image.mpr ⟨z - k, Finset.mem_Icc.mpr ⟨hzpos, hzle⟩, rfl⟩,
+          by simp; omega⟩
+  · ext s
+    constructor
+    · intro hs
+      rcases Finset.mem_image.mp hs with ⟨A, hA, rfl⟩
+      rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+      rw [pair_sum (by have := (Finset.mem_Icc.mp hi).1; omega)]
+      exact Finset.mem_image.mpr ⟨i, hi, by ring⟩
+    · intro hs
+      rcases Finset.mem_image.mp hs with ⟨i, hi, rfl⟩
+      exact Finset.mem_image.mpr ⟨{i, k + i},
+        Finset.mem_image.mpr ⟨i, hi, rfl⟩,
+        by rw [pair_sum (by have := (Finset.mem_Icc.mp hi).1; omega)]; ring⟩
+
 #print axioms ProofGen.GurvichNaumova.f_ge_three_of_ge_fifteen_le_twenty
 
 end ProofGen.GurvichNaumova
