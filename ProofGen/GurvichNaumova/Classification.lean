@@ -998,4 +998,36 @@ lemma neg_balanced_interval {L : ℕ} {Bs : Finset (Finset ℤ)}
 
 #print axioms ProofGen.GurvichNaumova.neg_balanced_interval
 
+
+private lemma neg_image_image {Bs : Finset (Finset ℤ)} :
+    (Bs.image (fun A => A.image (fun z => -z))).image (fun A => A.image (fun z => -z)) = Bs := by
+  ext A
+  constructor
+  · intro h
+    rcases Finset.mem_image.mp h with ⟨C, hC, hEqC⟩
+    rcases Finset.mem_image.mp hC with ⟨B, hB, hEqB⟩
+    have hAeqB : A = B := by
+      rw [← hEqC, ← hEqB]
+      ext z
+      simp
+    rwa [hAeqB]
+  · intro hA
+    refine Finset.mem_image.mpr ⟨A.image (fun z => -z), ?_, ?_⟩
+    · exact Finset.mem_image.mpr ⟨A, hA, rfl⟩
+    · ext z
+      simp
+
+/-- If a balanced partition of [-L, L] differs from its negation, then `2 ≤ b L`. -/
+lemma two_le_b_of_neg_ne {L : ℕ} {Bs : Finset (Finset ℤ)}
+    (h : IsBalancedPartition (Finset.Icc (-(L : ℤ)) (L : ℤ)) Bs)
+    (hne : Bs.image (fun A => A.image (fun z => -z)) ≠ Bs) : 2 ≤ b L := by
+  exact two_le_b_of h (neg_balanced_interval h) hne.symm
+
+lemma two_le_b_six_via_neg : 2 ≤ b 6 := by
+  apply two_le_b_of_neg_ne (Bs := Bal6a)
+  · unfold IsBalancedPartition IsBalancedBlock Bal6a
+    decide
+  · decide
+
+#print axioms ProofGen.GurvichNaumova.two_le_b_six_via_neg
 end ProofGen.GurvichNaumova
