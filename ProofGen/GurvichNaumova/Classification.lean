@@ -649,4 +649,89 @@ theorem inv_config_thirteen : ∃ M B, IsInvConfig 13 M B := by
 #print axioms ProofGen.GurvichNaumova.inv_config_four
 #print axioms ProofGen.GurvichNaumova.inv_config_seven
 #print axioms ProofGen.GurvichNaumova.inv_config_thirteen
+
+/-! ### Lemma 3(2): explicit balanced partitions for L = 4, 6 -/
+
+open scoped Classical in
+noncomputable def balancedPartitions (L : ℕ) : Finset (Finset (Finset ℤ)) :=
+  ((Finset.Icc (-(L : ℤ)) (L : ℤ)).powerset.powerset).filter
+    (fun Bs => IsBalancedPartition (Finset.Icc (-(L : ℤ)) (L : ℤ)) Bs)
+
+noncomputable def b (L : ℕ) : ℕ := (balancedPartitions L).card
+
+private lemma mem_balancedPartitions_iff {L : ℕ} {Bs : Finset (Finset ℤ)} :
+    Bs ∈ balancedPartitions L ↔
+      IsBalancedPartition (Finset.Icc (-(L : ℤ)) (L : ℤ)) Bs := by
+  classical
+  simp only [balancedPartitions, Finset.mem_filter]
+  constructor
+  · exact fun h => h.2
+  · intro h
+    refine ⟨?_, h⟩
+    rw [Finset.mem_powerset]
+    intro B hB
+    rw [Finset.mem_powerset]
+    intro z hz
+    have hz' : z ∈ Bs.biUnion id := Finset.mem_biUnion.mpr ⟨B, hB, hz⟩
+    rwa [h.2.2] at hz'
+
+private lemma two_le_b_of {L : ℕ} {B₁ B₂ : Finset (Finset ℤ)}
+    (h₁ : IsBalancedPartition (Finset.Icc (-(L : ℤ)) (L : ℤ)) B₁)
+    (h₂ : IsBalancedPartition (Finset.Icc (-(L : ℤ)) (L : ℤ)) B₂)
+    (hne : B₁ ≠ B₂) : 2 ≤ b L := by
+  classical
+  unfold b
+  have hsub : (insert B₁ ({B₂} : Finset (Finset (Finset ℤ)))) ⊆ balancedPartitions L := by
+    intro B hB
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hB
+    rcases hB with rfl | rfl
+    · exact mem_balancedPartitions_iff.mpr h₁
+    · exact mem_balancedPartitions_iff.mpr h₂
+  have hcard : (insert B₁ ({B₂} : Finset (Finset (Finset ℤ)))).card = 2 := by simp [hne]
+  rw [← hcard]
+  exact Finset.card_le_card hsub
+
+private def Bal4a : Finset (Finset ℤ) :=
+  {({-3, 1, 2} : Finset ℤ), ({-2, -1, 3} : Finset ℤ), ({-4, 0, 4} : Finset ℤ)}
+
+private def Bal4b : Finset (Finset ℤ) :=
+  {({-4, 1, 3} : Finset ℤ), ({-3, -1, 4} : Finset ℤ), ({-2, 0, 2} : Finset ℤ)}
+
+private def Bal6a : Finset (Finset ℤ) :=
+  {({-6, 1, 5} : Finset ℤ), ({-5, 2, 3} : Finset ℤ), ({-4, -2, 6} : Finset ℤ),
+    ({-3, -1, 4} : Finset ℤ), ({0} : Finset ℤ)}
+
+private def Bal6b : Finset (Finset ℤ) :=
+  {({-5, -1, 6} : Finset ℤ), ({-3, -2, 5} : Finset ℤ), ({-6, 2, 4} : Finset ℤ),
+    ({-4, 1, 3} : Finset ℤ), ({0} : Finset ℤ)}
+
+theorem two_le_b_four : 2 ≤ b 4 := by
+  apply two_le_b_of (B₁ := Bal4a) (B₂ := Bal4b)
+  · unfold IsBalancedPartition IsBalancedBlock Bal4a
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal4b
+    decide
+  · decide
+
+theorem two_le_b_six : 2 ≤ b 6 := by
+  apply two_le_b_of (B₁ := Bal6a) (B₂ := Bal6b)
+  · unfold IsBalancedPartition IsBalancedBlock Bal6a
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal6b
+    decide
+  · decide
+
+/-! ### Lemma 4: trivial N = 1 configuration -/
+
+private def M1 : Finset (Finset ℕ) := ∅
+private def B1 : Finset (Finset ℤ) := {({0} : Finset ℤ)}
+
+theorem inv_config_one : ∃ M B, IsInvConfig 1 M B := by
+  refine ⟨M1, B1, ?_⟩
+  unfold IsInvConfig IsBalancedPartition IsBalancedBlock DeltaSet M1 B1
+  decide
+
+#print axioms ProofGen.GurvichNaumova.two_le_b_four
+#print axioms ProofGen.GurvichNaumova.two_le_b_six
+#print axioms ProofGen.GurvichNaumova.inv_config_one
 end ProofGen.GurvichNaumova
