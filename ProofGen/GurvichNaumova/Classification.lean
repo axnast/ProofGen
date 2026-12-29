@@ -925,4 +925,77 @@ lemma Mref_matching (k : ℕ) {M : Finset (Finset ℕ)}
 
 #print axioms ProofGen.GurvichNaumova.Mref_matching
 
+/-! ### Lemma 3(0): negation symmetry of balanced partitions -/
+
+private lemma negZ_inj : Function.Injective (fun z : ℤ => -z) := neg_injective
+
+private lemma neg_balanced_block {A : Finset ℤ} (hA : IsBalancedBlock A) :
+    IsBalancedBlock (A.image (fun z => -z)) := by
+  rcases hA with rfl | ⟨hcard, hsum⟩
+  · left
+    simp
+  · right
+    refine ⟨?_, ?_⟩
+    · rw [Finset.card_image_of_injOn negZ_inj.injOn, hcard]
+    · rw [Finset.sum_image negZ_inj.injOn]
+      rw [Finset.sum_neg_distrib, hsum, neg_zero]
+
+private lemma neg_interval (L : ℕ) :
+    (Finset.Icc (-(L : ℤ)) (L : ℤ)).image (fun z => -z) =
+      Finset.Icc (-(L : ℤ)) (L : ℤ) := by
+  ext z
+  constructor
+  · intro hz
+    rcases Finset.mem_image.mp hz with ⟨w, hw, rfl⟩
+    exact Finset.mem_Icc.mpr ⟨by have := (Finset.mem_Icc.mp hw).2; omega,
+      by have := (Finset.mem_Icc.mp hw).1; omega⟩
+  · intro hz
+    exact Finset.mem_image.mpr ⟨-z, Finset.mem_Icc.mpr ⟨by have := (Finset.mem_Icc.mp hz).2; omega,
+      by have := (Finset.mem_Icc.mp hz).1; omega⟩, by simp⟩
+
+private lemma neg_balanced_partition {S : Finset ℤ} {Bs : Finset (Finset ℤ)}
+    (h : IsBalancedPartition S Bs) :
+    IsBalancedPartition (S.image (fun z => -z))
+      (Bs.image (fun A => A.image (fun z => -z))) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro A hA
+    rcases Finset.mem_image.mp hA with ⟨B, hB, rfl⟩
+    exact neg_balanced_block (h.1 B hB)
+  · intro A hA C hC hne
+    rcases Finset.mem_image.mp hA with ⟨B, hB, rfl⟩
+    rcases Finset.mem_image.mp hC with ⟨D, hD, rfl⟩
+    have hBD : B ≠ D := by intro hEq; apply hne; rw [hEq]
+    have hdisj := h.2.1 B hB D hD hBD
+    rw [Finset.disjoint_left]
+    intro z hzA hzC
+    rcases Finset.mem_image.mp hzA with ⟨b, hb, rfl⟩
+    rcases Finset.mem_image.mp hzC with ⟨d, hd, hdz⟩
+    have : b = d := by linarith
+    exact (Finset.disjoint_left.mp hdisj) hb (this ▸ hd)
+  · ext z
+    constructor
+    · intro hz
+      rcases Finset.mem_biUnion.mp hz with ⟨A, hA, hzA⟩
+      rcases Finset.mem_image.mp hA with ⟨B, hB, rfl⟩
+      rcases Finset.mem_image.mp hzA with ⟨b, hb, rfl⟩
+      exact Finset.mem_image.mpr ⟨b, balanced_part_subset h hB hb, rfl⟩
+    · intro hz
+      rcases Finset.mem_image.mp hz with ⟨b, hbS, rfl⟩
+      obtain ⟨B, hB, hbB⟩ := Finset.mem_biUnion.mp
+        (by rwa [h.2.2] : b ∈ Bs.biUnion id)
+      have hmem : B.image (fun z => -z) ∈ Bs.image (fun A => A.image (fun z => -z)) :=
+        Finset.mem_image.mpr ⟨B, hB, rfl⟩
+      have hbimg : -b ∈ B.image (fun z => -z) :=
+        Finset.mem_image.mpr ⟨b, hbB, rfl⟩
+      exact Finset.mem_biUnion.mpr ⟨B.image (fun z => -z), hmem, by simpa using hbimg⟩
+
+lemma neg_balanced_interval {L : ℕ} {Bs : Finset (Finset ℤ)}
+    (h : IsBalancedPartition (Finset.Icc (-(L : ℤ)) (L : ℤ)) Bs) :
+    IsBalancedPartition (Finset.Icc (-(L : ℤ)) (L : ℤ))
+      (Bs.image (fun A => A.image (fun z => -z))) := by
+  rw [← neg_interval L]
+  exact neg_balanced_partition h
+
+#print axioms ProofGen.GurvichNaumova.neg_balanced_interval
+
 end ProofGen.GurvichNaumova
