@@ -28214,6 +28214,9 @@ import ProofGen.Conjecture199.Conjecture199
 #print axioms ProofGen.A006165.bala_conjecture_vi
 #print axioms ProofGen.A006165.bala_conjectures_all
 #print axioms ProofGen.GurvichNaumova.f_ge_three_of_ge_fifteen_le_twenty
+#print axioms ProofGen.GurvichNaumova.inv_config_four
+#print axioms ProofGen.GurvichNaumova.inv_config_seven
+#print axioms ProofGen.GurvichNaumova.inv_config_thirteen
 #print axioms ProofGen.Conjecture199.conjecture199_of_tree_le_three
 #print axioms ProofGen.Conjecture199.conjecture199_of_kappa_le_one
 #print axioms ProofGen.Conjecture199.hamPath_of_alpha_le_two

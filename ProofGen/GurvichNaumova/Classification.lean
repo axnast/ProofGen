@@ -587,6 +587,66 @@ private lemma Mstd_matching (k : ℕ) (hk : 1 ≤ k) : IsKMatching k (Mstd k) :=
         Finset.mem_image.mpr ⟨i, hi, rfl⟩,
         by rw [pair_sum (by have := (Finset.mem_Icc.mp hi).1; omega)]; ring⟩
 
+
+/-! ### Lemma 4 (small cases): explicit N-involution configurations -/
+
+private def DeltaSet (N : ℕ) (M : Finset (Finset ℕ)) : Finset ℤ :=
+  ({((2 * N - 2 : ℕ) : ℤ)} : Finset ℤ) ∪
+    (M.image (fun A => A.sum (fun x => (x : ℤ)) - (2 * N + 1 : ℤ)))
+
+/-- An N-involution configuration: a perfect matching M of [1, 2N-2] with
+distinct pair sums, whose Δ-set is a balanced set of N integers bounded by
+2N-2 with even positive elements. -/
+abbrev IsInvConfig (N : ℕ) (M : Finset (Finset ℕ)) (B : Finset (Finset ℤ)) : Prop :=
+  (∀ A ∈ M, A.card = 2 ∧ A ⊆ Finset.Icc 1 (2 * N - 2)) ∧
+  (∀ A ∈ M, ∀ C ∈ M, A ≠ C → Disjoint A C) ∧
+  M.biUnion id = Finset.Icc 1 (2 * N - 2) ∧
+  (M.image (fun A => A.sum id)).card = M.card ∧ M.card = N - 1 ∧
+  (DeltaSet N M).card = N ∧ IsBalancedPartition (DeltaSet N M) B ∧
+  (∀ δ ∈ DeltaSet N M, |δ| ≤ (2 * N - 2 : ℕ) ∧ (0 < δ → Even δ))
+
 #print axioms ProofGen.GurvichNaumova.f_ge_three_of_ge_fifteen_le_twenty
 
+
+private def M4 : Finset (Finset ℕ) :=
+  {({1, 4} : Finset ℕ), ({2, 5} : Finset ℕ), ({3, 6} : Finset ℕ)}
+
+private def B4 : Finset (Finset ℤ) :=
+  {({-4, -2, 6} : Finset ℤ), ({0} : Finset ℤ)}
+
+theorem inv_config_four : ∃ M B, IsInvConfig 4 M B := by
+  refine ⟨M4, B4, ?_⟩
+  unfold IsInvConfig IsBalancedPartition IsBalancedBlock
+  decide
+
+
+private def M7 : Finset (Finset ℕ) :=
+  {({1, 2} : Finset ℕ), ({3, 4} : Finset ℕ), ({5, 6} : Finset ℕ),
+    ({7, 8} : Finset ℕ), ({9, 10} : Finset ℕ), ({11, 12} : Finset ℕ)}
+
+private def B7 : Finset (Finset ℤ) :=
+  {({-12, 4, 8} : Finset ℤ), ({-8, -4, 12} : Finset ℤ), ({0} : Finset ℤ)}
+
+theorem inv_config_seven : ∃ M B, IsInvConfig 7 M B := by
+  refine ⟨M7, B7, ?_⟩
+  unfold IsInvConfig IsBalancedPartition IsBalancedBlock
+  decide
+
+private def M13 : Finset (Finset ℕ) :=
+  {({1, 13} : Finset ℕ), ({2, 14} : Finset ℕ), ({3, 12} : Finset ℕ),
+    ({4, 15} : Finset ℕ), ({23, 24} : Finset ℕ)} ∪
+    (Finset.Icc 5 11).image (fun x => ({x, x + 11} : Finset ℕ))
+
+private def B13 : Finset (Finset ℤ) :=
+  {({-13, -11, 24} : Finset ℤ), ({-12, -8, 20} : Finset ℤ),
+    ({-6, 2, 4} : Finset ℤ), ({-4, -2, 6} : Finset ℤ), ({0} : Finset ℤ)}
+
+theorem inv_config_thirteen : ∃ M B, IsInvConfig 13 M B := by
+  refine ⟨M13, B13, ?_⟩
+  unfold IsInvConfig IsBalancedPartition IsBalancedBlock
+  decide
+
+#print axioms ProofGen.GurvichNaumova.inv_config_four
+#print axioms ProofGen.GurvichNaumova.inv_config_seven
+#print axioms ProofGen.GurvichNaumova.inv_config_thirteen
 end ProofGen.GurvichNaumova
