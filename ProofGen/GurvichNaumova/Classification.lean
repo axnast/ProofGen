@@ -839,7 +839,7 @@ private lemma reflNat_maps_Sk {k s : ℕ} (hs : s ∈ Sk k) :
   refine Finset.mem_image.mpr ⟨k + 1 - j, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, ?_⟩
   omega
 
-private lemma Mref_matching (k : ℕ) {M : Finset (Finset ℕ)}
+lemma Mref_matching (k : ℕ) {M : Finset (Finset ℕ)}
     (hM : IsKMatching k M) : IsKMatching k (Mref k M) := by
   have hsub : ∀ A ∈ M, A ⊆ Finset.Icc 1 (2 * k) := by
     intro A hA z hz
