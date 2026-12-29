@@ -651,6 +651,7 @@ import ProofGen.MiraAlbanes.Interlacing
 
 -- ## Gurvich–Naumova 3-good multiplicity (core: Lemma 2, Lemma 1(i), f(3^t-6)=2 disproof family)
 import ProofGen.GurvichNaumova.Main
+import ProofGen.GurvichNaumova.Classification
 
 -- ## Shah–Kiselev Wronskian constants (Window-Invariant Theorem, Wilson lemmas, v_p(c(p))=p-1 modulo SK monomial identity)
 import ProofGen.ShahKiselev.Main
