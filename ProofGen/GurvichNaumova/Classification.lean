@@ -507,7 +507,7 @@ private def Sk (k : ℕ) : Finset ℕ := (Finset.Icc 1 k).image (fun i => k + 2 
 private def Mstd (k : ℕ) : Finset (Finset ℕ) :=
   (Finset.Icc 1 k).image (fun i => ({i, k + i} : Finset ℕ))
 
-private def IsKMatching (k : ℕ) (M : Finset (Finset ℕ)) : Prop :=
+private abbrev IsKMatching (k : ℕ) (M : Finset (Finset ℕ)) : Prop :=
   (∀ A ∈ M, A.card = 2) ∧
   (∀ A ∈ M, ∀ B ∈ M, A ≠ B → Disjoint A B) ∧
   M.biUnion id = Finset.Icc 1 (2 * k) ∧
@@ -734,4 +734,44 @@ theorem inv_config_one : ∃ M B, IsInvConfig 1 M B := by
 #print axioms ProofGen.GurvichNaumova.two_le_b_four
 #print axioms ProofGen.GurvichNaumova.two_le_b_six
 #print axioms ProofGen.GurvichNaumova.inv_config_one
+
+/-! ### Lemma 2 (finite base certificates): explicit k-matchings -/
+
+private def M3 : Finset (Finset ℕ) :=
+  {({1, 6} : Finset ℕ), ({2, 3} : Finset ℕ), ({4, 5} : Finset ℕ)}
+
+private def M5 : Finset (Finset ℕ) :=
+  {({1, 6} : Finset ℕ), ({2, 9} : Finset ℕ), ({3, 10} : Finset ℕ),
+    ({4, 5} : Finset ℕ), ({7, 8} : Finset ℕ)}
+
+private def KM7 : Finset (Finset ℕ) :=
+  {({1, 8} : Finset ℕ), ({2, 9} : Finset ℕ), ({3, 12} : Finset ℕ),
+    ({4, 13} : Finset ℕ), ({5, 14} : Finset ℕ), ({6, 7} : Finset ℕ),
+    ({10, 11} : Finset ℕ)}
+
+private def M8 : Finset (Finset ℕ) :=
+  {({1, 9} : Finset ℕ), ({2, 12} : Finset ℕ), ({3, 13} : Finset ℕ),
+    ({4, 8} : Finset ℕ), ({5, 15} : Finset ℕ), ({6, 16} : Finset ℕ),
+    ({7, 11} : Finset ℕ), ({10, 14} : Finset ℕ)}
+
+theorem matching_three : IsKMatching 3 M3 := by
+  unfold IsKMatching Sk M3
+  decide
+
+theorem matching_five : IsKMatching 5 M5 := by
+  unfold IsKMatching Sk M5
+  decide
+
+theorem matching_seven : IsKMatching 7 KM7 := by
+  unfold IsKMatching Sk KM7
+  decide
+
+theorem matching_eight : IsKMatching 8 M8 := by
+  unfold IsKMatching Sk M8
+  decide
+
+#print axioms ProofGen.GurvichNaumova.matching_three
+#print axioms ProofGen.GurvichNaumova.matching_five
+#print axioms ProofGen.GurvichNaumova.matching_seven
+#print axioms ProofGen.GurvichNaumova.matching_eight
 end ProofGen.GurvichNaumova
