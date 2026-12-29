@@ -353,20 +353,152 @@ private def reflF (T : ℕ) (D : Finset ℕ) : Finset ℕ :=
   D.filter (fun d => T - d ∉ D)
 
 private def reflR (T j : ℕ) (D W : Finset ℕ) : Finset ℕ :=
-  (({T} ∪ Finset.Icc (T + 1) (T + j)) ∪ D.image (fun d => T - d)) \ W
+  (Finset.Icc T (T + j) ∪ D.image (fun d => T - d)) \ W
 
 private lemma refl_not_mem_image {T x : ℕ} {D : Finset ℕ}
-    (hxD : x ∈ Finset.Icc 1 (T - 1))
+    (hxpos : 1 ≤ x)
     (hTxD : T - x ∉ D) : x ∉ D.image (fun d => T - d) := by
   intro hx
   rcases Finset.mem_image.mp hx with ⟨d, hdD, hdx⟩
   have hdleT : d ≤ T := by
     by_contra h
     have hz : T - d = 0 := Nat.sub_eq_zero_of_le (by omega)
-    have hxpos : 1 ≤ x := (Finset.mem_Icc.mp hxD).1
     omega
   have : T - x = d := by omega
   exact hTxD (this.symm ▸ hdD)
+
+private lemma lemma1_reflection (t j : ℕ) {T : ℕ} {D W : Finset ℕ}
+    (hT : T = 3 ^ t) (hTpos : 3 ≤ T) (hD : D ⊆ Finset.Icc 1 (T - 1))
+    (hW : W ⊆ Finset.Icc (T + 1) (T + j) ∪ D.image (fun d => T - d)) :
+    (Finset.Icc 1 (T + j)) \ W = reflE T D ∪ reflF T D ∪ reflR T j D W ∧
+    Disjoint (reflE T D) (reflF T D) ∧
+    Disjoint (reflE T D) (reflR T j D W) ∧
+    Disjoint (reflF T D) (reflR T j D W) ∧
+    (reflE T D).image (fun x => T - x) = reflE T D := by
+  have hE_sub : reflE T D ⊆ (Finset.Icc 1 (T + j)) \ W := by
+    intro x hx
+    obtain ⟨hxI, hxD, hTxD⟩ := by simpa [reflE] using hx
+    refine Finset.mem_sdiff.mpr ⟨Finset.mem_Icc.mpr ⟨hxI.1, by omega⟩, ?_⟩
+    intro hxW
+    rcases Finset.mem_union.mp (hW hxW) with hxUp | hxImg
+    · have := (Finset.mem_Icc.mp hxUp).1
+      omega
+    · exact refl_not_mem_image hxI.1 hTxD hxImg
+  have hF_sub : reflF T D ⊆ (Finset.Icc 1 (T + j)) \ W := by
+    intro x hx
+    obtain ⟨hxD, hTxD⟩ := by simpa [reflF] using hx
+    have hxI := hD hxD
+    have hxlo : 1 ≤ x := (Finset.mem_Icc.mp hxI).1
+    have hxhi : x ≤ T - 1 := (Finset.mem_Icc.mp hxI).2
+    refine Finset.mem_sdiff.mpr ⟨Finset.mem_Icc.mpr ⟨hxlo, by omega⟩, ?_⟩
+    intro hxW
+    rcases Finset.mem_union.mp (hW hxW) with hxUp | hxImg
+    · have := (Finset.mem_Icc.mp hxUp).1
+      omega
+    · rcases Finset.mem_image.mp hxImg with ⟨d, hdD, hdx⟩
+      have hdI := hD hdD
+      have : T - x = d := by omega
+      exact hTxD (this.symm ▸ hdD)
+  have hR_sub : reflR T j D W ⊆ (Finset.Icc 1 (T + j)) \ W := by
+    intro x hx
+    have hx' : ((T ≤ x ∧ x ≤ T + j) ∨ ∃ a ∈ D, T - a = x) ∧ x ∉ W := by simpa [reflR] using hx
+    obtain ⟨hxBase, hxnotW⟩ := hx'
+    refine Finset.mem_sdiff.mpr ⟨?_, hxnotW⟩
+    rcases hxBase with hxUp | hxImg
+    · exact Finset.mem_Icc.mpr ⟨by omega, hxUp.2⟩
+    · rcases hxImg with ⟨d, hdD, hdx⟩
+      subst hdx
+      have hdI := hD hdD
+      have hdlo : 1 ≤ d := (Finset.mem_Icc.mp hdI).1
+      have hdhi : d ≤ T - 1 := (Finset.mem_Icc.mp hdI).2
+      exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+  have hunion : (Finset.Icc 1 (T + j)) \ W =
+      reflE T D ∪ reflF T D ∪ reflR T j D W := by
+    ext z
+    constructor
+    · intro hz
+      have hzI := Finset.mem_Icc.mp (Finset.mem_sdiff.mp hz).1
+      have hznotW := (Finset.mem_sdiff.mp hz).2
+      rw [Finset.mem_union, Finset.mem_union]
+      by_cases hzT : z < T
+      · by_cases hzD : z ∈ D
+        · by_cases hTzD : T - z ∉ D
+          · exact Or.inl (Or.inr (by simpa [reflF] using And.intro hzD hTzD))
+          · exact Or.inr (by
+              simp only [reflR, Finset.mem_sdiff, Finset.mem_union, Finset.mem_image]
+              refine ⟨?_, hznotW⟩
+              right
+              exact ⟨T - z, not_not.mp hTzD, by omega⟩)
+        · by_cases hTzD : T - z ∉ D
+          · exact Or.inl (Or.inl (by
+              simp only [reflE, Finset.mem_filter]
+              exact ⟨Finset.mem_Icc.mpr ⟨hzI.1, by omega⟩, hzD, hTzD⟩))
+          · exact Or.inr (by
+              simp only [reflR, Finset.mem_sdiff, Finset.mem_union, Finset.mem_image]
+              refine ⟨?_, hznotW⟩
+              right
+              exact ⟨T - z, not_not.mp hTzD, by omega⟩)
+      · exact Or.inr (by
+          simp only [reflR, Finset.mem_sdiff, Finset.mem_union, Finset.mem_image]
+          refine ⟨?_, hznotW⟩
+          left
+          exact Finset.mem_Icc.mpr ⟨by omega, hzI.2⟩)
+    · intro hz
+      have hz' : (z ∈ reflE T D ∨ z ∈ reflF T D) ∨ z ∈ reflR T j D W := by
+        simpa only [Finset.mem_union] using hz
+      rcases hz' with (hzE | hzF) | hzR
+      · exact hE_sub hzE
+      · exact hF_sub hzF
+      · exact hR_sub hzR
+  have hEF : Disjoint (reflE T D) (reflF T D) := by
+    rw [Finset.disjoint_left]
+    intro z hzE hzF
+    have hzE' : (1 ≤ z ∧ z ≤ T - 1) ∧ z ∉ D ∧ T - z ∉ D := by
+      simpa [reflE] using hzE
+    have hzF' : z ∈ D ∧ T - z ∉ D := by
+      simpa [reflF] using hzF
+    exact hzE'.2.1 hzF'.1
+  have hER : Disjoint (reflE T D) (reflR T j D W) := by
+    rw [Finset.disjoint_left]
+    intro z hzE hzR
+    obtain ⟨hzI, hzD, hTzD⟩ := by simpa [reflE] using hzE
+    have hzR' : ((T ≤ z ∧ z ≤ T + j) ∨ ∃ a ∈ D, T - a = z) ∧ z ∉ W := by
+      simpa [reflR] using hzR
+    rcases hzR'.1 with hzUp | ⟨d, hdD, hdz⟩
+    · omega
+    · have : z ∈ D.image (fun d => T - d) := Finset.mem_image.mpr ⟨d, hdD, hdz⟩
+      exact refl_not_mem_image hzI.1 hTzD this
+  have hFR : Disjoint (reflF T D) (reflR T j D W) := by
+    rw [Finset.disjoint_left]
+    intro z hzF hzR
+    obtain ⟨hzD, hTzD⟩ := by simpa [reflF] using hzF
+    have hzI := hD hzD
+    have hzR' : ((T ≤ z ∧ z ≤ T + j) ∨ ∃ a ∈ D, T - a = z) ∧ z ∉ W := by
+      simpa [reflR] using hzR
+    rcases hzR'.1 with hzUp | ⟨d, hdD, hdz⟩
+    · have hzI' := hD hzD
+      have hzhi := (Finset.mem_Icc.mp hzI').2
+      omega
+    · have hdhi : d ≤ T - 1 := (Finset.mem_Icc.mp (hD hdD)).2
+      have hzhi : z ≤ T - 1 := (Finset.mem_Icc.mp hzI).2
+      have : T - z = d := by omega
+      exact hTzD (this.symm ▸ hdD)
+  have hEsym : (reflE T D).image (fun x => T - x) = reflE T D := by
+    ext z
+    simp only [reflE, Finset.mem_image, Finset.mem_filter]
+    constructor
+    · rintro ⟨x, ⟨hxI, hxD, hTxD⟩, rfl⟩
+      have hx1 := (Finset.mem_Icc.mp hxI).1
+      have hx2 := (Finset.mem_Icc.mp hxI).2
+      refine ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩, hTxD,
+        by simpa [show T - (T - x) = x by omega] using hxD⟩
+    · rintro ⟨hzI, hzD, hTzD⟩
+      have hz1 := (Finset.mem_Icc.mp hzI).1
+      have hz2 := (Finset.mem_Icc.mp hzI).2
+      refine ⟨T - z, ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩, ?_, ?_⟩, by omega⟩
+      · simpa [show T - (T - z) = z by omega] using hTzD
+      · simpa [show T - (T - z) = z by omega] using hzD
+  exact ⟨hunion, hEF, hER, hFR, hEsym⟩
 
 #print axioms ProofGen.GurvichNaumova.f_ge_three_of_ge_fifteen_le_twenty
 
