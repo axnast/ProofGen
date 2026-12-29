@@ -42,6 +42,9 @@ import ProofGen.Conjecture189.Proof
 -- ## WOWII Conjecture 199 (tree(G) - 2 <= kappa(G) -> Hamiltonian path)
 import ProofGen.Conjecture199.Conjecture199
 
+-- ## MathOverflow 519892 (least multiplier making window sums of an integer-valued polynomial divisible by L)
+import ProofGen.MO519892
+
 -- ## WOWII Conjecture 392e (REFUTED: a 20-vertex counterexample)
 import ProofGen.Conjecture392e
 
