@@ -774,4 +774,155 @@ theorem matching_eight : IsKMatching 8 M8 := by
 #print axioms ProofGen.GurvichNaumova.matching_five
 #print axioms ProofGen.GurvichNaumova.matching_seven
 #print axioms ProofGen.GurvichNaumova.matching_eight
+/-! ### Lemma 2(3a): reflection of a prescribed-sum matching -/
+
+private def reflNat (k x : ℕ) : ℕ := 2 * k + 1 - x
+
+private def Mref (k : ℕ) (M : Finset (Finset ℕ)) : Finset (Finset ℕ) :=
+  M.image (fun A => A.image (reflNat k))
+
+private lemma reflNat_mem_Icc {k x : ℕ} (hx : x ∈ Finset.Icc 1 (2 * k)) :
+    reflNat k x ∈ Finset.Icc 1 (2 * k) := by
+  unfold reflNat
+  exact Finset.mem_Icc.mpr ⟨by have := (Finset.mem_Icc.mp hx).2; omega,
+    by have := (Finset.mem_Icc.mp hx).1; omega⟩
+
+private lemma reflNat_involutive {k x : ℕ} (hx : x ≤ 2 * k + 1) :
+    reflNat k (reflNat k x) = x := by
+  unfold reflNat
+  omega
+
+private lemma reflNat_sum_pair {k : ℕ} {A : Finset ℕ}
+    (hA : ∀ x ∈ A, x ≤ 2 * k) :
+    (A.image (reflNat k)).sum id = A.card * (2 * k + 1) - A.sum id := by
+  have hinj : Set.InjOn (reflNat k) (A : Set ℕ) := by
+    intro x hx y hy hEq
+    have hxle : x ≤ 2 * k := hA x hx
+    have hyle : y ≤ 2 * k := hA y hy
+    have hx1 : x ≤ 2 * k + 1 := by omega
+    have hy1 : y ≤ 2 * k + 1 := by omega
+    have h1 := reflNat_involutive (x := x) hx1
+    have h2 := reflNat_involutive (x := y) hy1
+    rw [← h1, ← h2, hEq]
+  rw [Finset.sum_image hinj]
+  have hZ : (((∑ x ∈ A, reflNat k x) : ℕ) : ℤ) =
+        (A.card : ℤ) * (2 * k + 1) - (A.sum (fun x => (x : ℤ)) : ℤ) := by
+      calc
+        (((∑ x ∈ A, reflNat k x) : ℕ) : ℤ) = ∑ x ∈ A, (reflNat k x : ℤ) := by simp
+        _ = ∑ x ∈ A, ((2 * k + 1 : ℤ) - (x : ℤ)) := by
+          apply Finset.sum_congr rfl
+          intro x hx
+          unfold reflNat
+          have := hA x hx
+          omega
+        _ = (∑ x ∈ A, (2 * k + 1 : ℤ)) - ∑ x ∈ A, (x : ℤ) :=
+          Finset.sum_sub_distrib (s := A) (fun _ => (2 * k + 1 : ℤ)) (fun x => (x : ℤ))
+        _ = (A.card : ℤ) * (2 * k + 1) - (A.sum (fun x => (x : ℤ)) : ℤ) := by
+          simp
+  have hle : (∑ x ∈ A, x) ≤ A.card * (2 * k + 1) := by
+    calc
+      A.sum id ≤ ∑ x ∈ A, (2 * k + 1) := Finset.sum_le_sum (fun x hx => le_trans (hA x hx) (by omega))
+      _ = A.card * (2 * k + 1) := by simp [mul_comm]
+  have hcast_sum : (A.sum (fun x : ℕ => x) : ℤ) = ∑ x ∈ A, (x : ℤ) := by simp
+  have hright : ((A.card * (2 * k + 1) - ∑ x ∈ A, x : ℕ) : ℤ) =
+      (A.card : ℤ) * (2 * k + 1) - ∑ x ∈ A, (x : ℤ) := by
+    rw [Nat.cast_sub hle]
+    simp
+  rw [hcast_sum] at hZ
+  exact Nat.cast_injective (hZ.trans hright.symm)
+
+private lemma reflNat_maps_Sk {k s : ℕ} (hs : s ∈ Sk k) :
+    4 * k + 2 - s ∈ Sk k := by
+  rcases Finset.mem_image.mp hs with ⟨j, hj, rfl⟩
+  have hj1 := (Finset.mem_Icc.mp hj).1
+  have hj2 := (Finset.mem_Icc.mp hj).2
+  refine Finset.mem_image.mpr ⟨k + 1 - j, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, ?_⟩
+  omega
+
+private lemma Mref_matching (k : ℕ) {M : Finset (Finset ℕ)}
+    (hM : IsKMatching k M) : IsKMatching k (Mref k M) := by
+  have hsub : ∀ A ∈ M, A ⊆ Finset.Icc 1 (2 * k) := by
+    intro A hA z hz
+    have hz' : z ∈ M.biUnion id := Finset.mem_biUnion.mpr ⟨A, hA, hz⟩
+    rwa [hM.2.2.1] at hz'
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro A hA
+    rcases Finset.mem_image.mp hA with ⟨B, hB, rfl⟩
+    have hBcard := hM.1 B hB
+    have hinj : Set.InjOn (reflNat k) (B : Set ℕ) := by
+      intro x hx y hy hEq'
+      have hxle : x ≤ 2 * k := (Finset.mem_Icc.mp (hsub B hB hx)).2
+      have hyle : y ≤ 2 * k := (Finset.mem_Icc.mp (hsub B hB hy)).2
+      have hx1 : x ≤ 2 * k + 1 := by omega
+      have hy1 : y ≤ 2 * k + 1 := by omega
+      have h1 := reflNat_involutive (x := x) hx1
+      have h2 := reflNat_involutive (x := y) hy1
+      rw [← h1, ← h2, hEq']
+    rw [Finset.card_image_of_injOn hinj, hBcard]
+  · intro A hA C hC hne
+    rcases Finset.mem_image.mp hA with ⟨B, hB, rfl⟩
+    rcases Finset.mem_image.mp hC with ⟨D, hD, rfl⟩
+    have hBD : B ≠ D := by intro h; apply hne; rw [h]
+    have hdisj := hM.2.1 B hB D hD hBD
+    rw [Finset.disjoint_left]
+    intro z hzA hzC
+    rcases Finset.mem_image.mp hzA with ⟨b, hb, hbz⟩
+    rcases Finset.mem_image.mp hzC with ⟨d, hd, hdz⟩
+    have hble := (Finset.mem_Icc.mp (hsub B hB hb)).2
+    have hdle := (Finset.mem_Icc.mp (hsub D hD hd)).2
+    have hbd : b = d := by unfold reflNat at hbz hdz; omega
+    exact (Finset.disjoint_left.mp hdisj) hb (hbd ▸ hd)
+  · ext z
+    constructor
+    · intro hz
+      rcases Finset.mem_biUnion.mp hz with ⟨A, hA, hzA⟩
+      rcases Finset.mem_image.mp hA with ⟨B, hB, rfl⟩
+      rcases Finset.mem_image.mp hzA with ⟨b, hb, rfl⟩
+      exact reflNat_mem_Icc (hsub B hB hb)
+    · intro hz
+      let w := reflNat k z
+      have hw : w ∈ Finset.Icc 1 (2 * k) := reflNat_mem_Icc hz
+      have hwB : w ∈ M.biUnion id := by rwa [hM.2.2.1]
+      obtain ⟨B, hB, hwBmem⟩ := Finset.mem_biUnion.mp hwB
+      have hzle : z ≤ 2 * k := (Finset.mem_Icc.mp hz).2
+      have hz1 : z ≤ 2 * k + 1 := by omega
+      have hzw : reflNat k w = z := by
+        simp [w, reflNat_involutive (x := z) hz1]
+      have hwBmem' : w ∈ B := by simpa using hwBmem
+      have hwImg : reflNat k w ∈ B.image (reflNat k) :=
+        Finset.mem_image.mpr ⟨w, hwBmem', rfl⟩
+      rw [← hzw]
+      have hmem : B.image (reflNat k) ∈ Mref k M := Finset.mem_image.mpr ⟨B, hB, rfl⟩
+      exact Finset.mem_biUnion.mpr ⟨B.image (reflNat k), hmem, by simpa using hwImg⟩
+  · ext s
+    constructor
+    · intro hs
+      rcases Finset.mem_image.mp hs with ⟨A, hA, rfl⟩
+      rcases Finset.mem_image.mp hA with ⟨B, hB, rfl⟩
+      have hBcard := hM.1 B hB
+      have hsumB : B.sum id ∈ Sk k := by
+        rw [← hM.2.2.2]
+        exact Finset.mem_image.mpr ⟨B, hB, rfl⟩
+      rw [reflNat_sum_pair (fun x hx => (Finset.mem_Icc.mp (hsub B hB hx)).2)]
+      rw [hBcard]
+      have : 2 * (2 * k + 1) - B.sum id = 4 * k + 2 - B.sum id := by ring_nf
+      rw [this]
+      exact reflNat_maps_Sk hsumB
+    · intro hs
+      have hs0 : 4 * k + 2 - s ∈ Sk k := reflNat_maps_Sk hs
+      have hsle : s ≤ 4 * k + 2 := by
+        rcases Finset.mem_image.mp hs0 with ⟨j, hj, hEq⟩
+        have := (Finset.mem_Icc.mp hj).1
+        omega
+      rw [← hM.2.2.2] at hs0
+      rcases Finset.mem_image.mp hs0 with ⟨B, hB, hsumB⟩
+      refine Finset.mem_image.mpr ⟨B.image (reflNat k),
+        Finset.mem_image.mpr ⟨B, hB, rfl⟩, ?_⟩
+      rw [reflNat_sum_pair (fun x hx => (Finset.mem_Icc.mp (hsub B hB hx)).2)]
+      rw [hM.1 B hB]
+      rw [hsumB, show 2 * (2 * k + 1) = 4 * k + 2 by ring]
+      exact Nat.sub_sub_self hsle
+
+#print axioms ProofGen.GurvichNaumova.Mref_matching
+
 end ProofGen.GurvichNaumova
