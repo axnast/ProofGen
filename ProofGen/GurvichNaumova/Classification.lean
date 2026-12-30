@@ -1751,4 +1751,55 @@ lemma not_InE_of_ge_fifteen_le_twenty {n : ℕ}
 #print axioms ProofGen.GurvichNaumova.InE_twentyone
 #print axioms ProofGen.GurvichNaumova.not_InE_of_ge_fifteen_le_twenty
 
+/-! ### Lemma 3(1): general balanced partition of [-L, L] -/
+
+private def BalA (k i : ℕ) : Finset ℤ :=
+  {(-((3 * k - i : ℕ) : ℤ)), ((1 + i : ℕ) : ℤ), ((3 * k - 1 - 2 * i : ℕ) : ℤ)}
+
+private def BalB (k i : ℕ) : Finset ℤ :=
+  {(-((2 * k - i : ℕ) : ℤ)), (-((k - i : ℕ) : ℤ)), ((3 * k - 2 * i : ℕ) : ℤ)}
+
+private def BalOne (L : ℕ) : Finset (Finset ℤ) :=
+  let k := L / 3
+  ((Finset.Icc 0 (k - 1)).image (BalA k) ∪ (Finset.Icc 0 (k - 1)).image (BalB k)) ∪
+    (if L % 3 = 0 then ({({0} : Finset ℤ)} : Finset (Finset ℤ))
+     else {({(-(L : ℤ)), 0, (L : ℤ)} : Finset ℤ)})
+
+private lemma mem_triple {a b c z : ℤ} (h : z ∈ ({a, b, c} : Finset ℤ)) :
+    z = a ∨ z = b ∨ z = c := by
+  simpa [Finset.mem_insert, Finset.mem_singleton, or_assoc] using h
+
+private lemma BalA_block {k i : ℕ} (hk : 1 ≤ k) (hi : i ≤ k - 1) : IsBalancedBlock (BalA k i) := by
+  right
+  have h1 : (0 : ℤ) < ((3 * k - i : ℕ) : ℤ) := by exact_mod_cast (show 0 < 3 * k - i by omega)
+  have h2 : (0 : ℤ) ≤ (1 : ℤ) + (i : ℤ) := by positivity
+  have h3 : (1 : ℤ) + (i : ℤ) < ((3 * k - 1 - 2 * i : ℕ) : ℤ) := by
+    exact_mod_cast (show 1 + i < 3 * k - 1 - 2 * i by omega)
+  have hne12 : -((3 * k - i : ℕ) : ℤ) ≠ (1 : ℤ) + (i : ℤ) := by linarith
+  have hne13 : -((3 * k - i : ℕ) : ℤ) ≠ ((3 * k - 1 - 2 * i : ℕ) : ℤ) := by linarith
+  have hne23 : (1 : ℤ) + (i : ℤ) ≠ ((3 * k - 1 - 2 * i : ℕ) : ℤ) := by linarith
+  refine ⟨?_, ?_⟩
+  · unfold BalA
+    simp [hne12, hne13, hne23]
+  · unfold BalA
+    simp [hne12, hne13, hne23]
+    omega
+
+private lemma BalB_block {k i : ℕ} (hk : 1 ≤ k) (hi : i ≤ k - 1) : IsBalancedBlock (BalB k i) := by
+  right
+  have h1 : (0 : ℤ) < ((2 * k - i : ℕ) : ℤ) := by exact_mod_cast (show 0 < 2 * k - i by omega)
+  have h2 : (0 : ℤ) < ((k - i : ℕ) : ℤ) := by exact_mod_cast (show 0 < k - i by omega)
+  have h3 : (0 : ℤ) < ((3 * k - 2 * i : ℕ) : ℤ) := by exact_mod_cast (show 0 < 3 * k - 2 * i by omega)
+  have h12 : ((k - i : ℕ) : ℤ) < ((2 * k - i : ℕ) : ℤ) := by
+    exact_mod_cast (show k - i < 2 * k - i by omega)
+  have hne12 : -((2 * k - i : ℕ) : ℤ) ≠ -((k - i : ℕ) : ℤ) := by linarith
+  have hne13 : -((2 * k - i : ℕ) : ℤ) ≠ ((3 * k - 2 * i : ℕ) : ℤ) := by linarith
+  have hne23 : -((k - i : ℕ) : ℤ) ≠ ((3 * k - 2 * i : ℕ) : ℤ) := by linarith
+  refine ⟨?_, ?_⟩
+  · unfold BalB
+    simp [hne12, hne13, hne23]
+  · unfold BalB
+    simp [hne12, hne13, hne23]
+    omega
+
 end ProofGen.GurvichNaumova
