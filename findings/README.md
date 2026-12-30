@@ -322,6 +322,28 @@ Explicit connected 33-vertex counterexample (hub, two isomorphic 9-vertex gadget
 
 ---
 
+## MathOverflow 519892 — Solved (`findings/mo519892/`)
+
+Least positive multiplier for window sums of an integer-valued polynomial: $g(f)=\operatorname{lcm}_{m\le d}\Lambda_{m+1}/\gcd(\Lambda_{m+1},c_m)$, proved via the telescoping window identity, Vandermonde coefficient extraction, and $p$-adic sharpness. Lean: `MO519892.main` in `ProofGen/MO519892.lean` (zero `sorry`, standard axioms only).
+
+| File(s) | Content | Status |
+|---|---|---|
+| `findings/mo519892/README.md` | Problem overview, Lean inventory, honest scope, reproduction commands. | Live index |
+| `findings/mo519892/mo519892.pdf` | Research paper (Pardeshi & Asthana, 8 pp., Dec 2026); TeX source alongside. | Paper |
+
+---
+
+## OEIS A006165 — Peter Bala's Conjectures (i)–(vi) — Proved (`findings/a006165/`)
+
+All six conjectures on the iterates of $a(n)=a(\lfloor n/2\rfloor)+a(\lceil n/2\rceil)$, proved from the dyadic ramp-and-plateau closed form of every iterate, with sharpness at $k=1$, $n=5$. Lean: `ProofGen.A006165` (`bala_conjectures_all`).
+
+| File(s) | Content | Status |
+|---|---|---|
+| `findings/a006165/README.md` | Problem overview, Lean inventory, honest scope, reproduction commands. | Live index |
+| `findings/a006165/a006165.pdf` | Research paper (Pardeshi & Asthana, 6 pp., Dec 2026); TeX source alongside. | Paper |
+
+---
+
 ## Root files
 
 | File | Content | Status |
