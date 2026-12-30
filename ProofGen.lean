@@ -658,14 +658,6 @@ import ProofGen.GurvichNaumova.Classification
 -- ## Shah–Kiselev Wronskian constants (Window-Invariant Theorem, Wilson lemmas, v_p(c(p))=p-1 modulo SK monomial identity)
 import ProofGen.ShahKiselev.Main
 
-/-!
-# ProofGen — Multi-Problem Formal Verification Root
-
-Root import barrel for all machine-verified theorems in `ProofGen`.
-Each problem lives under its own namespace/module group (e.g., `ProofGen/Conjecture84*`
-or `ProofGen/<Problem>/...`) and is imported here so `lake build` verifies the
-entire repository with zero `sorry`s and standard axioms only.
--/
 import ProofGen.Conjecture199.Conjecture199
 import ProofGen.Conjecture199.Conjecture199Alpha3DomFFF
 import ProofGen.Conjecture199.Conjecture199BipartiteChvatal
@@ -1075,3 +1067,12 @@ import ProofGen.Conjecture199.Conjecture199Kappa3Tree4Star3Card2
 import ProofGen.Conjecture199.Conjecture199Kappa3Tree4Star3NoBridge
 import ProofGen.Conjecture199.Conjecture199Kappa3Tree4Star2Chain
 import ProofGen.Conjecture199.Conjecture199Kappa3Tree4SingletonEdge
+
+/-!
+# ProofGen — Multi-Problem Formal Verification Root
+
+Root import barrel for all machine-verified theorems in `ProofGen`.
+Each problem lives under its own namespace/module group (e.g., `ProofGen/Conjecture84*`
+or `ProofGen/<Problem>/...`) and is imported here so `lake build` verifies the
+entire repository with zero `sorry`s and standard axioms only.
+-/
