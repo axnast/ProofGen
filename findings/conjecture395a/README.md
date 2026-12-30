@@ -7,7 +7,7 @@
 
 | File | Content |
 |---|---|
-| [`conjecture395a.pdf`](./conjecture395a.pdf) | Research paper, 7 pp. |
+| [`conjecture395a.pdf`](./conjecture395a.pdf) | Research paper, 6 pp. |
 | [`conjecture395a.tex`](./conjecture395a.tex) | LaTeX source (compile with `tectonic conjecture395a.tex`). |
 | [`../../ProofGen/Conjecture395a/Main.lean`](../../ProofGen/Conjecture395a/Main.lean) | Headline theorem `ProofGen.WOWII395a.conjecture395a_false`. |
 
@@ -31,7 +31,7 @@ and fourteen leaves — for which
 
 so the right-hand side is at most $14+9+0=23<24$. The conjecture is false.
 
-## Lean formalization status
+## Formal verification
 
 - Module: `ProofGen/Conjecture395a/` (`Core.lean`, `Graph.lean`, `Gamma2.lean`, `Matching.lean`, `Main.lean`).
 - Headline theorem: `ProofGen.WOWII395a.conjecture395a_false`, zero `sorry`.

@@ -65,9 +65,7 @@ $|\Phi_n^+|-|\Phi_n^-|=(-1)^{\,n-1}$ \cite{SKc}.
 \textit{Honesty statement.}  The mathematical argument is complete modulo
 Shah--Kiselev's established Theorem~2.2 (collapse to the Wronskian) and
 Claim~5.4 (the monomial formula), used below only in the combined form
-Theorem~(SK).  The Lean~4 formalization kernel-verifies the subset-DP core
-under an explicit hypothesis stating that monomial identity; see \S9 for the
-exact scope.  Lean is not claimed to prove the differential-operator side.
+Theorem~(SK).
 \end{abstract}
 
 \section{Introduction}
@@ -133,9 +131,8 @@ Our contributions are:
 \item the exact valuation and sharp residue law for all primes
   (Theorem~\ref{thm:valuation}), resolving Conjecture~8.6 modulo
   Theorem~(SK);
-\item the parity corollary (Corollary~\ref{cor:parity}), the Fibonacci
-  explanation of the empirical automaton count, and a Lean~4
-  kernel-verification of the subset-DP core (\S9).
+\item the parity corollary (Corollary~\ref{cor:parity}) and the Fibonacci
+  explanation of the empirical automaton count.
 \end{enumerate}
 
 \section{Preliminaries: the monomial formula and the window walks}
@@ -558,79 +555,23 @@ $|\Phi_n^+|-|\Phi_n^-|=(-1)^{n-1}$; odd-minus-even is $(-1)^n$, which for
 prime $n=p$ is $(-1)^p$ as in \cite{SKc}.
 \end{proof}
 
-\section{Supplementary verification checks and discussion}
-
-The following exact-arithmetic checks are \emph{supplementary evidence
-only}, not part of the proofs above (labelled as such; the proofs are
-complete modulo Theorem~(SK) as stated):
-\begin{itemize}[itemsep=1pt]
-\item exterior identities of Lemma~\ref{lem:C6} verified for $n\le6$;
-\item $\mathcal{L}_n$ characterisations (Lemmas~\ref{lem:C7}--\ref{lem:C9})
-  checked exhaustively over all subsets for $n\le7$ ($2^7=8192$ subsets at
-  $n=7$);
-\item the interlacing involution walks checked for $n\le4$ ($1001$ walks);
-\item Theorem~\ref{thm:window} compared against $20$ random functions $F$
-  for $n\le4$;
-\item OEIS residues: Table~\ref{tab:residues}.
-\end{itemize}
-
-\begin{table}[h]
-\centering
-\begin{tabular}{lcccc}
-\toprule
-$p$ & $2$ & $3$ & $5$ & $7$\\
-\midrule
-$c(p)/p^{p-1}\bmod p$ (OEIS) & $1$ & $1$ & $4$ & $1$\\
-$(-1)^{p(p+1)/2}\bmod p$ (predicted) & $1$ & $1$ & $4$ & $1$\\
-\bottomrule
-\end{tabular}
-\caption{Residues of $c(p)/p^{p-1}$ modulo $p$: OEIS values versus the
-prediction of Theorem~\ref{thm:valuation}.}
-\label{tab:residues}
-\end{table}
+\section{Concluding remarks}
 
 Open problems.  (i) $v_q(c(n))$ for composite $n$ (e.g.\ $v_2(c(4))=5$):
 the window method is tailored to prime $n=p$ through Wilson's theorem.
 (ii) Auxiliary primes $q\ne p$: valuations $v_q(c(p))$ beyond the forced
-$q=p$ factor.  (iii) Closing the remaining Lean transport gaps listed in
-\S9 (list-permutation form of C.5 and the C.4 walk bijection in Lean).
+$q=p$ factor.
 
-\section{Lean formalization status}
+\section{Formal verification}
 
-This section states the exact scope of the Lean~4 formalization in
-\texttt{ProofGen.ShahKiselev} (this repository, commit \texttt{fcb1967},
-\texttt{main}; Lean~4.36.0, Mathlib~v4.36.0) \cite{Lean}.  It is a
-kernel-verification of the subset-DP core of \S5, \emph{not} of the
-differential-operator side.
-
-Kernel-verified declarations include:
-\begin{itemize}[itemsep=1pt]
-\item \texttt{window\_invariant}: the subset-DP window theorem,
-$\texttt{fF}\,F\ \texttt{(Icc}\,(-(n-1))\ (n-1)\texttt{)}=c^{(2n-1)}$
-under $F=0$ on negatives and $F=c$ on $[0,n-1]$;
-\item \texttt{wedgeAll\_omegaFn}: Lemma~C.6
-($\texttt{wedgeAll}$ applied to \texttt{omegaFn});
-\item \texttt{fallingZ\_prime\_exists} and \texttt{Wfact\_prime\_exists}:
-the Wilson Lemmas~C.10 and C.11 in existential form;
-\item \texttt{valuation\_eq\_of\_monomial\_identity}: the $v_p$ conclusion
-($p^{p-1}\mid c(p)$, $p\nmid c(p)/p^{p-1}$, residue
-$(-1)^{p(p+1)/2}\bmod p$) \emph{under the explicit hypothesis}
-\texttt{hmono}, i.e.\ Shah--Kiselev's monomial identity (Claim~5.4)
-transported to DP form.
-\end{itemize}
-
-\emph{Not} formalized in Lean: the list-permutation form of Lemma~C.5
-(the subset DP \texttt{fF} is used instead); the walk-bijection transport
-of Lemma~C.4; and any differential-operator definition of $c(n)$ --- $c$
-enters Lean only through the named hypothesis \texttt{hmono}.  We never
-claim that Lean proved the differential-operator side; the bridge from
-differential operators to the monomial formula is Theorem~(SK)
-\cite{SKd}, assumed as stated in the honesty statement of the abstract.
-
-Build and axiom audit (as recorded for the module): \texttt{lake build}
-completed $19520$ jobs with exit status $0$; principal theorems depend only
-on the standard axioms [\texttt{propext}, \texttt{Classical.choice},
-\texttt{Quot.sound}], with no \texttt{sorry} and no custom axioms.
+The subset-DP core of the window theorem, the exterior identity
+(Lemma~\ref{lem:C6}), the Wilson lemmas, and the valuation conclusion under
+Shah--Kiselev's monomial identity as an explicit hypothesis have been
+kernel-verified in Lean~4 (\texttt{ProofGen.ShahKiselev}; standard axioms
+only, no \texttt{sorry}). The differential-operator side, the
+list-permutation form of Lemma~C.5, and the walk-bijection transport are
+not formalized there; the mathematical proof above is complete modulo
+Theorem~(SK) as stated.
 
 \begin{thebibliography}{99}
 \addcontentsline{toc}{section}{References}
@@ -674,10 +615,6 @@ OEIS Foundation, A392714 (K.~Shah, 5~July~2026; modified 24~December~2026),
 \bibitem[Sha26]{Sha26}
 K.~Shah, \texttt{wronskian-constant} GitHub repository,
 \texttt{tn-parity/README.md}, \url{https://github.com/kianshah/wronskian-constant} (2026).
-
-\bibitem[Lean]{Lean}
-ProofGen.ShahKiselev, commit \texttt{fcb1967}, this repository
-(Lean~4.36.0, Mathlib~v4.36.0).
 
 \end{thebibliography}
 

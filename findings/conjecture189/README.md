@@ -5,11 +5,11 @@ nontrivial graph $G$ with $\max_v \operatorname{distEven}(v) \le 1+\sigma(G)$
 — where $\operatorname{distEven}(v)$ counts the vertices at even distance
 from $v$ and $\sigma(G)$ is the second-smallest degree — $G$ has a
 Hamiltonian path. See the paper for the exact definitions, the main theorem,
-and a faithful structured outline of the proof (metric preliminaries with
-diameter $\le 5$, minimum-cut corners, cone-completion/longest-cycle
-transfer, Menger/linkedness infrastructure, exterior rotation–extension, the
-small-order window $7\le\sigma\le21$, $4\sigma\le n+5\le5\sigma$, and the
-final $\kappa=2$ case analysis).
+and the complete proof (metric preliminaries with diameter $\le 5$, closure
+and cone-completion, Menger's theorem, exterior rotation–extension, the
+small-order window $7\le\sigma\le21$, $4\sigma\le n+5\le5\sigma$, fixed and
+moderate $\sigma$ cases, high-$\sigma$ cases, and the final two-cut case
+analysis), presented as lemmas with proofs, 16 pp.
 
 ## Credit (important)
 
@@ -49,15 +49,13 @@ header of `ProofGen/Conjecture189/Proof.lean` (lines 21–35, 50–58).
   occurrences in `Proof.lean` and `Defs.lean`. This paper's preparation did
   **not** re-run the full Lean build; the build/axiom claims are those
   recorded for the ProofGen tree.
-- **The paper is an outline-level reconstruction**, not a line-by-line
-  translation. Lemma statements are transcribed from the file; the metric
-  block, cut calculus, cone transfer, small-order window, and final assembly
-  (§§4.1–4.3, 4.6–4.8) follow the file closely. The Menger/linkedness block
-  (§4.4) is summarized by exact statements, and the exterior
-  rotation–extension bulk (§4.5, roughly lines 3700–45500 of `Proof.lean`)
-  is summarized from module names, sampled lemma statements, and the final
-  call graph — flagged as such in the paper (Remark in §5). The Lean file,
-  checked by the kernel on build, is the authoritative proof.
+- **The paper presents the proof mathematically**, as a sequence of lemmas
+  with proofs (rotation–extension, shifted-contact counting, window
+  reduction, and the case analysis on $\sigma$ and connectivity). A few
+  finite parameter cases (fixed small $\sigma$ and bounded side sizes) are
+  treated by explicit parameter tables as in Lemmas~k3--moderate of the
+  paper. The Lean file, checked by the kernel on build, is the authoritative
+  formal proof; the upstream authors are credited above and in the paper.
 
 ## Reproduce
 

@@ -56,8 +56,8 @@ in `ProofGen/Conjecture84/Conjecture84Main.lean` (line 111). Everything in this
 folder predates or is subsumed by that proof.
 
 Paper: `findings/conjecture84/conjecture84.pdf` (TeX source alongside; Rajveersinh
-Pardeshi & Ayan Asthana, 7 pp., Dec 2026) — the unconditional proof with a
-Lean-formalization-status section.
+Pardeshi & Ayan Asthana, 12 pp., Dec 2026) — the unconditional proof with a
+formal-verification note.
 
 ### Machine-checked subcases referenced by the notes
 
@@ -198,7 +198,7 @@ are proved unconditionally in `ProofGen/A182750/`; the full conjecture is proved
 from explicit `NaguraHypothesis` and `DusartHypothesis` `Prop` hypotheses.
 
 Paper: `findings/a182750/a182750.pdf` (TeX source alongside; Rajveersinh
-Pardeshi & Ayan Asthana, 8 pp., Dec 2026).
+Pardeshi & Ayan Asthana, 7 pp., Dec 2026).
 
 | File(s) | Content | Status |
 |---|---|---|
@@ -236,23 +236,23 @@ Complete proof of real-rootedness of the labelling-averaged matching polynomial 
 
 ## Gurvich–Naumova 3-good multiplicity — core Lean proof + paper (`findings/gurvich_naumova/`)
 
-Complete mathematical proof (modulo Bhattacharjee–Bhattacharya Results B1–B3) of the disproof family $f(3^t-6)=2$ ($t\ge3$) and the full multiplicity classification, by Rajveersinh Pardeshi & Ayan Asthana. Kernel-verified Lean core in `ProofGen/GurvichNaumova/Main.lean` (`f_eq_two_sub_six`, Lemma 2, Lemma 1(i)); the $f(n)\ge3$ direction is in the paper proof but not yet Lean-formalized (see the paper's Lean-status section).
+Complete mathematical proof (modulo Bhattacharjee–Bhattacharya Results B1–B3) of the disproof family $f(3^t-6)=2$ ($t\ge3$) and the full multiplicity classification, by Rajveersinh Pardeshi & Ayan Asthana. Kernel-verified Lean core in `ProofGen/GurvichNaumova/Main.lean` (`f_eq_two_sub_six`, Lemma 2, Lemma 1(i)); the $f(n)\ge3$ direction is in the paper proof but not yet Lean-formalized (see the paper's formal-verification note).
 
 | File(s) | Content | Status |
 |---|---|---|
 | `findings/gurvich_naumova/README.md` | Problem overview, Lean inventory, honest scope, reproduction commands. | Live index |
-| `findings/gurvich_naumova/gurvich_naumova_multiplicity.pdf` | Research paper (Pardeshi & Asthana, Dec 2026), 10 pp.; TeX source alongside. | Paper |
+| `findings/gurvich_naumova/gurvich_naumova_multiplicity.pdf` | Research paper (Pardeshi & Asthana, Dec 2026), 9 pp.; TeX source alongside. | Paper |
 
 ---
 
 ## Shah–Kiselev Wronskian constants (OEIS A392714) — window theorem + paper (`findings/shah_kiselev_wronskian/`)
 
-Exterior-algebraic and interlacing-involution proofs of the Generalized Window-Invariant Theorem, Wilson reduction, and $v_p(c(p))=p-1$ with sharp residue $(-1)^{p(p+1)/2}$, by Rajveersinh Pardeshi & Ayan Asthana. Kernel-verified Lean core in `ProofGen/ShahKiselev/Main.lean` (DP-form `window_invariant`; valuation under SK monomial identity `hmono` — see the paper's Lean-status section).
+Exterior-algebraic and interlacing-involution proofs of the Generalized Window-Invariant Theorem, Wilson reduction, and $v_p(c(p))=p-1$ with sharp residue $(-1)^{p(p+1)/2}$, by Rajveersinh Pardeshi & Ayan Asthana. Kernel-verified Lean core in `ProofGen/ShahKiselev/Main.lean` (DP-form `window_invariant`; valuation under SK monomial identity `hmono` — see the paper's formal-verification note).
 
 | File(s) | Content | Status |
 |---|---|---|
 | `findings/shah_kiselev_wronskian/README.md` | Problem overview, Lean inventory, honest scope, reproduction commands. | Live index |
-| `findings/shah_kiselev_wronskian/shah_kiselev_wronskian.pdf` | Research paper (Pardeshi & Asthana, Dec 2026), 9 pp.; TeX source alongside. | Paper |
+| `findings/shah_kiselev_wronskian/shah_kiselev_wronskian.pdf` | Research paper (Pardeshi & Asthana, Dec 2026), 8 pp.; TeX source alongside. | Paper |
 
 ---
 
@@ -263,7 +263,7 @@ Unconditional proof of $\alpha(G)\le\lceil 1+\lvert\overline{N}(S)\rvert\,(l(G)-
 | File(s) | Content | Status |
 |---|---|---|
 | `findings/conjecture111/README.md` | Overview, Lean inventory, honest scope, reproduction commands. | Live index |
-| `findings/conjecture111/conjecture111.pdf` | Research paper (Pardeshi & Asthana, 8 pp., Dec 2026); TeX source alongside. | Paper |
+| `findings/conjecture111/conjecture111.pdf` | Research paper (Pardeshi & Asthana, 6 pp., Dec 2026); TeX source alongside. | Paper |
 
 ---
 
@@ -274,7 +274,7 @@ Unconditional proof of $\mathrm{path}(G)\ge 4/p(\overline{G})$ for connected $G$
 | File(s) | Content | Status |
 |---|---|---|
 | `findings/conjecture137/README.md` | Overview, Lean inventory, honest scope, reproduction commands. | Live index |
-| `findings/conjecture137/conjecture137.pdf` | Research paper (Pardeshi & Asthana, 5 pp., Dec 2026); TeX source alongside. | Paper |
+| `findings/conjecture137/conjecture137.pdf` | Research paper (Pardeshi & Asthana, 4 pp., Dec 2026); TeX source alongside. | Paper |
 
 ---
 
@@ -285,7 +285,7 @@ Unconditional proof of $L_s(G)+b(G)\ge\Delta(G)+\gamma(G)+\max_v l(v)$ for finit
 | File(s) | Content | Status |
 |---|---|---|
 | `findings/conjecture179/README.md` | Overview, Lean inventory, honest scope, reproduction commands. | Live index |
-| `findings/conjecture179/conjecture179.pdf` | Research paper (Pardeshi & Asthana, 7 pp., Dec 2026); TeX source alongside. | Paper |
+| `findings/conjecture179/conjecture179.pdf` | Research paper (Pardeshi & Asthana, 5 pp., Dec 2026); TeX source alongside. | Paper |
 
 ---
 
@@ -296,7 +296,7 @@ Unconditional proof that a nontrivial finite simple connected $G$ with $\max_v\m
 | File(s) | Content | Status |
 |---|---|---|
 | `findings/conjecture189/README.md` | Overview, Lean inventory, honest scope, reproduction commands. | Live index |
-| `findings/conjecture189/conjecture189.pdf` | Research paper (Pardeshi & Asthana, 8 pp., Dec 2026); TeX source alongside. | Paper |
+| `findings/conjecture189/conjecture189.pdf` | Research paper (Pardeshi & Asthana, 16 pp., Dec 2026); TeX source alongside. | Paper |
 
 ---
 
@@ -318,7 +318,7 @@ Explicit connected 33-vertex counterexample (hub, two isomorphic 9-vertex gadget
 | File(s) | Content | Status |
 |---|---|---|
 | `findings/conjecture395a/README.md` | Construction, verification, honest scope, reproduction commands. | Live index |
-| `findings/conjecture395a/conjecture395a.pdf` | Research paper (Pardeshi & Asthana, 7 pp., Dec 2026); TeX source alongside. | Paper |
+| `findings/conjecture395a/conjecture395a.pdf` | Research paper (Pardeshi & Asthana, 6 pp., Dec 2026); TeX source alongside. | Paper |
 
 ---
 

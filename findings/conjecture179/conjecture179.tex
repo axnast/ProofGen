@@ -14,19 +14,15 @@
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}{Lemma}[section]
-\newtheorem{proposition}{Proposition}[section]
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[section]
 \newtheorem{remark}{Remark}[section]
 
 \newcommand{\Ls}{L_s}
-\newcommand{\lam}{\lambda}
-\newcommand{\RHSstr}{\Delta(G)+i(G)+\max_v l(v)}
-\newcommand{\RHSorig}{\Delta(G)+\gamma(G)+\max_v l(v)}
 \setlength{\emergencystretch}{3em}
-\newcommand{\lean}{\texttt}
 
-\title{A Proof of WOWII Conjecture 179: Spanning Leaves,\\ Bipartite Number, and Domination}
+\title{A Proof of WOWII Conjecture 179: Spanning Leaves,\\
+Bipartite Number, and Domination}
 \author{Rajveersinh Pardeshi and Ayan Asthana (``ProofGen Project'')}
 \date{December 2026}
 
@@ -34,457 +30,319 @@
 \maketitle
 
 \begin{abstract}
-For every finite simple connected graph $G$ on at least two vertices we prove
+For every finite simple connected graph $G$ with $|V(G)|\ge 2$, we prove
 \[
-\Ls(G)+b(G)\ \ge\ \Delta(G)+\gamma(G)+\max_v l(v),
+\Ls(G)+b(G)\ \ge\ \Delta(G)+i(G)+\max_v l(v)
+\ \ge\ \Delta(G)+\gamma(G)+\max_v l(v),
 \]
 where $\Ls(G)$ is the maximum number of leaves in a spanning tree of $G$,
-$b(G)$ is the maximum order of an induced bipartite subgraph of $G$,
-$\gamma(G)$ is the domination number, $\Delta(G)$ is the maximum degree, and
-$l(v)$ is the independence number of the subgraph induced by the open
-neighbourhood $N(v)$ of $v$.  The result is proved unconditionally, and in fact
-the stronger inequality with the independent domination number $i(G)$ in place
-of $\gamma(G)$ holds.  In Lean the two statements are
-\texttt{ProofGen.Conjecture179.conjecture179} and
-\texttt{ProofGen.Conjecture179.strengthened179} in
-\texttt{ProofGen/Conjecture179/Proof.lean}; the targeted build
-\texttt{lake build ProofGen.Conjecture179.Proof} completed successfully, and
-\texttt{\#print axioms} reports only
-$[\mathrm{propext},\ \mathrm{Classical.choice},\ \mathrm{Quot.sound}]$ for both
-theorems.  The mathematical argument follows, and prominently credits, the
-upstream proof attached to the task (Lemmas~1--4 in
-``\emph{Open Mathematical Conjecture Resolution (3).pdf}'', WOWII
-Conjecture~179, as cited in the header of \texttt{Proof.lean}); the Lean files
-carry the notice ``Copyright 2026 The Formal Conjectures Authors'' under the
-Apache License~2.0.
+$b(G)$ is the maximum order of an induced bipartite subgraph, $\Delta(G)$ is
+the maximum degree, $\gamma(G)$ and $i(G)$ are the domination and independent
+domination numbers, and $l(v)$ is the independence number of the subgraph
+induced by the open neighbourhood $N(v)$.  Thus the second inequality is
+WOWII Conjecture~179, and we prove the stronger first inequality.  The proof
+adds a spanning-tree estimate $\Ls(G)\ge\Delta(G)$ and a bipartite-subgraph
+estimate $b(G)\ge i(G)+\max_v l(v)$.
 \end{abstract}
 
-\section{Introduction and provenance}
-\label{sec:intro}
+\section{Introduction}
 
-Conjecture~179 of \emph{Written on the Wall II} (DeLaVina, August~8, 2005;
-West, REGS 2009, as cited in the header of \texttt{Defs.lean}) asserts that
-for every finite simple connected graph $G$ with $|V(G)|\ge 2$,
-\begin{equation}
-\Ls(G)+b(G)\ \ge\ \Delta(G)+\gamma(G)+\max_{v\in V(G)} l(v).
-\label{eq:main}
-\end{equation}
-This paper proves \eqref{eq:main} unconditionally.  The proof actually
-establishes the stronger bound obtained by replacing $\gamma(G)$ with the
-independent domination number $i(G)$:
-\begin{equation}
-\Ls(G)+b(G)\ \ge\ \Delta(G)+i(G)+\max_{v\in V(G)} l(v),
-\label{eq:strengthened}
-\end{equation}
-which implies \eqref{eq:main} because $\gamma(G)\le i(G)$ (Section~\ref{sec:strengthening}).
+Conjecture~179 of \emph{Written on the Wall II} \cite{WOWII} asserts that,
+for every finite simple connected graph $G$ with $|V(G)|\ge2$,
+\[
+\Ls(G)+b(G)\ \ge\ \Delta(G)+\gamma(G)+\max_v l(v).
+\]
+We prove this inequality, and indeed the stronger inequality in which
+$\gamma(G)$ is replaced by the independent domination number $i(G)$.
+The two ingredients are independent.  First, a star centred at a vertex of
+maximum degree is extended, without decreasing its number of leaves, to a
+spanning tree; this gives $\Ls(G)\ge\Delta(G)$.  Second, an independent
+dominating set through a vertex maximising $l(v)$ is disjoint from a maximum
+independent set in its neighbourhood, and the union of the two sets induces a
+bipartite subgraph; this gives $b(G)\ge i(G)+\max_v l(v)$.  Adding the two
+estimates gives the strengthened conclusion, and $\gamma(G)\le i(G)$ gives
+the conjecture as originally stated.
 
-The strategy is a sum of two independent estimates:
-\begin{itemize}[leftmargin=*]
-  \item $\Ls(G)\ge \Delta(G)$: a star centred at a maximum-degree vertex can be
-    extended to a spanning tree without losing leaves (Lemmas~3 and~4).
-  \item $b(G)\ge i(G)+\max_v l(v)$: an independent dominating set containing a
-    vertex $w$ attaining $\max_v l(v)$ is disjoint from a large independent set
-    in $N(w)$, and their union induces a bipartite subgraph (Lemmas~1 and~2).
-\end{itemize}
-Adding the two estimates gives \eqref{eq:strengthened}.
+\paragraph{Provenance.}
+The argument below follows the upstream proof attached to WOWII
+Conjecture~179 (Lemmas~1--4) \cite{upstream}; that proof has also been
+formalized in Lean in this repository.
 
-\paragraph{Provenance and credit.}
-This paper is a formal write-up of the upstream proof.  As stated in the
-header of \texttt{ProofGen/Conjecture179/Proof.lean}, ``the argument follows
-the proof attached to the task (\texttt{Open Mathematical Conjecture
-Resolution (3).pdf}, WOWII Conjecture~179) and is split into four lemmas''.
-The four lemmas of Section~\ref{sec:proof} are that upstream argument,
-formalised in Lean.  The Lean sources \texttt{Defs.lean} and
-\texttt{Proof.lean} both open with the notice ``Copyright 2026 The Formal
-Conjectures Authors'', licensed under the Apache License, Version~2.0.  That
-credit and licence are retained here and in the references
-(Section~\ref{sec:references}); nothing in this write-up erases the upstream
-attribution.  All statements below are unconditional: no extra hypothesis on
-$G$ beyond finiteness, simplicity, connectedness, and $|V(G)|\ge2$ is used.
-
-\section{Definitions}
+\section{Definitions and statement}
 \label{sec:definitions}
 
-Throughout, $G$ is a finite simple graph.  In Lean, $G$ is a
-\texttt{SimpleGraph V} with $[Fintype\ V]$ and $[DecidableEq\ V]$, and the
-invariants are defined in \texttt{ProofGen/Conjecture179/Defs.lean} (namespace
-\texttt{SimpleGraph}) exactly as follows.  We use the file's definitions
-verbatim; where the file uses $\mathrm{sSup}$/$\mathrm{sInf}$ over $\mathbb{N}$
-to express a finite maximum/minimum, we write the corresponding extremum in
-ordinary mathematical language.
+Throughout, $G$ is a finite simple graph with vertex set $V=V(G)$.  For
+$v\in V$, the \emph{open neighbourhood} $N_G(v)$ is the set of neighbours of
+$v$; $\deg_G(v)=|N_G(v)|$, and $\Delta(G)=\max_v\deg_G(v)$.  A vertex of
+degree~$1$ is a \emph{leaf}.  A set of vertices is \emph{independent} if it
+contains no edge of $G$ with both ends in the set, and $\alpha(H)$ denotes
+the independence number of a graph $H$.  A set $D\subseteq V$ is
+\emph{dominating} if every vertex outside $D$ has a neighbour in $D$.  It is
+\emph{independent dominating} if it is both dominating and independent.  For
+$S\subseteq V$, $G[S]$ is the subgraph induced by $S$.
 
-\begin{definition}[Leaf count and spanning-tree leaf number]
-\label{def:leaves}
-For a finite graph $T$, $\mathrm{leafCount}\ T$ is the number of vertices of
-degree one in $T$:
+\begin{definition}[Leaf numbers]
+For a finite graph $T$, let
+$\operatorname{leafCount}(T)=|\{v:\deg_T(v)=1\}|$.  The \emph{spanning-tree
+leaf number} of a connected graph $G$ is
 \[
-\mathrm{leafCount}\ T=\bigl|\{v : \deg_T(v)=1\}\bigr|.
+\Ls(G)=\max\{\operatorname{leafCount}(T):
+T\text{ is a spanning tree of }G\}.
 \]
-The spanning-tree leaf number is
-\[
-\Ls(G)=\max\{\mathrm{leafCount}\ T : T\le G,\ T\text{ a tree}\},
-\]
-i.e.\ in Lean \texttt{spanningTreeLeafNumber G} is the supremum, over
-subgraphs $T\le G$ that are trees (\texttt{T.IsTree}), of
-\texttt{leafCount T}.  For connected $G$ this maximum is attained by a
-spanning tree.
 \end{definition}
 
 \begin{definition}[Bipartite number]
-\label{def:bipartite}
-The bipartite number $b(G)$ is the maximum order of an induced bipartite
-subgraph of $G$: in Lean \texttt{bipartiteNumber G} is the supremum of
-$|S|$ over finite sets $S$ such that the induced subgraph
-\texttt{G.induce S} is bipartite (\texttt{IsBipartite}).
-\end{definition}
-
-\begin{definition}[Domination]
-\label{def:domination}
-A set $D\subseteq V(G)$ is \emph{dominating} (\texttt{IsDominatingSet}) if
-every $v\notin D$ has a neighbour in $D$.  It is \emph{independent dominating}
-(\texttt{IsIndependentDominatingSet}) if it is dominating and independent.
-The domination number
-$\gamma(G)$ (\texttt{dominationNumber}) is the minimum size of a dominating
-set, and the independent domination number
-$i(G)$ (\texttt{independentDominationNumber}) is the minimum size of an
-independent dominating set; in Lean these are the corresponding
-$\mathrm{sInf}$ values over $\mathbb{N}$.
-\end{definition}
-
-\begin{definition}[Local independence number]
-\label{def:local}
-For a vertex $v$, $l(v)$ (\texttt{localIndepNumber G v}) is the independence
-number of the subgraph induced by the \emph{open} neighbourhood $N(v)$:
-the maximum $|Y|$ over sets $Y\subseteq N(v)$ with $Y$ independent in $G$.
-The local maximum is
+The \emph{bipartite number} is
 \[
-\lam(G):=\max_v l(v)\qquad(\texttt{maxLocalIndepNumber}),
+b(G)=\max\{|S|: S\subseteq V,\ G[S]\text{ is bipartite}\}.
 \]
-the finite supremum of $l(v)$ over all vertices $v$.
+Here bipartite means that the vertex set is partitioned into two parts with
+no edge inside either part.
 \end{definition}
 
-Table~\ref{tab:lean} records the correspondence between the mathematical
-notation used here and the Lean names in \texttt{Defs.lean}.
-
-\begin{table}[h]
-\centering
-\begin{tabular}{lll}
-\toprule
-Notation & Lean name (\texttt{Defs.lean}) & Meaning \\
-\midrule
-$\mathrm{leafCount}\ T$ & \texttt{leafCount} & $\#\{v:\deg_T v=1\}$ \\
-$\Ls(G)$ & \texttt{spanningTreeLeafNumber} & max leaves over spanning trees \\
-$b(G)$ & \texttt{bipartiteNumber} & max order of induced bipartite subgraph \\
-$\gamma(G)$ & \texttt{dominationNumber} & min dominating-set size ($sInf$) \\
-$i(G)$ & \texttt{independentDominationNumber} & min independent dominating-set size \\
-$l(v)$ & \texttt{localIndepNumber} & $\alpha(G[N(v)])$, $N(v)$ open \\
-$\max_v l(v)$ & \texttt{maxLocalIndepNumber} & finite sup of $l(v)$ over $V$ \\
-\bottomrule
-\end{tabular}
-\caption{Mathematical notation and its Lean counterparts in
-\texttt{ProofGen/Conjecture179/Defs.lean}.}
-\label{tab:lean}
-\end{table}
-
-\section{Main theorems}
-\label{sec:main}
-
-\begin{theorem}[Strengthened form, \texttt{strengthened179}]
-\label{thm:strengthened}
-Let $G$ be a finite simple connected graph with $|V(G)|\ge 2$.  Then
+\begin{definition}[Domination numbers and local independence]
+The \emph{domination number} $\gamma(G)$ is the minimum cardinality of a
+dominating set.  The \emph{independent domination number} $i(G)$ is the
+minimum cardinality of an independent dominating set.  For $v\in V$, the
+\emph{local independence number} is
 \[
-\Ls(G)+b(G)\ \ge\ \Delta(G)+i(G)+\max_{v} l(v).
+l(v)=\alpha\bigl(G[N_G(v)]\bigr)
+ =\max\{|Y|:Y\subseteq N_G(v),\ Y\text{ independent}\},
 \]
+and we write $\max_v l(v)$ for the maximum over all $v\in V$.
+\end{definition}
+
+The relevant families are finite and nonempty (for $\Ls(G)$ this uses that a
+finite connected graph has a spanning tree), so every maximum and minimum
+above is attained.  We prove the following theorem.
+
+\begin{theorem}
+\label{thm:main}
+Let $G$ be a finite simple connected graph with $|V(G)|\ge2$.  Then
+\[
+\Ls(G)+b(G)\ \ge\
+\Delta(G)+i(G)+\max_v l(v)
+\ \ge\
+\Delta(G)+\gamma(G)+\max_v l(v).
+\]
+In particular, $G$ satisfies WOWII Conjecture~179.
 \end{theorem}
 
-\begin{theorem}[WOWII Conjecture~179, \texttt{conjecture179}]
-\label{thm:conjecture}
-Let $G$ be a finite simple connected graph with $|V(G)|\ge 2$.  Then
-\[
-\Ls(G)+b(G)\ \ge\ \Delta(G)+\gamma(G)+\max_{v} l(v).
-\]
-\end{theorem}
+\section{Lemmas}
+\label{sec:lemmas}
 
-Theorem~\ref{thm:conjecture} follows from Theorem~\ref{thm:strengthened}
-because $\gamma(G)\le i(G)$ (Proposition~\ref{prop:gamma-le-i}); the
-strengthening is genuine since $i(G)$ can exceed $\gamma(G)$.  In Lean both
-theorems take $G$ with a \texttt{[DecidableRel G.Adj]} instance, connectedness
-\texttt{hG : G.Connected}, and \texttt{hcard : 2 \textbackslash le\ 
-Fintype.card V} (Section~\ref{sec:lean}).
-
-\section{Proof}
-\label{sec:proof}
-
-The proof follows Lemmas~1--4 of the upstream argument.  We present the
-mathematical content of each formalised lemma; the Lean names are
-\texttt{exists\_indep\_dominating\_containing},
-\texttt{bipartiteNumber\_ge\_indepDom\_add\_maxLocal},
-\texttt{exists\_spanningTree\_ge\_leafCount\_of\_isTreeOn}, and
-\texttt{exists\_spanningTree\_leafCount\_ge\_maxDegree}, all private lemmas in
-\texttt{ProofGen/Conjecture179/Proof.lean}.
-
-\subsection{Lemma 1: an independent dominating set through any vertex}
-
-\begin{lemma}[Lemma~1]
+\begin{lemma}
 \label{lemma:1}
-For every vertex $w$ there is an independent dominating set $X$ with
-$w\in X$ and $i(G)\le |X|$.  Moreover $X\cap N(w)=\varnothing$.
+Every vertex $w$ of a finite graph $G$ lies in an independent dominating
+set.  More precisely, there is an independent dominating set $X$ with
+$w\in X$, $i(G)\le |X|$, and $X\cap N_G(w)=\varnothing$.
 \end{lemma}
 
 \begin{proof}
-Take $X$ to be an independent set containing $w$ of maximum cardinality
-(the family is nonempty, since $\{w\}$ is independent; Lean:
-\texttt{Finset.exists\_max\_image} over the finite family of independent sets
-containing $w$).  We claim $X$ is dominating.  Indeed, if some
-$v\notin X$ had no neighbour in $X$, then $X\cup\{v\}$ would still be
-independent and would still contain $w$, contradicting maximality.  Hence
-every $v\notin X$ has a neighbour in $X$, i.e.\ $X$ is independent dominating,
-so $i(G)\le|X|$ by definition of $i(G)$ as a minimum.  Finally, $w\in X$ and
-$X$ independent imply no neighbour of $w$ lies in $X$, i.e.\
-$X\cap N(w)=\varnothing$.
+Consider the independent sets containing $w$, and choose such a set $X$ of
+maximum cardinality.  This family is nonempty, since $\{w\}$ is independent:
+$G$ is simple, so there is no loop at $w$.
+
+We show that $X$ is dominating.  Suppose, for a contradiction, that some
+$v\notin X$ has no neighbour in $X$.  We claim that $X\cup\{v\}$ is
+independent.  Indeed, let $x,y$ be two distinct vertices of $X\cup\{v\}$.
+If both lie in $X$, they are non-adjacent by independence of $X$.  If one of
+them is $v$ and the other is $x\in X$, then $vx$ is not an edge, for
+otherwise $v$ would have a neighbour in $X$.  The remaining possibility
+$x=y=v$ is excluded since $x\ne y$.  Also $X\cup\{v\}$ still contains $w$,
+and $|X\cup\{v\}|=|X|+1>|X|$, contradicting the maximality of $X$.  Hence
+every $v\notin X$ has a neighbour in $X$, so $X$ is dominating, and therefore
+independent dominating.  Since $i(G)$ is the minimum size of an independent
+dominating set, $i(G)\le|X|$.
+
+Finally, if $y\in X\cap N_G(w)$, then $wy$ is an edge with $w,y\in X$,
+contradicting independence of $X$.  Thus $X\cap N_G(w)=\varnothing$.
 \end{proof}
 
-\subsection{Lemma 2: the bipartite-number bound}
-
-\begin{lemma}[Lemma~2]
+\begin{lemma}
 \label{lemma:2}
-For every nonempty finite simple graph $G$,
+For every nonempty finite graph $G$,
 \[
-i(G)+\max_v l(v)\ \le\ b(G).
+b(G)\ \ge\ i(G)+\max_v l(v).
 \]
 \end{lemma}
 
 \begin{proof}
-Choose $w$ attaining the maximum: $l(w)=\max_v l(v)$ (a finite maximum over
-$V$; Lean: \texttt{exists\_maxLocalIndepNumber}).  Apply Lemma~\ref{lemma:1}
-at $w$ to get an independent dominating set $X\ni w$ with $i(G)\le|X|$, and
-choose a witness $Y\subseteq N(w)$ for $l(w)$: $Y$ is independent and
-$|Y|=l(w)=\max_v l(v)$ (Lean: \texttt{exists\_localIndep\_witness}, the maximum
-being attained since the defining set is nonempty and bounded).
+Since $V$ is finite and nonempty, choose $w\in V$ such that
+$l(w)=\max_v l(v)$.  Apply Lemma~\ref{lemma:1} at $w$ to obtain an
+independent dominating set $X$ with $w\in X$ and $i(G)\le|X|$.
 
-The sets $X$ and $Y$ are disjoint: if $y\in X\cap Y$, then $y\in N(w)$ gives
-an edge $wy$ with $w,y\in X$, contradicting independence of $X$
-(Lean proves exactly this disjointness from $w\in X$ and
-\texttt{hYadj}).
+By definition, $l(w)=\alpha(G[N_G(w)])$, attained by some independent set
+$Y\subseteq N_G(w)$ with $|Y|=l(w)=\max_v l(v)$; the family of such sets is
+finite and nonempty, since it contains $\varnothing$.
 
-Let $S=X\cup Y$.  The induced subgraph $G[S]$ is bipartite with bipartition
-$(X,Y)$: there is no edge inside $X$ (independence), no edge inside $Y$
-(independence), and every edge of $G[S]$ has one end in each part (Lean:
-\texttt{IsBipartiteWith} with the two parts $X,Y$ in $G.\mathrm{induce}\ S$).
-Therefore, by Definition~\ref{def:bipartite},
+The sets $X$ and $Y$ are disjoint.  Indeed, if $y\in X\cap Y$, then
+$y\in N_G(w)$ gives an edge $wy$ with $w,y\in X$, contradicting independence
+of $X$.  Let $S=X\cup Y$.  Then $|S|=|X|+|Y|$.
+
+The induced subgraph $G[S]$ is bipartite with parts $X$ and $Y$: $S$ is the
+disjoint union of $X$ and $Y$, there is no edge inside $X$ by independence of
+$X$, and there is no edge inside $Y$ by independence of $Y$.  Hence every
+edge of $G[S]$ has one end in each part, as required for bipartiteness.
+Therefore, by the definition of $b(G)$ as a maximum,
 \[
-b(G)\ \ge\ |S|\ =\ |X|+|Y|\ \ge\ i(G)+\max_v l(v),
+b(G)\ge |S|=|X|+|Y|\ge i(G)+\max_v l(v),
 \]
-using disjointness for $|S|=|X|+|Y|$ and $|Y|=\max_v l(v)$.
+using $|X|\ge i(G)$ and $|Y|=\max_v l(v)$.
 \end{proof}
 
-\subsection{Lemma 3: leaf-monotone extension of a partial tree}
+For the next lemma, a \emph{tree on $S$} in $G$, where $S\subseteq V$ and
+$|S|\ge2$, is a spanning subgraph $F$ of $G$ all of whose edges have both
+ends in $S$ and whose restriction to $S$ is a tree.  Thus vertices outside
+$S$ are isolated in $F$; since their degree is $0$, they are not leaves, and
+the leaf count of $F$ is the number of vertices of $S$ of degree~$1$ in $F$.
 
-Lemma~3 is the technical heart of the proof that $\Ls(G)\ge\Delta(G)$.
-Its formalisation is split into a one-edge step and an induction.
-
-\begin{definition}[Tree on a vertex set]
-\label{def:treeon}
-In Lean, \texttt{IsTreeOn F S} says: $2\le|S|$, $F$ is acyclic, any two
-vertices of $S$ are reachable in $F$, and every edge of $F$ has both endpoints
-in $S$; i.e.\ $F$ is a tree supported exactly on $S$.
-\end{definition}
-
-First, the effect of adding a single new edge on the leaf count.
-
-\begin{lemma}[One-edge step, \texttt{leafCount\_le\_leafCount\_sup\_edge}]
-\label{lemma:step}
-Let $F$ be a tree on $S$ with $|S|\ge2$, let $a\in S$ and $b\notin S$, and let
-$F'=F\sqcup ab$ be $F$ with the edge $ab$ added.  Then
-$\mathrm{leafCount}\ F\le\mathrm{leafCount}\ F'$.
-\end{lemma}
-
-\begin{proof}
-Only the degrees of $a$ and $b$ change when $ab$ is added: $a$ gains the new
-neighbour $b$ (it was not already a neighbour, since all $F$-edges lie inside
-$S$), and $b$, isolated in $F$, becomes a leaf of $F'$ of degree~$1$ with sole
-neighbour $a$.  Define a map $f$ on leaves of $F$ by $f(a)=b$ if $a$ is a leaf,
-and $f(v)=v$ otherwise.  This maps leaves of $F$ to leaves of $F'$: if
-$v\in S$, $v\ne a$ is a leaf of $F$, its degree is unchanged in $F'$; if
-$a$ itself is a leaf of $F$, then $b$ is a leaf of $F'$.  The map is injective:
-a leaf of $F$ has a neighbour, hence lies in $S$, so no leaf $v\ne a$ can equal
-$b\notin S=f(a)$.  An injective map from the leaves of $F$ into the leaves of
-$F'$ gives $\mathrm{leafCount}\ F\le\mathrm{leafCount}\ F'$.  (In Lean this
-injection and the degree computations for $a$ and $b$ are carried out
-explicitly via \texttt{graphDeg}.)
-\end{proof}
-
-\begin{lemma}[Lemma~3, leaf-monotone spanning-tree extension]
+\begin{lemma}
 \label{lemma:3}
-Let $G$ be connected, let $F\le G$ be a tree on a set $S$ with $|S|\ge2$, and
-let $T\le G$ be any spanning tree obtained from $F$ as in the proof below.
-Then there is a spanning tree $T\le G$ (a tree on all of $V$) with
-$\mathrm{leafCount}\ F\le\mathrm{leafCount}\ T$.
+Let $G$ be a finite connected graph, and let $F$ be a tree on a set $S$ with
+$|S|\ge2$, with all edges of $F$ in $G$.  Then there is a spanning tree $T$
+of $G$ such that
+\[
+\operatorname{leafCount}(F)\le\operatorname{leafCount}(T).
+\]
 \end{lemma}
 
 \begin{proof}
-Induct on the deficit $k=|V|-|S|$ (strong induction on $k$ in Lean).  If
-$S=V$, then $F$ itself is a spanning tree of $G$ and we are done.  Otherwise
-pick $x\in S$ and $y\notin S$; since $G$ is connected there is a $G$-walk from
-$x$ to $y$, and traversing it until the first exit from $S$ yields a
-\emph{cross edge} $ab$ with $a\in S$, $b\notin S$, $ab\in E(G)$
-(Lean: \texttt{exists\_cross\_edge\_of\_walk}).  Put $F'=F\sqcup ab$ and
-$S'=S\cup\{b\}$.  Then $F'\le G$; $F'$ is still acyclic, because $b$ is not
-reachable from $a$ in $F$ (every $F$-walk starting in $S$ stays in $S$, by the
-support condition), so adding $ab$ creates no cycle
-(Lean: \texttt{IsAcyclic.sup\_edge\_of\_not\_reachable}); $F'$ is connected on
-$S'$ via the new edge; and $|S'|=|S|+1$.  By
-Lemma~\ref{lemma:step}, $\mathrm{leafCount}\ F\le\mathrm{leafCount}\ F'$.
-The deficit $|V|-|S'|$ is smaller, so the induction hypothesis extends $F'$
-to a spanning tree $T$ with
-$\mathrm{leafCount}\ F'\le\mathrm{leafCount}\ T$, and transitivity gives
-$\mathrm{leafCount}\ F\le\mathrm{leafCount}\ T$.
+We induct on the deficit $k=|V|-|S|$.  If $k=0$, then $S=V$ and $F$ itself
+is a spanning tree of $G$, so we may take $T=F$.  Now let $k\ge1$, so
+$S\ne V$, and assume the assertion for all smaller deficits.
+
+Choose $x\in S$ and $y\notin S$.  Since $G$ is connected, there is a path in
+$G$ from $x$ to $y$, say $x=v_0,v_1,\dots,v_n=y$ with $n\ge1$.  Let $j$ be
+the first index with $v_j\notin S$, and put $a=v_{j-1}$ and $b=v_j$.  Then
+$a\in S$, $b\notin S$, and $ab$ is an edge of $G$.
+
+Let $F'$ be obtained from $F$ by adding the edge $ab$, and let
+$S'=S\cup\{b\}$.  We first check that $F'$ is a tree on $S'$, with edges in
+$G$.  The old edges lie in $S\subseteq S'$ and in $G$, and the new edge $ab$
+has ends in $S'$ and lies in $G$.  It is connected on $S'$: any two vertices
+of $S$ are joined in $F$, hence in $F'$; and $b$ is joined to every vertex
+of $S$ by the edge $ba$ followed by its path in $F$ to $a$.  It is acyclic:
+a cycle in $F'$ not using $ab$ would be a cycle in $F$, while a cycle in
+$F'$ using $ab$ would, after deleting $ab$, give a path in $F$ from $a$ to
+$b$; but every walk in $F$ starting at $a$ stays inside $S$, because every
+edge of $F$ has both ends in $S$, so it cannot reach $b\notin S$: a
+contradiction.  Also $|S'|=|S|+1$, so the deficit of $F'$ is $k-1<k$.
+
+We next show that adding $ab$ does not decrease the leaf count.
+Only $a$ and $b$ change degree.  For $v\in S$ with $v\ne a$ we have
+$v\ne b$ and $\deg_{F'}(v)=\deg_F(v)$, since the new edge is not incident
+with $v$.  The vertex $b$ has degree~$1$ in $F'$: it has no neighbour in
+$F$, because every $F$-edge has both ends in $S$ and $b\notin S$, and its
+only new neighbour is $a$.  Also $\deg_{F'}(a)=\deg_F(a)+1$, since $b$ is a
+new neighbour of $a$, not previously adjacent to $a$ in $F$ because
+$b\notin S$.  In particular, if $a$ is a leaf of $F$ it ceases to be a leaf
+of $F'$, but then $b$ is a leaf of $F'$ in its place.
+
+Formally, define a map $\varphi$ on the leaves of $F$ by
+$\varphi(a)=b$ if $a$ is a leaf of $F$, and $\varphi(v)=v$ if $v$ is a leaf
+of $F$ with $v\ne a$.  This maps leaves of $F$ to leaves of $F'$.  Indeed, if
+$v=a$ is a leaf of $F$, then $\varphi(v)=b$, a leaf of $F'$ by the degree
+computation above.  If $v\ne a$ is a leaf of $F$, then $v\in S$ (a leaf has a
+neighbour, and every $F$-edge has both ends in $S$), so $v\ne b$; hence
+$\deg_{F'}(v)=\deg_F(v)=1$, and $\varphi(v)=v$ is a leaf of $F'$.
+The map $\varphi$ is injective: if $\varphi(u)=\varphi(v)$ for leaves
+$u,v$ of $F$, and one of them, say $u$, equals $a$, then
+$\varphi(u)=b$; since $b\notin S$, the other value $\varphi(v)$ cannot be a
+vertex of $S$, and as $\varphi(v)=v\in S$ when $v\ne a$, we must have
+$v=a$; if neither $u$ nor $v$ equals $a$, then $\varphi(u)=u$ and
+$\varphi(v)=v$, so $u=v$.  An injective map from the leaves of $F$ into the
+leaves of $F'$ gives
+$\operatorname{leafCount}(F)\le\operatorname{leafCount}(F')$.
+
+By the induction hypothesis applied to $F'$ on $S'$, there is a spanning
+tree $T$ of $G$ with
+$\operatorname{leafCount}(F')\le\operatorname{leafCount}(T)$.
+Chaining the two inequalities gives
+$\operatorname{leafCount}(F)\le\operatorname{leafCount}(T)$, as required.
 \end{proof}
 
-\subsection{Lemma 4: from the maximum-degree star to $\Ls(G)\ge\Delta(G)$}
-
-\begin{lemma}[Lemma~4]
+\begin{lemma}
 \label{lemma:4}
 For every finite simple connected graph $G$ with $|V(G)|\ge2$,
-$\Delta(G)\le\Ls(G)$.
+\[
+\Ls(G)\ge\Delta(G).
+\]
 \end{lemma}
 
 \begin{proof}
-Choose a vertex $u$ of maximum degree, $\deg(u)=\Delta(G)$ (Lean:
-\texttt{G.exists\_maximal\_degree\_vertex}).  Consider the star centred at $u$
-with edges $uy$ for $y\in N(u)$ (Lean: \texttt{starAt G u}, built from the
-relation $v=u\wedge G.\mathrm{Adj}\ u\ w$).  Each neighbour $y\in N(u)$ has
-degree exactly~$1$ in the star (its only neighbour is $u$), so the star has at
-least $|N(u)|=\Delta(G)$ leaves.  Let $S=\{u\}\cup N(u)$; since $G$ is
-connected with at least two vertices, $u$ has a neighbour, so $|S|\ge2$.
-The star is a tree on $S$: it is acyclic (every edge is a bridge---deleting
-$uy$ isolates $y$; Lean proves acyclicity by checking that each edge is a
-bridge), it is connected on $S$ (paths go through $u$), its edges are
-supported on $S$, and it is a subgraph of $G$.  Applying Lemma~\ref{lemma:3}
-extends the star to a spanning tree $T\le G$ with
-$\mathrm{leafCount}\ T\ge\mathrm{leafCount}(\text{star})\ge\Delta(G)$.
-By Definition~\ref{def:leaves}, $\Ls(G)\ge\mathrm{leafCount}\ T\ge\Delta(G)$
-(Lean: \texttt{le\_spanningTreeLeafNumber}).
-\end{proof}
+Choose a vertex $u$ of maximum degree, so $\deg_G(u)=\Delta(G)$.  Since $G$
+is connected and $|V|\ge2$, there is a path from $u$ to some other vertex;
+its first edge gives a neighbour of $u$.  Write $S=\{u\}\cup N_G(u)$; then
+$u$ and that neighbour are two distinct elements of $S$, so $|S|\ge2$
+(in fact $u\notin N_G(u)$, since $G$ is simple, so $|S|=\Delta(G)+1$).
 
-\subsection{Assembly}
+Let $K$ be the star centred at $u$ with vertex set $S$ and edges exactly
+$uy$ for $y\in N_G(u)$.  Every such edge is an edge of $G$, so $K$ is a
+subgraph of $G$ supported on $S$.  We show that $K$ is a tree on $S$.
+It is connected on $S$: every vertex of $S$ is either $u$ itself or adjacent
+in $K$ to $u$, so any two vertices of $S$ are joined by a path through $u$
+(of length $0$, $1$, or $2$).  It is acyclic: each neighbour $y\in N_G(u)$
+has degree exactly~$1$ in $K$, its only neighbour being $u$, since every
+edge of $K$ is $uz$ for some $z\in N_G(u)$ and $y\ne u$; hence $y$ lies on
+no cycle, a cycle vertex having two distinct neighbours in the cycle.
+But every edge of $K$ is of the form $uy$, so a cycle in $K$ would contain
+such an edge and hence its end $y$: a contradiction.  Thus $K$ is a tree
+on $S$, and $|S|\ge2$.
 
-\begin{proof}[Proof of Theorem~\ref{thm:strengthened}]
-Let $G$ be finite, simple, connected, with $|V(G)|\ge2$; hence $V$ is
-nonempty and nontrivial.  By Lemma~\ref{lemma:4}, $\Delta(G)\le\Ls(G)$.
-By Lemma~\ref{lemma:2}, $i(G)+\max_v l(v)\le b(G)$.  Adding the two
-inequalities gives
+Each $y\in N_G(u)$ is a leaf of $K$, and these are $|N_G(u)|=\Delta(G)$
+distinct leaves, so
+$\operatorname{leafCount}(K)\ge\Delta(G)$ (the centre $u$ may be an
+additional leaf when $\Delta(G)=1$, which only increases the count).  Since
+$G$ is connected, Lemma~\ref{lemma:3} extends $K$ to a spanning tree $T$ of
+$G$ with $\operatorname{leafCount}(T)\ge\operatorname{leafCount}(K)$.
+Therefore
 \[
-\Ls(G)+b(G)\ \ge\ \Delta(G)+i(G)+\max_v l(v),
+\Ls(G)\ge\operatorname{leafCount}(T)\ge\Delta(G),
 \]
-which is \eqref{eq:strengthened}.
+because $\Ls(G)$ is the maximum leaf count over all spanning trees.
 \end{proof}
 
-\section{The strengthening: replacing $\gamma(G)$ by $i(G)$}
-\label{sec:strengthening}
+\section{Proof of the main theorem}
+\label{sec:assembly}
 
-\begin{proposition}
-\label{prop:gamma-le-i}
-For every finite simple graph $G$ with an independent dominating set,
-$\gamma(G)\le i(G)$.
-\end{proposition}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $G$ be finite, simple, and connected with $|V(G)|\ge2$.  By
+Lemma~\ref{lemma:4}, $\Ls(G)\ge\Delta(G)$.  Since $V$ is nonempty,
+Lemma~\ref{lemma:2} gives $b(G)\ge i(G)+\max_v l(v)$.  Adding the two
+inequalities yields
+\[
+\Ls(G)+b(G)\ \ge\ \Delta(G)+i(G)+\max_v l(v).
+\]
 
-\begin{proof}
-A minimum independent dominating set (one attaining $i(G)$; it exists because
-Lemma~\ref{lemma:1} supplies an independent dominating set, so the defining
-$\mathrm{sInf}$ is attained) is in particular a dominating set.  Hence the
-minimum over all dominating sets is at most its size:
-$\gamma(G)\le i(G)$.  In Lean this is
-\texttt{dominationNumber\_le\_independentDominationNumber\_of\_witness},
-proved from a witness independent dominating set by taking the $sInf$
-minimiser for $i(G)$.
-\end{proof}
-
-Consequently the right-hand side of \eqref{eq:strengthened} is at least that
-of \eqref{eq:main}, i.e.\ \eqref{eq:strengthened} is stronger than the
-conjecture as stated:
+It remains to compare $\gamma(G)$ and $i(G)$.  Lemma~\ref{lemma:1} supplies
+an independent dominating set, so the minimum defining $i(G)$ is attained:
+there is an independent dominating set $D$ with $|D|=i(G)$.  Such a set is
+dominating, and $\gamma(G)$ is the minimum size of a dominating set, so
+$\gamma(G)\le|D|=i(G)$.  Consequently
 \[
 \Ls(G)+b(G)\ \ge\ \Delta(G)+i(G)+\max_v l(v)
-\ \ge\ \Delta(G)+\gamma(G)+\max_v l(v).
+\ \ge\ \Delta(G)+\gamma(G)+\max_v l(v),
 \]
-Theorem~\ref{thm:conjecture} is the second inequality combined with
-Theorem~\ref{thm:strengthened} (Lean: \texttt{conjecture179} deduces
-\texttt{strengthened179} and Proposition~\ref{prop:gamma-le-i}).  A corollary
-recorded in the file (\texttt{bipartiteNumber\_ge\_dom\_add\_maxLocal}) is
-$b(G)\ge\gamma(G)+\max_v l(v)$, but it is not needed once the stronger bound is
-available.
+proving both inequalities of Theorem~\ref{thm:main}.
+\end{proof}
 
-\begin{remark}
-The two ingredients are genuinely separate: Lemma~\ref{lemma:2} bounds $b(G)$
-from below using only domination and local independence, with no spanning
-tree involved, while Lemma~\ref{lemma:4} bounds $\Ls(G)$ using only $\Delta(G)$.
-No equality case or sharpness claim is made here; the file proves the
-inequalities as stated and nothing about when they are tight.
-\end{remark}
+The hypothesis $|V(G)|\ge2$ is used where a second vertex is needed: in
+Lemma~\ref{lemma:4} the connectedness and $|V(G)|\ge2$ give $u$ a neighbour,
+so the star is supported on at least two vertices and
+Lemma~\ref{lemma:3} applies; connectedness is also what produces, in
+Lemma~\ref{lemma:3}, the cross edge from $S$ to its complement.  Nonemptiness
+of $V$, already implied by $|V(G)|\ge2$, is used to choose a vertex maximising
+$l(v)$ in Lemma~\ref{lemma:2} and a vertex for Lemma~\ref{lemma:1} in the
+comparison $\gamma(G)\le i(G)$ above.
 
-\section{Lean formalisation status}
-\label{sec:lean}
+\section{Formal verification}
 
-The formalisation lives in \texttt{ProofGen/Conjecture179/}:
-\begin{itemize}[leftmargin=*]
-  \item \texttt{Defs.lean} --- the definitions of
-    Section~\ref{sec:definitions} and their basic API (\texttt{leafCount},
-    \texttt{spanningTreeLeafNumber}, \texttt{bipartiteNumber},
-    \texttt{IsDominatingSet}, \texttt{IsIndependentDominatingSet},
-    \texttt{dominationNumber}, \texttt{independentDominationNumber},
-    \texttt{localIndepNumber}, \texttt{maxLocalIndepNumber}), in namespace
-    \texttt{SimpleGraph}, under the header notice ``Copyright 2026 The Formal
-    Conjectures Authors'', Apache License~2.0.
-  \item \texttt{Proof.lean} --- Lemmas~1--4 as private lemmas
-    (\texttt{exists\_indep\_dominating\_containing},
-    \texttt{bipartiteNumber\_ge\_indepDom\_add\_maxLocal},
-    \texttt{exists\_spanningTree\_ge\_leafCount\_of\_isTreeOn} with the one-edge
-    step \texttt{leafCount\_le\_leafCount\_sup\_edge},
-    \texttt{exists\_spanningTree\_leafCount\_ge\_maxDegree} built on the private
-    \texttt{starAt} graph), followed by the public theorems
-    \texttt{strengthened179} and \texttt{conjecture179} in namespace
-    \texttt{ProofGen.Conjecture179}, and \texttt{\#print axioms} audits for
-    both.
-\end{itemize}
-
-The public theorems have the form
-\begin{center}
-\texttt{theorem conjecture179 (G : SimpleGraph V) [DecidableRel G.Adj]}\\
-\texttt{\hspace*{1.2em} (hG : G.Connected) (hcard : 2 \textbackslash le\ Fintype.card V) :}\\
-\texttt{\hspace*{1.2em} spanningTreeLeafNumber G + bipartiteNumber G $\ge$}\\
-\texttt{\hspace*{1.2em} G.maxDegree + dominationNumber G + maxLocalIndepNumber G}
-\end{center}
-(with \texttt{independentDominationNumber} in place of
-\texttt{dominationNumber} for \texttt{strengthened179}), where
-\texttt{G.maxDegree} is $\Delta(G)$.  The \texttt{[DecidableRel G.Adj]}
-instance is the exposed decidability hypothesis of the Lean statement; the
-mathematical statement is over all finite simple connected graphs with at
-least two vertices.
-
-Verification performed for this write-up: the targeted build
-\texttt{lake build ProofGen.Conjecture179.Proof} completed successfully
-(2503 jobs; only style/linter warnings, no errors and no \texttt{sorry}
-warnings), and the \texttt{\#print axioms} lines at the end of
-\texttt{Proof.lean} report, for both \texttt{strengthened179} and
-\texttt{conjecture179},
-\[
-[\mathrm{propext},\ \mathrm{Classical.choice},\ \mathrm{Quot.sound}],
-\]
-i.e.\ dependence only on the standard Lean~4 axioms, with no custom axioms
-and no \texttt{native\_decide}.  The repository's own verification standard is
-a full \texttt{lake build} of the root module plus the same axiom audit; see
-the accompanying \texttt{README.md} for reproduction commands.
-
-\section*{Acknowledgement of upstream work}
-The mathematical argument of Lemmas~1--4 follows the upstream proof cited in
-the header of \texttt{ProofGen/Conjecture179/Proof.lean}
-(``\texttt{Open Mathematical Conjecture Resolution (3).pdf}'', WOWII
-Conjecture~179).  The Lean files \texttt{Defs.lean} and \texttt{Proof.lean}
-are headed ``Copyright 2026 The Formal Conjectures Authors'' and licensed
-under the Apache License, Version~2.0; that attribution is reproduced in the
-references below and must be retained in any redistribution.  Conjecture~179
-itself is from \emph{Written on the Wall II} (DeLaVina, August~8, 2005; West,
-REGS 2009).
+The inequalities proved above have also been formalized in Lean in this
+repository.  There the strengthened and original statements are proved
+unconditionally for finite simple connected graphs with at least two
+vertices, and an axiom audit reports dependence only on the standard Lean
+axioms, with no additional axioms.
 
 \phantomsection\label{sec:references}
 \addcontentsline{toc}{section}{References}
@@ -492,43 +350,12 @@ REGS 2009).
 
 \bibitem{WOWII}
 DeLaVina. \emph{Written on the Wall II}, Conjecture~179, August~8, 2005
-(as cited in the header of \texttt{ProofGen/Conjecture179/Defs.lean};
-see also West, REGS 2009).
+(see also West, REGS 2009).
 
 \bibitem{upstream}
 Upstream proof of WOWII Conjecture~179, Lemmas~1--4, in
-\emph{Open Mathematical Conjecture Resolution (3).pdf}, as cited in the header
-of \texttt{ProofGen/Conjecture179/Proof.lean}: ``The argument follows the
-proof attached to the task (\texttt{Open Mathematical Conjecture Resolution
-(3).pdf}, WOWII Conjecture~179) and is split into four lemmas.''  The four
-lemmas formalised there are
-\texttt{exists\_indep\_dominating\_containing} (Lemma~1),
-\texttt{bipartiteNumber\_ge\_indepDom\_add\_maxLocal} (Lemma~2),
-\texttt{exists\_spanningTree\_ge\_leafCount\_of\_isTreeOn} (Lemma~3), and
-\texttt{exists\_spanningTree\_leafCount\_ge\_maxDegree} (Lemma~4).
-
-\bibitem{formalconjectures}
-The Formal Conjectures Authors. ``Copyright 2026 The Formal Conjectures
-Authors. Licensed under the Apache License, Version~2.0 (the ``License'');
-you may not use this file except in compliance with the License.''
-Header notice of \texttt{ProofGen/Conjecture179/Defs.lean} and
-\texttt{ProofGen/Conjecture179/Proof.lean} (Apache License~2.0).  This
-attribution is retained prominently; see also Section~4(c) of the Apache
-License requiring retention of copyright and attribution notices.
-
-\bibitem{lean}
-Lean ProofGen formalisation: \texttt{ProofGen.Conjecture179.conjecture179}
-and \texttt{ProofGen.Conjecture179.strengthened179} in
-\texttt{ProofGen/Conjecture179/Proof.lean}, with definitions in
-\texttt{ProofGen/Conjecture179/Defs.lean}; repository \texttt{README.md},
-``WOWII Conjecture~179'' entry.
-
-\bibitem{mathlib}
-The Mathlib Project. \emph{Mathlib4: The Lean Mathematical Library}.
-Used here for \texttt{SimpleGraph} infrastructure (\texttt{IsTree},
-\texttt{IsBipartite}, \texttt{IsAcyclic}, connectivity, maximum-degree
-vertices, and related API imported by \texttt{Defs.lean} and
-\texttt{Proof.lean}).
+\emph{Open Mathematical Conjecture Resolution (3).pdf}, as attached to the
+conjecture.
 
 \end{thebibliography}
 

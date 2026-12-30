@@ -87,9 +87,8 @@ $\fnum(n)>2$ for all other $n$.
 
 Bhattacharjee and Bhattacharya \cite{bb} proved existence unconditionally:
 every $[n]$ admits a 3-good partition. Their proof uses a reflection lemma
-and balanced zero-sum partitions, formalised in Lean~4.34.1 and independently
-in J.~D.~Jones's \texttt{gn-lean} Lean~4.33.0 formalisation \cite{jones};
-they do not address multiplicity. In this paper we resolve the multiplicity
+and balanced zero-sum partitions; they do not address multiplicity. In this
+paper we resolve the multiplicity
 question completely: the Gurvich--Naumova multiplicity conjecture is false,
 and the true exceptional sets are $\None$ and $\Ntwo$ above.
 
@@ -122,8 +121,7 @@ is $2\cdot3^t\ge54$ for $t\ge2$, while all offsets lie in $[-6,5]$. At a fixed
 $3^t$ the offset sets $\{-4,-2,-1,0,1,2,3,5\}$ (for $\None$) and $\{-6,-3\}$
 (for $\Ntwo$) are disjoint, and $13$ does not coincide with
 $3^t-4=5,23,\dots$ or $3^t-6=21,\dots$. Hence
-$\None\cap\Ntwo=\varnothing$ (also formalised in Lean as
-\texttt{not\_inN1\_and\_inN2}).
+$\None\cap\Ntwo=\varnothing$.
 
 \section{Preliminaries and cited results}
 
@@ -583,7 +581,7 @@ $\{T+3,T+8,T-11\}$ respectively --- pairwise distinct, giving three distinct
 \end{proof}
 
 \section{Proof of Theorem~\ref{thm:main}}
-
+\begin{proof}
 By Theorem~\ref{thm:two} and Proposition~\ref{prop:ones},
 $\fnum=1$ on $\None$, $\fnum=2$ on $\Ntwo$, and by B3 every $n$ has
 $\fnum(n)\ge1$; it remains to show $\fnum(n)\ge3$ for
@@ -697,40 +695,17 @@ the same sets $D,E,F,R$ but three distinct triple systems on $R$. Either way
 $\fnum(n)\ge3$.
 
 This completes the induction and the proof of Theorem~\ref{thm:main}.
-\qed
+\end{proof}
 
-\section{Lean formalization status}
+\section{Formal verification}
 
-\begin{remark}[Honest scope of the Lean formalisation]
-The Lean~4 module \texttt{ProofGen.GurvichNaumova}
-(\texttt{ProofGen/GurvichNaumova/Main.lean}, commit \texttt{fcb1967} on
-\texttt{main}) kernel-verifies \emph{only} the following: the definitions;
-Lemma~\ref{lem:small} (\texttt{lemma2\_sum\_six},
-\texttt{lemma2\_sum\_fifteen}, with the necessary positivity hypothesis
-$\forall x\in U,\,0<x$ stated --- without it the classification is false,
-e.g.\ $\{\{0,1,2\},\{3\}\}$ partitions a set of sum $6$ containing $0$);
-the upper-half fact Lemma~\ref{lem:upper}(i) (\texttt{upper\_half\_part});
-the two explicit partitions of Theorem~\ref{thm:two}; the result
-\texttt{f\_eq\_two\_sub\_six} : $\fnum(3^t-6)=2$ for $t\ge3$;
-$\fnum(1)=\fnum(2)=\fnum(3)=\fnum(4)=1$; and
-$\None\cap\Ntwo=\varnothing$ (\texttt{not\_inN1\_and\_inN2}).
-It does \emph{not} formalize existence for all $n$ (which is cited as B3),
-Proposition~\ref{prop:ones} in full, or Lemmas~3--6 / the $\fnum\ge3$
-direction (Regions~I--III). In particular, Lean has \emph{not} proved the
-full classification of Theorem~\ref{thm:main}; the mathematical proof above
-is complete modulo the cited established results B1--B3, and the Lean
-development is a verified formal core for the disproof at $3^t-6$ and the
-small cases only. The module builds with \texttt{lake build} (19520 jobs,
-exit~0), and \texttt{\#print axioms} for its principal theorems reports only
-\texttt{[propext, Classical.choice, Quot.sound]}.
-\end{remark}
-
-\begin{remark}[Supplementary checks]
-The partition-determined-by-triples proposition of Polubasoff was checked
-independently. Computational enumeration of $\fnum(n)$ for $n$ up to $3000$
-(feature-point sieve) agrees with Theorem~\ref{thm:main}; this is labelled
-supplementary evidence, not part of the proof.
-\end{remark}
+The disproof core --- Lemma~\ref{lem:small}, Lemma~\ref{lem:upper}(i),
+Theorem~\ref{thm:two} ($\fnum(3^t-6)=2$ for $t\ge3$) and the small cases
+$\fnum(1)=\fnum(2)=\fnum(3)=\fnum(4)=1$ --- has been kernel-verified in
+Lean~4 (\texttt{ProofGen.GurvichNaumova}; standard axioms only, no
+\texttt{sorry}). The $\fnum\ge3$ direction (Lemmas~\ref{lem:bal}--\ref{lem:T8}
+and the induction above) is proved mathematically here modulo the cited
+results B1--B3 and is not claimed as formalized.
 
 \begin{thebibliography}{9}
 \bibitem{gurvich} V.~Gurvich and E.~Naumova, Partitioning set
@@ -741,10 +716,6 @@ $\{1,\dots,n\}$ into parts of size at most three whose sums are powers of
 three, Hexagon 2610.00364v1 (2026); Zenodo doi:10.5281/zenodo.23455972.
 \bibitem{skolem} T.~Skolem, On certain distributions of integers in pairs
 with given differences, Math.\ Scand.\ 5 (1957), 57--68.
-\bibitem{jones} J.~D.~Jones, \texttt{gn-lean}: Lean~4.33.0 formalization,
-GitHub:\newline \texttt{https://github.com/JD-Jones-ASES/gn-lean} (2026).
-\bibitem{proofgen} ProofGen.GurvichNaumova, commit \texttt{fcb1967}, this
-repository (Lean~4.36.0/Mathlib v4.36.0).
 \end{thebibliography}
 
 \end{document}

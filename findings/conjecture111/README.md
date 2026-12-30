@@ -13,7 +13,7 @@ count) and sharpness on stars $K_{1,n-1}$.
 - [`conjecture111.pdf`](conjecture111.pdf): *An Unconditional Proof of WOWII
   Conjecture 111: Independence Number Bounds via Complement Degrees*
   (Rajveersinh Pardeshi and Ayan Asthana, "ProofGen Project", December 2026),
-  8 pp. Source: [`conjecture111.tex`](conjecture111.tex).
+  6 pp. Source: [`conjecture111.tex`](conjecture111.tex).
 - [`../../ProofGen/Conjecture111.lean`](../../ProofGen/Conjecture111.lean):
   single-module Lean 4 formalization; main theorem
   `ProofGen.Conjecture111.conjecture111` at line 829.

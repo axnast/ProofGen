@@ -32,7 +32,7 @@ so the right-hand side is $9+0+1=10<11$. The conjecture is false. The same block
 gives a family $\mathcal F_k$ with $\gamma_2(\mathcal F_k)=5k+1$ against right-hand side
 $4k+2$; equality holds only at $k=1$.
 
-## Lean formalization status
+## Formal verification
 
 - Module: `ProofGen/Conjecture392e/` (`Graph.lean`, `Gamma2.lean`, `Matching.lean`, `Main.lean`).
 - Headline theorem: `ProofGen.WOWII392e.conjecture392e_false`, zero `sorry`, no `native_decide`
