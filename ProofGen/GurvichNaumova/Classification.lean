@@ -1030,4 +1030,233 @@ lemma two_le_b_six_via_neg : 2 ≤ b 6 := by
   · decide
 
 #print axioms ProofGen.GurvichNaumova.two_le_b_six_via_neg
+/-! ### Lemma 2(2): alternative matching for odd k = 2m + 1 -/
+
+private def Modd (m : ℕ) : Finset (Finset ℕ) :=
+  ((Finset.Icc 1 (m - 1)).image (fun i => ({i, 2 * m + 1 + i} : Finset ℕ)) ∪
+    (Finset.Icc m (2 * m - 1)).image (fun i => ({i, 2 * m + 3 + i} : Finset ℕ))) ∪
+    ({({2 * m, 2 * m + 1} : Finset ℕ)} : Finset (Finset ℕ)) ∪
+    {({3 * m + 1, 3 * m + 2} : Finset ℕ)}
+
+private lemma mem_Modd {m : ℕ} {A : Finset ℕ} :
+    A ∈ Modd m ↔
+      (∃ i ∈ Finset.Icc 1 (m - 1), A = {i, 2 * m + 1 + i}) ∨
+      (∃ i ∈ Finset.Icc m (2 * m - 1), A = {i, 2 * m + 3 + i}) ∨
+      A = {2 * m, 2 * m + 1} ∨ A = {3 * m + 1, 3 * m + 2} := by
+  simp only [Modd, Finset.mem_union, Finset.mem_image, Finset.mem_singleton]
+  constructor <;> intro h
+  · rcases h with ((h1 | h2) | h3) | h4
+    · rcases h1 with ⟨i, hi, hEq⟩
+      exact Or.inl ⟨i, hi, hEq.symm⟩
+    · rcases h2 with ⟨i, hi, hEq⟩
+      exact Or.inr (Or.inl ⟨i, hi, hEq.symm⟩)
+    · exact Or.inr (Or.inr (Or.inl h3))
+    · exact Or.inr (Or.inr (Or.inr h4))
+  · rcases h with ⟨i, hi, hEq⟩ | ⟨i, hi, hEq⟩ | h3 | h4
+    · exact Or.inl (Or.inl (Or.inl ⟨i, hi, hEq.symm⟩))
+    · exact Or.inl (Or.inl (Or.inr ⟨i, hi, hEq.symm⟩))
+    · exact Or.inl (Or.inr h3)
+    · exact Or.inr h4
+
+private lemma mem_pair_or {a b z : ℕ} (h : z ∈ ({a, b} : Finset ℕ)) :
+    z = a ∨ z = b := by simpa using h
+
+lemma Modd_matching (m : ℕ) (hm : 1 ≤ m) :
+    IsKMatching (2 * m + 1) (Modd m) := by
+  have hne1 : ∀ i ∈ Finset.Icc 1 (m - 1), i ≠ 2 * m + 1 + i := by
+    intro i hi; have := (Finset.mem_Icc.mp hi).1; omega
+  have hne2 : ∀ i ∈ Finset.Icc m (2 * m - 1), i ≠ 2 * m + 3 + i := by
+    intro i hi; have := (Finset.mem_Icc.mp hi).1; omega
+  have hne3 : 2 * m ≠ 2 * m + 1 := by omega
+  have hne4 : 3 * m + 1 ≠ 3 * m + 2 := by omega
+  have hm_sub : m - 1 + 1 = m := Nat.sub_add_cancel hm
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro A hA
+    rw [mem_Modd] at hA
+    rcases hA with ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | rfl | rfl
+    · exact pair_card_two (hne1 i hi)
+    · exact pair_card_two (hne2 i hi)
+    · exact pair_card_two hne3
+    · exact pair_card_two hne4
+  · intro A hA B hB hne
+    rw [mem_Modd] at hA hB
+    rcases hA with ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | rfl | rfl
+    · have hi1 := (Finset.mem_Icc.mp hi).1
+      have hi2 := (Finset.mem_Icc.mp hi).2
+      rcases hB with ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ | rfl | rfl
+      · have hj1 := (Finset.mem_Icc.mp hj).1; have hj2 := (Finset.mem_Icc.mp hj).2
+        rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+      · have hj1 := (Finset.mem_Icc.mp hj).1; have hj2 := (Finset.mem_Icc.mp hj).2
+        rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+      · rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+      · rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+    · have hi1 := (Finset.mem_Icc.mp hi).1
+      have hi2 := (Finset.mem_Icc.mp hi).2
+      rcases hB with ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ | rfl | rfl
+      · have hj1 := (Finset.mem_Icc.mp hj).1; have hj2 := (Finset.mem_Icc.mp hj).2
+        rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+      · have hj1 := (Finset.mem_Icc.mp hj).1; have hj2 := (Finset.mem_Icc.mp hj).2
+        rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+      · rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+      · rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+    · rcases hB with ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ | rfl | rfl
+      · have hj1 := (Finset.mem_Icc.mp hj).1; have hj2 := (Finset.mem_Icc.mp hj).2
+        rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+      · have hj1 := (Finset.mem_Icc.mp hj).1; have hj2 := (Finset.mem_Icc.mp hj).2
+        rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+      · rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+      · rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+    · rcases hB with ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ | rfl | rfl
+      · have hj1 := (Finset.mem_Icc.mp hj).1; have hj2 := (Finset.mem_Icc.mp hj).2
+        rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+      · have hj1 := (Finset.mem_Icc.mp hj).1; have hj2 := (Finset.mem_Icc.mp hj).2
+        rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+      · rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+      · rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+  · ext z
+    constructor
+    · intro hz
+      rcases Finset.mem_biUnion.mp hz with ⟨A, hA, hzA⟩
+      rw [mem_Modd] at hA
+      rcases hA with ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | rfl | rfl
+      · have hi1 := (Finset.mem_Icc.mp hi).1; have hi2 := (Finset.mem_Icc.mp hi).2
+        have hzA' : z = i ∨ z = 2 * m + 1 + i := by simpa using hzA
+        rcases hzA' with hzA' | hzA' <;> exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+      · have hi1 := (Finset.mem_Icc.mp hi).1; have hi2 := (Finset.mem_Icc.mp hi).2
+        have hzA' : z = i ∨ z = 2 * m + 3 + i := by simpa using hzA
+        rcases hzA' with hzA' | hzA' <;> exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+      · have hzA' : z = 2 * m ∨ z = 2 * m + 1 := by simpa using hzA
+        rcases hzA' with hzA' | hzA' <;> exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+      · have hzA' : z = 3 * m + 1 ∨ z = 3 * m + 2 := by simpa using hzA
+        rcases hzA' with hzA' | hzA' <;> exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+    · intro hz
+      have hzI := Finset.mem_Icc.mp hz
+      by_cases h1 : z ≤ m - 1
+      · have hmem : {z, 2 * m + 1 + z} ∈ Modd m :=
+          mem_Modd.mpr (Or.inl ⟨z, Finset.mem_Icc.mpr ⟨hzI.1, h1⟩, rfl⟩)
+        exact Finset.mem_biUnion.mpr ⟨{z, 2 * m + 1 + z}, hmem, by simp⟩
+      · by_cases h2 : z ≤ 2 * m - 1
+        · have hmem : {z, 2 * m + 3 + z} ∈ Modd m :=
+            mem_Modd.mpr (Or.inr (Or.inl ⟨z, Finset.mem_Icc.mpr ⟨by omega, h2⟩, rfl⟩))
+          exact Finset.mem_biUnion.mpr ⟨{z, 2 * m + 3 + z}, hmem, by simp⟩
+        · by_cases h3 : z ≤ 2 * m + 1
+          · have hmem : {2 * m, 2 * m + 1} ∈ Modd m :=
+              mem_Modd.mpr (Or.inr (Or.inr (Or.inl rfl)))
+            have hz_eq : z = 2 * m ∨ z = 2 * m + 1 := by
+              by_cases hz0 : z = 2 * m
+              · exact Or.inl hz0
+              · right; omega
+            rcases hz_eq with rfl | rfl
+            · exact Finset.mem_biUnion.mpr ⟨{2 * m, 2 * m + 1}, hmem, by simp⟩
+            · exact Finset.mem_biUnion.mpr ⟨{2 * m, 2 * m + 1}, hmem, by simp⟩
+          · by_cases h4 : z ≤ 3 * m
+            · let i := z - (2 * m + 1)
+              have hiI : i ∈ Finset.Icc 1 (m - 1) := by
+                dsimp only [i]
+                exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+              have hmem : {i, 2 * m + 1 + i} ∈ Modd m :=
+                mem_Modd.mpr (Or.inl ⟨i, hiI, rfl⟩)
+              have hz_eq : z = 2 * m + 1 + i := by dsimp only [i]; omega
+              exact Finset.mem_biUnion.mpr ⟨{i, 2 * m + 1 + i}, hmem,
+                Finset.mem_insert.mpr (Or.inr (Finset.mem_singleton.mpr hz_eq))⟩
+            · by_cases h5 : z ≤ 3 * m + 2
+              · have hmem : {3 * m + 1, 3 * m + 2} ∈ Modd m :=
+                  mem_Modd.mpr (Or.inr (Or.inr (Or.inr rfl)))
+                have hz_eq : z = 3 * m + 1 ∨ z = 3 * m + 2 := by
+                  by_cases hz0 : z = 3 * m + 1
+                  · exact Or.inl hz0
+                  · right; omega
+                rcases hz_eq with rfl | rfl
+                · exact Finset.mem_biUnion.mpr ⟨{3 * m + 1, 3 * m + 2}, hmem, by simp⟩
+                · exact Finset.mem_biUnion.mpr ⟨{3 * m + 1, 3 * m + 2}, hmem, by simp⟩
+              · let i := z - (2 * m + 3)
+                have hiI : i ∈ Finset.Icc m (2 * m - 1) := by
+                  dsimp only [i]
+                  exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+                have hmem : {i, 2 * m + 3 + i} ∈ Modd m :=
+                  mem_Modd.mpr (Or.inr (Or.inl ⟨i, hiI, rfl⟩))
+                have hz_eq : z = 2 * m + 3 + i := by dsimp only [i]; omega
+                exact Finset.mem_biUnion.mpr ⟨{i, 2 * m + 3 + i}, hmem,
+                  Finset.mem_insert.mpr (Or.inr (Finset.mem_singleton.mpr hz_eq))⟩
+  · ext s
+    constructor
+    · intro hs
+      rcases Finset.mem_image.mp hs with ⟨A, hA, rfl⟩
+      rw [mem_Modd] at hA
+      rcases hA with ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | rfl | rfl
+      · rw [pair_sum (hne1 i hi)]
+        have hi1 := (Finset.mem_Icc.mp hi).1; have hi2 := (Finset.mem_Icc.mp hi).2
+        exact Finset.mem_image.mpr ⟨i, Finset.mem_Icc.mpr ⟨hi1, by omega⟩, by ring⟩
+      · rw [pair_sum (hne2 i hi)]
+        have hi1 := (Finset.mem_Icc.mp hi).1; have hi2 := (Finset.mem_Icc.mp hi).2
+        exact Finset.mem_image.mpr ⟨i + 1, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, by ring⟩
+      · rw [pair_sum hne3]
+        exact Finset.mem_image.mpr ⟨m, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, by ring⟩
+      · rw [pair_sum hne4]
+        exact Finset.mem_image.mpr ⟨2 * m + 1, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, by ring⟩
+    · intro hs
+      rcases Finset.mem_image.mp hs with ⟨j, hj, rfl⟩
+      have hj1 := (Finset.mem_Icc.mp hj).1; have hj2 := (Finset.mem_Icc.mp hj).2
+      by_cases h1 : j ≤ m - 1
+      · have hm1 : {j, 2 * m + 1 + j} ∈ Modd m :=
+          mem_Modd.mpr (Or.inl ⟨j, Finset.mem_Icc.mpr ⟨hj1, h1⟩, rfl⟩)
+        exact Finset.mem_image.mpr ⟨{j, 2 * m + 1 + j}, hm1,
+          by rw [pair_sum (hne1 j (Finset.mem_Icc.mpr ⟨hj1, h1⟩))]; ring⟩
+      · by_cases h2 : j = m
+        · have hm3 : {2 * m, 2 * m + 1} ∈ Modd m :=
+            mem_Modd.mpr (Or.inr (Or.inr (Or.inl rfl)))
+          subst j
+          exact Finset.mem_image.mpr ⟨{2 * m, 2 * m + 1}, hm3, by rw [pair_sum hne3]; ring⟩
+        · by_cases h3 : j ≤ 2 * m
+          · let i := j - 1
+            have hiI : i ∈ Finset.Icc m (2 * m - 1) :=
+              Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+            have hm2 : {i, 2 * m + 3 + i} ∈ Modd m :=
+              mem_Modd.mpr (Or.inr (Or.inl ⟨i, hiI, rfl⟩))
+            refine Finset.mem_image.mpr ⟨{i, 2 * m + 3 + i}, hm2, ?_⟩
+            rw [pair_sum (hne2 i hiI)]
+            dsimp only [i]
+            omega
+          · have hm4 : {3 * m + 1, 3 * m + 2} ∈ Modd m :=
+              mem_Modd.mpr (Or.inr (Or.inr (Or.inr rfl)))
+            exact Finset.mem_image.mpr ⟨{3 * m + 1, 3 * m + 2}, hm4,
+              by
+                  have hjEq : j = 2 * m + 1 := by omega
+                  subst j
+                  rw [pair_sum hne4] <;> omega⟩
+
+#print axioms ProofGen.GurvichNaumova.Modd_matching
+
 end ProofGen.GurvichNaumova
