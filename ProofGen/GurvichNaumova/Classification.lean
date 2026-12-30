@@ -1259,4 +1259,107 @@ lemma Modd_matching (m : ℕ) (hm : 1 ≤ m) :
 
 #print axioms ProofGen.GurvichNaumova.Modd_matching
 
+/-! ### Lemma 2(3): three distinct matchings for odd k ≥ 5 -/
+
+private lemma pair_not_mem_Mstd {k a b : ℕ} (hk : 1 ≤ k)
+    (hab : a < b) (hdiff : b - a ≠ k) :
+    ({a, b} : Finset ℕ) ∉ Mstd k := by
+  intro h
+  rcases Finset.mem_image.mp h with ⟨i, hi, hEq⟩
+  have hi1 := (Finset.mem_Icc.mp hi).1
+  have hi2 := (Finset.mem_Icc.mp hi).2
+  have hmem : a ∈ ({i, k + i} : Finset ℕ) := by rw [hEq]; simp
+  have hmem' : b ∈ ({i, k + i} : Finset ℕ) := by rw [hEq]; simp
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hmem hmem'
+  rcases hmem with rfl | hmem <;> rcases hmem' with rfl | hmem' <;> omega
+
+private lemma Modd_ne_Mstd (m : ℕ) (hm : 1 ≤ m) :
+    Modd m ≠ Mstd (2 * m + 1) := by
+  intro h
+  have hp : ({2 * m, 2 * m + 1} : Finset ℕ) ∈ Modd m :=
+    mem_Modd.mpr (Or.inr (Or.inr (Or.inl rfl)))
+  rw [h] at hp
+  exact pair_not_mem_Mstd (k := 2 * m + 1) (a := 2 * m) (b := 2 * m + 1)
+    (by omega) (by omega) (by omega) hp
+
+private lemma Mref_Modd_ne_Modd (m : ℕ) (hm : 2 ≤ m) :
+    Mref (2 * m + 1) (Modd m) ≠ Modd m := by
+  let k := 2 * m + 1
+  have hp_mem : ({1, k + 1} : Finset ℕ) ∈ Modd m := by
+    apply mem_Modd.mpr
+    refine Or.inl ⟨1, ?_, ?_⟩
+    · exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+    · dsimp only [k]
+  have hp_ref : ({k, 2 * k} : Finset ℕ) ∈ Mref k (Modd m) := by
+    refine Finset.mem_image.mpr ⟨{1, k + 1}, hp_mem, ?_⟩
+    ext z
+    simp only [Finset.mem_image, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro (⟨x, (rfl | rfl), rfl⟩)
+      · right; dsimp only [reflNat, k]; omega
+      · left; dsimp only [reflNat, k]; omega
+    · intro hz
+      rcases hz with rfl | rfl
+      · refine ⟨k + 1, by simp, ?_⟩
+        dsimp only [reflNat, k]; omega
+      · refine ⟨1, by simp, ?_⟩
+        dsimp only [reflNat, k]; omega
+  intro h
+  have hp_in : ({k, 2 * k} : Finset ℕ) ∈ Modd m := by
+    rw [h] at hp_ref
+    exact hp_ref
+  rw [mem_Modd] at hp_in
+  rcases hp_in with ⟨i, hi, hEq⟩ | ⟨i, hi, hEq⟩ | hEq | hEq
+  · have hi2 := (Finset.mem_Icc.mp hi).2
+    have hmem : 2 * k ∈ ({i, 2 * m + 1 + i} : Finset ℕ) := by
+      rw [← hEq]; simp
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hmem <;> omega
+  · have hi1 := (Finset.mem_Icc.mp hi).1
+    have hi2 := (Finset.mem_Icc.mp hi).2
+    have hmem : k ∈ ({i, 2 * m + 3 + i} : Finset ℕ) := by
+      rw [← hEq]; simp
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hmem <;> omega
+  · have hmem : 2 * k ∈ ({2 * m, 2 * m + 1} : Finset ℕ) := by rw [← hEq]; simp
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hmem <;> omega
+  · have hmem : 2 * k ∈ ({3 * m + 1, 3 * m + 2} : Finset ℕ) := by rw [← hEq]; simp
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hmem <;> omega
+
+lemma three_distinct_matchings_odd (m : ℕ) (hm : 2 ≤ m) :
+    ∃ M₁ M₂ M₃ : Finset (Finset ℕ),
+      IsKMatching (2 * m + 1) M₁ ∧ IsKMatching (2 * m + 1) M₂ ∧
+      IsKMatching (2 * m + 1) M₃ ∧ M₁ ≠ M₂ ∧ M₁ ≠ M₃ ∧ M₂ ≠ M₃ := by
+  let k := 2 * m + 1
+  let M₁ := Mstd k
+  let M₂ := Modd m
+  let M₃ := Mref k M₂
+  refine ⟨M₁, M₂, M₃, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact Mstd_matching k (by omega)
+  · exact Modd_matching m (by omega)
+  · exact Mref_matching k (Modd_matching m (by omega))
+  · intro h
+    exact Modd_ne_Mstd m (by omega) (by simpa [M₁, M₂, k] using h.symm)
+  · intro h
+    have hp0 : ({2 * m, 2 * m + 1} : Finset ℕ) ∈ Modd m :=
+      mem_Modd.mpr (Or.inr (Or.inr (Or.inl rfl)))
+    have href : ({2 * m + 2, 2 * m + 3} : Finset ℕ) ∈ M₃ := by
+      dsimp only [M₃, Mref, k]
+      refine Finset.mem_image.mpr ⟨{2 * m, 2 * m + 1}, hp0, ?_⟩
+      ext z
+      simp only [Finset.mem_image, Finset.mem_insert, Finset.mem_singleton]
+      constructor
+      · rintro (⟨x, (rfl | rfl), rfl⟩) <;> dsimp only [reflNat] <;> omega
+      · intro hz
+        rcases hz with rfl | rfl
+        · refine ⟨2 * m + 1, by simp, ?_⟩
+          dsimp only [reflNat]; omega
+        · refine ⟨2 * m, by simp, ?_⟩
+          dsimp only [reflNat]; omega
+    rw [← h] at href
+    exact pair_not_mem_Mstd (k := k) (a := 2 * m + 2) (b := 2 * m + 3)
+      (by omega) (by omega) (by omega) (by simpa [M₁, k] using href)
+  · intro h
+    exact Mref_Modd_ne_Modd m hm (by simpa [M₂, M₃, k] using h.symm)
+
+#print axioms ProofGen.GurvichNaumova.three_distinct_matchings_odd
+
 end ProofGen.GurvichNaumova
