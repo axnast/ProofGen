@@ -28229,6 +28229,14 @@ import ProofGen.Conjecture199.Conjecture199
 #print axioms ProofGen.GurvichNaumova.two_le_b_six_via_neg
 #print axioms ProofGen.GurvichNaumova.Modd_matching
 #print axioms ProofGen.GurvichNaumova.three_distinct_matchings_odd
+#print axioms ProofGen.GurvichNaumova.one_le_b_0
+#print axioms ProofGen.GurvichNaumova.one_le_b_1
+#print axioms ProofGen.GurvichNaumova.one_le_b_3
+#print axioms ProofGen.GurvichNaumova.three_le_b_7
+#print axioms ProofGen.GurvichNaumova.three_le_b_9
+#print axioms ProofGen.GurvichNaumova.three_le_b_10
+#print axioms ProofGen.GurvichNaumova.three_le_b_12
+#print axioms ProofGen.GurvichNaumova.three_le_b_13
 #print axioms ProofGen.Conjecture199.conjecture199_of_tree_le_three
 #print axioms ProofGen.Conjecture199.conjecture199_of_kappa_le_one
 #print axioms ProofGen.Conjecture199.hamPath_of_alpha_le_two

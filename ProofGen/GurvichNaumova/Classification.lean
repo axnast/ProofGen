@@ -1362,4 +1362,161 @@ lemma three_distinct_matchings_odd (m : ℕ) (hm : 2 ≤ m) :
 
 #print axioms ProofGen.GurvichNaumova.three_distinct_matchings_odd
 
+
+private lemma one_le_b_of {L : ℕ} {B : Finset (Finset ℤ)}
+    (h : IsBalancedPartition (Finset.Icc (-(L : ℤ)) (L : ℤ)) B) : 1 ≤ b L := by
+  classical
+  unfold b
+  have hsub : ({B} : Finset (Finset (Finset ℤ))) ⊆ balancedPartitions L := by
+    intro C hC
+    simp only [Finset.mem_singleton] at hC
+    subst C
+    exact mem_balancedPartitions_iff.mpr h
+  simpa using Finset.card_le_card hsub
+
+private lemma three_le_b_of {L : ℕ} {B₁ B₂ B₃ : Finset (Finset ℤ)}
+    (h₁ : IsBalancedPartition (Finset.Icc (-(L : ℤ)) (L : ℤ)) B₁)
+    (h₂ : IsBalancedPartition (Finset.Icc (-(L : ℤ)) (L : ℤ)) B₂)
+    (h₃ : IsBalancedPartition (Finset.Icc (-(L : ℤ)) (L : ℤ)) B₃)
+    (h₁₂ : B₁ ≠ B₂) (h₁₃ : B₁ ≠ B₃) (h₂₃ : B₂ ≠ B₃) : 3 ≤ b L := by
+  classical
+  unfold b
+  let P := insert B₁ (insert B₂ ({B₃} : Finset (Finset (Finset ℤ))))
+  have hsub : P ⊆ balancedPartitions L := by
+    intro B hB
+    simp only [P, Finset.mem_insert, Finset.mem_singleton] at hB
+    rcases hB with rfl | rfl | rfl
+    · exact mem_balancedPartitions_iff.mpr h₁
+    · exact mem_balancedPartitions_iff.mpr h₂
+    · exact mem_balancedPartitions_iff.mpr h₃
+  have hcard : P.card = 3 := by simp [P, h₁₂, h₁₃, h₂₃]
+  rw [← hcard]
+  exact Finset.card_le_card hsub
+
+/-! ### Explicit balanced partitions for L = 0 -/
+private def Bal0_1 : Finset (Finset ℤ) :=
+  {({0} : Finset ℤ)}
+theorem one_le_b_0 : 1 ≤ b 0 := by
+  apply one_le_b_of (B := Bal0_1)
+  unfold IsBalancedPartition IsBalancedBlock Bal0_1
+  decide
+#print axioms ProofGen.GurvichNaumova.one_le_b_0
+
+/-! ### Explicit balanced partitions for L = 1 -/
+private def Bal1_1 : Finset (Finset ℤ) :=
+  {({-1, 0, 1} : Finset ℤ)}
+theorem one_le_b_1 : 1 ≤ b 1 := by
+  apply one_le_b_of (B := Bal1_1)
+  unfold IsBalancedPartition IsBalancedBlock Bal1_1
+  decide
+#print axioms ProofGen.GurvichNaumova.one_le_b_1
+
+/-! ### Explicit balanced partitions for L = 3 -/
+private def Bal3_1 : Finset (Finset ℤ) :=
+  {({-3, 1, 2} : Finset ℤ), ({-2, -1, 3} : Finset ℤ), ({0} : Finset ℤ)}
+theorem one_le_b_3 : 1 ≤ b 3 := by
+  apply one_le_b_of (B := Bal3_1)
+  unfold IsBalancedPartition IsBalancedBlock Bal3_1
+  decide
+#print axioms ProofGen.GurvichNaumova.one_le_b_3
+
+/-! ### Explicit balanced partitions for L = 7 -/
+private def Bal7_1 : Finset (Finset ℤ) :=
+  {({-7, 0, 7} : Finset ℤ), ({-6, 1, 5} : Finset ℤ), ({-5, 2, 3} : Finset ℤ), ({-4, -2, 6} : Finset ℤ), ({-3, -1, 4} : Finset ℤ)}
+private def Bal7_2 : Finset (Finset ℤ) :=
+  {({-7, 0, 7} : Finset ℤ), ({-6, 2, 4} : Finset ℤ), ({-5, -1, 6} : Finset ℤ), ({-4, 1, 3} : Finset ℤ), ({-3, -2, 5} : Finset ℤ)}
+private def Bal7_3 : Finset (Finset ℤ) :=
+  {({-7, 1, 6} : Finset ℤ), ({-6, -1, 7} : Finset ℤ), ({-5, 2, 3} : Finset ℤ), ({-4, 0, 4} : Finset ℤ), ({-3, -2, 5} : Finset ℤ)}
+theorem three_le_b_7 : 3 ≤ b 7 := by
+  apply three_le_b_of (B₁ := Bal7_1) (B₂ := Bal7_2) (B₃ := Bal7_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal7_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal7_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal7_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_7
+
+/-! ### Explicit balanced partitions for L = 9 -/
+private def Bal9_1 : Finset (Finset ℤ) :=
+  {({-9, 1, 8} : Finset ℤ), ({-8, 2, 6} : Finset ℤ), ({-7, 3, 4} : Finset ℤ), ({-6, -3, 9} : Finset ℤ), ({-5, -2, 7} : Finset ℤ), ({-4, -1, 5} : Finset ℤ), ({0} : Finset ℤ)}
+private def Bal9_2 : Finset (Finset ℤ) :=
+  {({-9, 1, 8} : Finset ℤ), ({-8, 2, 6} : Finset ℤ), ({-7, 3, 4} : Finset ℤ), ({-6, -1, 7} : Finset ℤ), ({-5, -4, 9} : Finset ℤ), ({-3, -2, 5} : Finset ℤ), ({0} : Finset ℤ)}
+private def Bal9_3 : Finset (Finset ℤ) :=
+  {({-9, 1, 8} : Finset ℤ), ({-8, 3, 5} : Finset ℤ), ({-7, -2, 9} : Finset ℤ), ({-6, 2, 4} : Finset ℤ), ({-5, -1, 6} : Finset ℤ), ({-4, -3, 7} : Finset ℤ), ({0} : Finset ℤ)}
+theorem three_le_b_9 : 3 ≤ b 9 := by
+  apply three_le_b_of (B₁ := Bal9_1) (B₂ := Bal9_2) (B₃ := Bal9_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal9_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal9_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal9_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_9
+
+/-! ### Explicit balanced partitions for L = 10 -/
+private def Bal10_1 : Finset (Finset ℤ) :=
+  {({-10, 0, 10} : Finset ℤ), ({-9, 1, 8} : Finset ℤ), ({-8, 2, 6} : Finset ℤ), ({-7, 3, 4} : Finset ℤ), ({-6, -3, 9} : Finset ℤ), ({-5, -2, 7} : Finset ℤ), ({-4, -1, 5} : Finset ℤ)}
+private def Bal10_2 : Finset (Finset ℤ) :=
+  {({-10, 0, 10} : Finset ℤ), ({-9, 1, 8} : Finset ℤ), ({-8, 2, 6} : Finset ℤ), ({-7, 3, 4} : Finset ℤ), ({-6, -1, 7} : Finset ℤ), ({-5, -4, 9} : Finset ℤ), ({-3, -2, 5} : Finset ℤ)}
+private def Bal10_3 : Finset (Finset ℤ) :=
+  {({-10, 0, 10} : Finset ℤ), ({-9, 1, 8} : Finset ℤ), ({-8, 3, 5} : Finset ℤ), ({-7, -2, 9} : Finset ℤ), ({-6, 2, 4} : Finset ℤ), ({-5, -1, 6} : Finset ℤ), ({-4, -3, 7} : Finset ℤ)}
+theorem three_le_b_10 : 3 ≤ b 10 := by
+  apply three_le_b_of (B₁ := Bal10_1) (B₂ := Bal10_2) (B₃ := Bal10_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal10_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal10_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal10_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_10
+
+/-! ### Explicit balanced partitions for L = 12 -/
+private def Bal12_1 : Finset (Finset ℤ) :=
+  {({-12, 1, 11} : Finset ℤ), ({-11, -1, 12} : Finset ℤ), ({-10, 3, 7} : Finset ℤ), ({-9, 4, 5} : Finset ℤ), ({-8, 2, 6} : Finset ℤ), ({-7, -3, 10} : Finset ℤ), ({-6, -2, 8} : Finset ℤ), ({-5, -4, 9} : Finset ℤ), ({0} : Finset ℤ)}
+private def Bal12_2 : Finset (Finset ℤ) :=
+  {({-12, 1, 11} : Finset ℤ), ({-11, -1, 12} : Finset ℤ), ({-10, 3, 7} : Finset ℤ), ({-9, 4, 5} : Finset ℤ), ({-8, 2, 6} : Finset ℤ), ({-7, -2, 9} : Finset ℤ), ({-6, -4, 10} : Finset ℤ), ({-5, -3, 8} : Finset ℤ), ({0} : Finset ℤ)}
+private def Bal12_3 : Finset (Finset ℤ) :=
+  {({-12, 1, 11} : Finset ℤ), ({-11, -1, 12} : Finset ℤ), ({-10, 4, 6} : Finset ℤ), ({-9, 2, 7} : Finset ℤ), ({-8, 3, 5} : Finset ℤ), ({-7, -3, 10} : Finset ℤ), ({-6, -2, 8} : Finset ℤ), ({-5, -4, 9} : Finset ℤ), ({0} : Finset ℤ)}
+theorem three_le_b_12 : 3 ≤ b 12 := by
+  apply three_le_b_of (B₁ := Bal12_1) (B₂ := Bal12_2) (B₃ := Bal12_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal12_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal12_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal12_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_12
+
+/-! ### Explicit balanced partitions for L = 13 -/
+private def Bal13_1 : Finset (Finset ℤ) :=
+  {({-13, 0, 13} : Finset ℤ), ({-12, 1, 11} : Finset ℤ), ({-11, -1, 12} : Finset ℤ), ({-10, 3, 7} : Finset ℤ), ({-9, 4, 5} : Finset ℤ), ({-8, 2, 6} : Finset ℤ), ({-7, -3, 10} : Finset ℤ), ({-6, -2, 8} : Finset ℤ), ({-5, -4, 9} : Finset ℤ)}
+private def Bal13_2 : Finset (Finset ℤ) :=
+  {({-13, 0, 13} : Finset ℤ), ({-12, 1, 11} : Finset ℤ), ({-11, -1, 12} : Finset ℤ), ({-10, 3, 7} : Finset ℤ), ({-9, 4, 5} : Finset ℤ), ({-8, 2, 6} : Finset ℤ), ({-7, -2, 9} : Finset ℤ), ({-6, -4, 10} : Finset ℤ), ({-5, -3, 8} : Finset ℤ)}
+private def Bal13_3 : Finset (Finset ℤ) :=
+  {({-13, 0, 13} : Finset ℤ), ({-12, 1, 11} : Finset ℤ), ({-11, -1, 12} : Finset ℤ), ({-10, 4, 6} : Finset ℤ), ({-9, 2, 7} : Finset ℤ), ({-8, 3, 5} : Finset ℤ), ({-7, -3, 10} : Finset ℤ), ({-6, -2, 8} : Finset ℤ), ({-5, -4, 9} : Finset ℤ)}
+theorem three_le_b_13 : 3 ≤ b 13 := by
+  apply three_le_b_of (B₁ := Bal13_1) (B₂ := Bal13_2) (B₃ := Bal13_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal13_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal13_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal13_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_13
 end ProofGen.GurvichNaumova
