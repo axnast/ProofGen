@@ -1519,4 +1519,164 @@ theorem three_le_b_13 : 3 ≤ b 13 := by
   · decide
   · decide
 #print axioms ProofGen.GurvichNaumova.three_le_b_13
+
+/-! ### Three distinct balanced partitions for L = 15 -/
+private def Bal15_1 : Finset (Finset ℤ) :=
+  {({-15, 1, 14} : Finset ℤ), ({-14, 2, 12} : Finset ℤ), ({-13, 3, 10} : Finset ℤ), ({-12, 4, 8} : Finset ℤ), ({-11, 5, 6} : Finset ℤ), ({-10, -5, 15} : Finset ℤ), ({-9, -4, 13} : Finset ℤ), ({-8, -3, 11} : Finset ℤ), ({-7, -2, 9} : Finset ℤ), ({-6, -1, 7} : Finset ℤ), ({0} : Finset ℤ)}
+private def Bal15_2 : Finset (Finset ℤ) :=
+  {({-15, 5, 10} : Finset ℤ), ({-14, -1, 15} : Finset ℤ), ({-13, 4, 9} : Finset ℤ), ({-12, -2, 14} : Finset ℤ), ({-11, 3, 8} : Finset ℤ), ({-10, -3, 13} : Finset ℤ), ({-9, 2, 7} : Finset ℤ), ({-8, -4, 12} : Finset ℤ), ({-7, 1, 6} : Finset ℤ), ({-6, -5, 11} : Finset ℤ), ({0} : Finset ℤ)}
+private def Bal15_3 : Finset (Finset ℤ) :=
+  {({-15, 1, 14} : Finset ℤ), ({-14, 2, 12} : Finset ℤ), ({-13, 3, 10} : Finset ℤ), ({-12, 4, 8} : Finset ℤ), ({-11, 5, 6} : Finset ℤ), ({-10, -3, 13} : Finset ℤ), ({-9, -2, 11} : Finset ℤ), ({-8, -7, 15} : Finset ℤ), ({-6, -1, 7} : Finset ℤ), ({-5, -4, 9} : Finset ℤ), ({0} : Finset ℤ)}
+theorem three_le_b_15 : 3 ≤ b 15 := by
+  apply three_le_b_of (B₁ := Bal15_1) (B₂ := Bal15_2) (B₃ := Bal15_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal15_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal15_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal15_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_15
+
+/-! ### Three distinct balanced partitions for L = 16 -/
+private def Bal16_1 : Finset (Finset ℤ) :=
+  {({-16, 0, 16} : Finset ℤ), ({-15, 1, 14} : Finset ℤ), ({-14, 2, 12} : Finset ℤ), ({-13, 3, 10} : Finset ℤ), ({-12, 4, 8} : Finset ℤ), ({-11, 5, 6} : Finset ℤ), ({-10, -5, 15} : Finset ℤ), ({-9, -4, 13} : Finset ℤ), ({-8, -3, 11} : Finset ℤ), ({-7, -2, 9} : Finset ℤ), ({-6, -1, 7} : Finset ℤ)}
+private def Bal16_2 : Finset (Finset ℤ) :=
+  {({-16, 0, 16} : Finset ℤ), ({-15, 5, 10} : Finset ℤ), ({-14, -1, 15} : Finset ℤ), ({-13, 4, 9} : Finset ℤ), ({-12, -2, 14} : Finset ℤ), ({-11, 3, 8} : Finset ℤ), ({-10, -3, 13} : Finset ℤ), ({-9, 2, 7} : Finset ℤ), ({-8, -4, 12} : Finset ℤ), ({-7, 1, 6} : Finset ℤ), ({-6, -5, 11} : Finset ℤ)}
+private def Bal16_3 : Finset (Finset ℤ) :=
+  {({-16, 1, 15} : Finset ℤ), ({-15, 2, 13} : Finset ℤ), ({-14, 3, 11} : Finset ℤ), ({-13, 4, 9} : Finset ℤ), ({-12, 5, 7} : Finset ℤ), ({-11, -5, 16} : Finset ℤ), ({-10, -4, 14} : Finset ℤ), ({-9, -3, 12} : Finset ℤ), ({-8, -2, 10} : Finset ℤ), ({-7, -1, 8} : Finset ℤ), ({-6, 0, 6} : Finset ℤ)}
+theorem three_le_b_16 : 3 ≤ b 16 := by
+  apply three_le_b_of (B₁ := Bal16_1) (B₂ := Bal16_2) (B₃ := Bal16_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal16_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal16_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal16_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_16
+
+/-! ### Three distinct balanced partitions for L = 18 -/
+private def Bal18_1 : Finset (Finset ℤ) :=
+  {({-18, 1, 17} : Finset ℤ), ({-17, 2, 15} : Finset ℤ), ({-16, 3, 13} : Finset ℤ), ({-15, 4, 11} : Finset ℤ), ({-14, 5, 9} : Finset ℤ), ({-13, 6, 7} : Finset ℤ), ({-12, -6, 18} : Finset ℤ), ({-11, -5, 16} : Finset ℤ), ({-10, -4, 14} : Finset ℤ), ({-9, -3, 12} : Finset ℤ), ({-8, -2, 10} : Finset ℤ), ({-7, -1, 8} : Finset ℤ), ({0} : Finset ℤ)}
+private def Bal18_2 : Finset (Finset ℤ) :=
+  {({-18, 6, 12} : Finset ℤ), ({-17, -1, 18} : Finset ℤ), ({-16, 5, 11} : Finset ℤ), ({-15, -2, 17} : Finset ℤ), ({-14, 4, 10} : Finset ℤ), ({-13, -3, 16} : Finset ℤ), ({-12, 3, 9} : Finset ℤ), ({-11, -4, 15} : Finset ℤ), ({-10, 2, 8} : Finset ℤ), ({-9, -5, 14} : Finset ℤ), ({-8, 1, 7} : Finset ℤ), ({-7, -6, 13} : Finset ℤ), ({0} : Finset ℤ)}
+private def Bal18_3 : Finset (Finset ℤ) :=
+  {({-18, 1, 17} : Finset ℤ), ({-17, 2, 15} : Finset ℤ), ({-16, 3, 13} : Finset ℤ), ({-15, 4, 11} : Finset ℤ), ({-14, 5, 9} : Finset ℤ), ({-13, 6, 7} : Finset ℤ), ({-12, -2, 14} : Finset ℤ), ({-11, -5, 16} : Finset ℤ), ({-10, -8, 18} : Finset ℤ), ({-9, -3, 12} : Finset ℤ), ({-7, -1, 8} : Finset ℤ), ({-6, -4, 10} : Finset ℤ), ({0} : Finset ℤ)}
+theorem three_le_b_18 : 3 ≤ b 18 := by
+  apply three_le_b_of (B₁ := Bal18_1) (B₂ := Bal18_2) (B₃ := Bal18_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal18_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal18_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal18_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_18
+
+/-! ### Three distinct balanced partitions for L = 19 -/
+private def Bal19_1 : Finset (Finset ℤ) :=
+  {({-19, 0, 19} : Finset ℤ), ({-18, 1, 17} : Finset ℤ), ({-17, 2, 15} : Finset ℤ), ({-16, 3, 13} : Finset ℤ), ({-15, 4, 11} : Finset ℤ), ({-14, 5, 9} : Finset ℤ), ({-13, 6, 7} : Finset ℤ), ({-12, -6, 18} : Finset ℤ), ({-11, -5, 16} : Finset ℤ), ({-10, -4, 14} : Finset ℤ), ({-9, -3, 12} : Finset ℤ), ({-8, -2, 10} : Finset ℤ), ({-7, -1, 8} : Finset ℤ)}
+private def Bal19_2 : Finset (Finset ℤ) :=
+  {({-19, 0, 19} : Finset ℤ), ({-18, 6, 12} : Finset ℤ), ({-17, -1, 18} : Finset ℤ), ({-16, 5, 11} : Finset ℤ), ({-15, -2, 17} : Finset ℤ), ({-14, 4, 10} : Finset ℤ), ({-13, -3, 16} : Finset ℤ), ({-12, 3, 9} : Finset ℤ), ({-11, -4, 15} : Finset ℤ), ({-10, 2, 8} : Finset ℤ), ({-9, -5, 14} : Finset ℤ), ({-8, 1, 7} : Finset ℤ), ({-7, -6, 13} : Finset ℤ)}
+private def Bal19_3 : Finset (Finset ℤ) :=
+  {({-19, 1, 18} : Finset ℤ), ({-18, 2, 16} : Finset ℤ), ({-17, 3, 14} : Finset ℤ), ({-16, 4, 12} : Finset ℤ), ({-15, 5, 10} : Finset ℤ), ({-14, 6, 8} : Finset ℤ), ({-13, -6, 19} : Finset ℤ), ({-12, -5, 17} : Finset ℤ), ({-11, -4, 15} : Finset ℤ), ({-10, -3, 13} : Finset ℤ), ({-9, -2, 11} : Finset ℤ), ({-8, -1, 9} : Finset ℤ), ({-7, 0, 7} : Finset ℤ)}
+theorem three_le_b_19 : 3 ≤ b 19 := by
+  apply three_le_b_of (B₁ := Bal19_1) (B₂ := Bal19_2) (B₃ := Bal19_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal19_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal19_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal19_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_19
+
+/-! ### Three distinct balanced partitions for L = 21 -/
+private def Bal21_1 : Finset (Finset ℤ) :=
+  {({-21, 1, 20} : Finset ℤ), ({-20, 2, 18} : Finset ℤ), ({-19, 3, 16} : Finset ℤ), ({-18, 4, 14} : Finset ℤ), ({-17, 5, 12} : Finset ℤ), ({-16, 6, 10} : Finset ℤ), ({-15, 7, 8} : Finset ℤ), ({-14, -7, 21} : Finset ℤ), ({-13, -6, 19} : Finset ℤ), ({-12, -5, 17} : Finset ℤ), ({-11, -4, 15} : Finset ℤ), ({-10, -3, 13} : Finset ℤ), ({-9, -2, 11} : Finset ℤ), ({-8, -1, 9} : Finset ℤ), ({0} : Finset ℤ)}
+private def Bal21_2 : Finset (Finset ℤ) :=
+  {({-21, 7, 14} : Finset ℤ), ({-20, -1, 21} : Finset ℤ), ({-19, 6, 13} : Finset ℤ), ({-18, -2, 20} : Finset ℤ), ({-17, 5, 12} : Finset ℤ), ({-16, -3, 19} : Finset ℤ), ({-15, 4, 11} : Finset ℤ), ({-14, -4, 18} : Finset ℤ), ({-13, 3, 10} : Finset ℤ), ({-12, -5, 17} : Finset ℤ), ({-11, 2, 9} : Finset ℤ), ({-10, -6, 16} : Finset ℤ), ({-9, 1, 8} : Finset ℤ), ({-8, -7, 15} : Finset ℤ), ({0} : Finset ℤ)}
+private def Bal21_3 : Finset (Finset ℤ) :=
+  {({-21, 1, 20} : Finset ℤ), ({-20, 2, 18} : Finset ℤ), ({-19, 3, 16} : Finset ℤ), ({-18, 4, 14} : Finset ℤ), ({-17, 5, 12} : Finset ℤ), ({-16, 6, 10} : Finset ℤ), ({-15, 7, 8} : Finset ℤ), ({-14, -5, 19} : Finset ℤ), ({-13, -4, 17} : Finset ℤ), ({-12, -3, 15} : Finset ℤ), ({-11, -10, 21} : Finset ℤ), ({-9, -2, 11} : Finset ℤ), ({-8, -1, 9} : Finset ℤ), ({-7, -6, 13} : Finset ℤ), ({0} : Finset ℤ)}
+theorem three_le_b_21 : 3 ≤ b 21 := by
+  apply three_le_b_of (B₁ := Bal21_1) (B₂ := Bal21_2) (B₃ := Bal21_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal21_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal21_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal21_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_21
+
+/-! ### Three distinct balanced partitions for L = 22 -/
+private def Bal22_1 : Finset (Finset ℤ) :=
+  {({-22, 0, 22} : Finset ℤ), ({-21, 1, 20} : Finset ℤ), ({-20, 2, 18} : Finset ℤ), ({-19, 3, 16} : Finset ℤ), ({-18, 4, 14} : Finset ℤ), ({-17, 5, 12} : Finset ℤ), ({-16, 6, 10} : Finset ℤ), ({-15, 7, 8} : Finset ℤ), ({-14, -7, 21} : Finset ℤ), ({-13, -6, 19} : Finset ℤ), ({-12, -5, 17} : Finset ℤ), ({-11, -4, 15} : Finset ℤ), ({-10, -3, 13} : Finset ℤ), ({-9, -2, 11} : Finset ℤ), ({-8, -1, 9} : Finset ℤ)}
+private def Bal22_2 : Finset (Finset ℤ) :=
+  {({-22, 0, 22} : Finset ℤ), ({-21, 7, 14} : Finset ℤ), ({-20, -1, 21} : Finset ℤ), ({-19, 6, 13} : Finset ℤ), ({-18, -2, 20} : Finset ℤ), ({-17, 5, 12} : Finset ℤ), ({-16, -3, 19} : Finset ℤ), ({-15, 4, 11} : Finset ℤ), ({-14, -4, 18} : Finset ℤ), ({-13, 3, 10} : Finset ℤ), ({-12, -5, 17} : Finset ℤ), ({-11, 2, 9} : Finset ℤ), ({-10, -6, 16} : Finset ℤ), ({-9, 1, 8} : Finset ℤ), ({-8, -7, 15} : Finset ℤ)}
+private def Bal22_3 : Finset (Finset ℤ) :=
+  {({-22, 1, 21} : Finset ℤ), ({-21, 2, 19} : Finset ℤ), ({-20, 3, 17} : Finset ℤ), ({-19, 4, 15} : Finset ℤ), ({-18, 5, 13} : Finset ℤ), ({-17, 6, 11} : Finset ℤ), ({-16, 7, 9} : Finset ℤ), ({-15, -7, 22} : Finset ℤ), ({-14, -6, 20} : Finset ℤ), ({-13, -5, 18} : Finset ℤ), ({-12, -4, 16} : Finset ℤ), ({-11, -3, 14} : Finset ℤ), ({-10, -2, 12} : Finset ℤ), ({-9, -1, 10} : Finset ℤ), ({-8, 0, 8} : Finset ℤ)}
+theorem three_le_b_22 : 3 ≤ b 22 := by
+  apply three_le_b_of (B₁ := Bal22_1) (B₂ := Bal22_2) (B₃ := Bal22_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal22_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal22_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal22_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_22
+
+/-! ### Three distinct balanced partitions for L = 24 -/
+private def Bal24_1 : Finset (Finset ℤ) :=
+  {({-24, 1, 23} : Finset ℤ), ({-23, 2, 21} : Finset ℤ), ({-22, 3, 19} : Finset ℤ), ({-21, 4, 17} : Finset ℤ), ({-20, 5, 15} : Finset ℤ), ({-19, 6, 13} : Finset ℤ), ({-18, 7, 11} : Finset ℤ), ({-17, 8, 9} : Finset ℤ), ({-16, -8, 24} : Finset ℤ), ({-15, -7, 22} : Finset ℤ), ({-14, -6, 20} : Finset ℤ), ({-13, -5, 18} : Finset ℤ), ({-12, -4, 16} : Finset ℤ), ({-11, -3, 14} : Finset ℤ), ({-10, -2, 12} : Finset ℤ), ({-9, -1, 10} : Finset ℤ), ({0} : Finset ℤ)}
+private def Bal24_2 : Finset (Finset ℤ) :=
+  {({-24, 8, 16} : Finset ℤ), ({-23, -1, 24} : Finset ℤ), ({-22, 7, 15} : Finset ℤ), ({-21, -2, 23} : Finset ℤ), ({-20, 6, 14} : Finset ℤ), ({-19, -3, 22} : Finset ℤ), ({-18, 5, 13} : Finset ℤ), ({-17, -4, 21} : Finset ℤ), ({-16, 4, 12} : Finset ℤ), ({-15, -5, 20} : Finset ℤ), ({-14, 3, 11} : Finset ℤ), ({-13, -6, 19} : Finset ℤ), ({-12, 2, 10} : Finset ℤ), ({-11, -7, 18} : Finset ℤ), ({-10, 1, 9} : Finset ℤ), ({-9, -8, 17} : Finset ℤ), ({0} : Finset ℤ)}
+private def Bal24_3 : Finset (Finset ℤ) :=
+  {({-24, 1, 23} : Finset ℤ), ({-23, 2, 21} : Finset ℤ), ({-22, 3, 19} : Finset ℤ), ({-21, 4, 17} : Finset ℤ), ({-20, 5, 15} : Finset ℤ), ({-19, 6, 13} : Finset ℤ), ({-18, 7, 11} : Finset ℤ), ({-17, 8, 9} : Finset ℤ), ({-16, -6, 22} : Finset ℤ), ({-15, -5, 20} : Finset ℤ), ({-14, -10, 24} : Finset ℤ), ({-13, -3, 16} : Finset ℤ), ({-12, -2, 14} : Finset ℤ), ({-11, -7, 18} : Finset ℤ), ({-9, -1, 10} : Finset ℤ), ({-8, -4, 12} : Finset ℤ), ({0} : Finset ℤ)}
+theorem three_le_b_24 : 3 ≤ b 24 := by
+  apply three_le_b_of (B₁ := Bal24_1) (B₂ := Bal24_2) (B₃ := Bal24_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal24_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal24_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal24_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_24
+
+/-! ### Three distinct balanced partitions for L = 25 -/
+private def Bal25_1 : Finset (Finset ℤ) :=
+  {({-25, 0, 25} : Finset ℤ), ({-24, 1, 23} : Finset ℤ), ({-23, 2, 21} : Finset ℤ), ({-22, 3, 19} : Finset ℤ), ({-21, 4, 17} : Finset ℤ), ({-20, 5, 15} : Finset ℤ), ({-19, 6, 13} : Finset ℤ), ({-18, 7, 11} : Finset ℤ), ({-17, 8, 9} : Finset ℤ), ({-16, -8, 24} : Finset ℤ), ({-15, -7, 22} : Finset ℤ), ({-14, -6, 20} : Finset ℤ), ({-13, -5, 18} : Finset ℤ), ({-12, -4, 16} : Finset ℤ), ({-11, -3, 14} : Finset ℤ), ({-10, -2, 12} : Finset ℤ), ({-9, -1, 10} : Finset ℤ)}
+private def Bal25_2 : Finset (Finset ℤ) :=
+  {({-25, 0, 25} : Finset ℤ), ({-24, 8, 16} : Finset ℤ), ({-23, -1, 24} : Finset ℤ), ({-22, 7, 15} : Finset ℤ), ({-21, -2, 23} : Finset ℤ), ({-20, 6, 14} : Finset ℤ), ({-19, -3, 22} : Finset ℤ), ({-18, 5, 13} : Finset ℤ), ({-17, -4, 21} : Finset ℤ), ({-16, 4, 12} : Finset ℤ), ({-15, -5, 20} : Finset ℤ), ({-14, 3, 11} : Finset ℤ), ({-13, -6, 19} : Finset ℤ), ({-12, 2, 10} : Finset ℤ), ({-11, -7, 18} : Finset ℤ), ({-10, 1, 9} : Finset ℤ), ({-9, -8, 17} : Finset ℤ)}
+private def Bal25_3 : Finset (Finset ℤ) :=
+  {({-25, 1, 24} : Finset ℤ), ({-24, 2, 22} : Finset ℤ), ({-23, 3, 20} : Finset ℤ), ({-22, 4, 18} : Finset ℤ), ({-21, 5, 16} : Finset ℤ), ({-20, 6, 14} : Finset ℤ), ({-19, 7, 12} : Finset ℤ), ({-18, 8, 10} : Finset ℤ), ({-17, -8, 25} : Finset ℤ), ({-16, -7, 23} : Finset ℤ), ({-15, -6, 21} : Finset ℤ), ({-14, -5, 19} : Finset ℤ), ({-13, -4, 17} : Finset ℤ), ({-12, -3, 15} : Finset ℤ), ({-11, -2, 13} : Finset ℤ), ({-10, -1, 11} : Finset ℤ), ({-9, 0, 9} : Finset ℤ)}
+theorem three_le_b_25 : 3 ≤ b 25 := by
+  apply three_le_b_of (B₁ := Bal25_1) (B₂ := Bal25_2) (B₃ := Bal25_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal25_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal25_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal25_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_25
 end ProofGen.GurvichNaumova
