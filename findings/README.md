@@ -16,10 +16,15 @@
 > **Erdős 479 is OPEN.** The notes under `erdos479/` are exploratory
 > (conditional reductions and partial transfers only); nothing there proves
 > the problem unconditionally.
+>
+> **OEIS A109905 is OPEN.** The notes under `a109905/` document 31 full
+> research waves (+ Waves 32p–36p) alongside **244** machine-checked Lean 4
+> theorems in `ProofGen/A109905/` (zero `sorry`, standard axioms only);
+> neither `conjecture` nor `noAdditionalZeros` is proved unconditionally.
 
 `findings/` collects exploratory notes, proof blueprints, counterexample hunts, and the
 scripts that generated them, organized per problem (`conjecture84/`,
-`conjecture199/`, `erdos479/`). Nothing in this directory is part of the Lean library: only
+`conjecture199/`, `erdos479/`, `a109905/`). Nothing in this directory is part of the Lean library: only
 `ProofGen/` is machine-checked by `lake build`. Several notes carry an `AUDIT NOTE` banner at
 the top; read it before trusting the historical text underneath.
 
@@ -49,6 +54,10 @@ reorganization genuinely covered multiple problems.
 Unconditional proof: `ProofGen.Conjecture84.conjecture84 : Conjecture84Statement`
 in `ProofGen/Conjecture84/Conjecture84Main.lean` (line 111). Everything in this
 folder predates or is subsumed by that proof.
+
+Paper: `findings/conjecture84/conjecture84.pdf` (TeX source alongside; Rajveersinh
+Pardeshi & Ayan Asthana, 7 pp., Dec 2026) — the unconditional proof with a
+Lean-formalization-status section.
 
 ### Machine-checked subcases referenced by the notes
 
@@ -140,6 +149,176 @@ set infinite unconditionally.
 | `findings/erdos479/trackF_analytic_dynamics.md` | Track F: analytic number theory / dynamical systems approach (`ProofGen/Erdos479/TrackFAnalyticDynamics.lean`); states explicitly that unconditional infinitude is not proved. | Exploratory; separation result only. |
 | `findings/erdos479/programmeE/neg6_lift_search.py` | Pure-stdout arithmetic search for the `k = −6` lift (`ord` computations, `2^1030 + 6` factorization, targeted prime search). No file I/O. | Exploratory computation, evidence only. |
 | `findings/erdos479/programmeE/quartic324_search.py` | Pure-stdout search for the `k = 324` quartic family (`q ∣ 4^p − 324` reciprocity checks). No file I/O. | Exploratory computation, evidence only. |
+
+---
+
+## OEIS A109905 — OPEN (`findings/a109905/`)
+
+Proof-driven research programme on OEIS A109905 (`P_n(k) = k(n - k) + 1`,
+`a(n) = sup{P_n(k) : 1 ≤ k ≤ ⌊n/2⌋, Prime(P_n(k))}`, known positive zeros
+`{1, 6, 30, 54}`): **244** audited Lean 4 theorems in `ProofGen/A109905/`
+(zero `sorry`, standard axioms only), 31 full research waves (155 reports) +
+Waves 32p–39p, and 54 MathMind knowledge records. A109905 remains **OPEN**.
+
+| File(s) | Content | Status |
+|---|---|---|
+| `findings/a109905/README.md` | Problem statement, formal outcomes (`conjecture` vs `noAdditionalZeros`), and file index. | Live index |
+| `findings/a109905/CURRENT_STATUS.md` | Headline verified theorems, analytic bounds (`PD-1D-BV`, `P_6`, `J2-Brun`, `12 ≤ \|S(N)\|`, `N ≥ 49`), and exact terminal frontier. | Live status |
+| `findings/a109905/PROOF_DEPENDENCIES.md` | Mermaid proof dependency DAG and verified-vs-open obligation ledger. | Live DAG |
+| `findings/a109905/RESEARCH_LEDGER.md` | Strict provenance ledger (`L001–L155`) separating `VERIFIED`, `PROVED`, `CANDIDATE`, `CITATION_GAP`, and `REJECTED`. | Live ledger |
+| `findings/a109905/DHR_K2_P5_CERT.md` | Exact closed form for `σ₂(u)` on `[2, 4]`, 16-digit zero-table adjoint recovery of DHR `κ=2` `(α₂, β₂)`, and `P_5` Richert certificate (`5.0652494 < 6`). | `CANDIDATE / CITATION_GAP` |
+| `findings/a109905/INITIAL_RESEARCH.md`, `findings/a109905/waves/WAVE_001..032/` | Baseline structural notes and five-agent wave reports (`WAVE_032` blocked on OpenCode HTTP 429). | Research archive |
+
+---
+
+## MathOverflow Question 512339 — Partially solved (`findings/mo512339/`)
+
+Formalized partial results for Veronica Phan's convolution uniformity defect
+inequality (MO 512339, 2026-06-16): **35** audited principal Lean 4 theorems in
+`ProofGen/MO512339/` (zero `sorry`, zero `native_decide`, standard axioms only).
+General non-cyclic Question 1 ($n \ge 3$) remains open, as it implies the open
+unfair 0–1 polynomial conjecture.
+
+| File(s) | Content | Status |
+|---|---|---|
+| `findings/mo512339/README.md` | Problem overview, Theorems 1–4 summary, and reproduction commands. | Live index |
+| `findings/mo512339/manuscript.md` | Complete mathematical manuscript (Abstract + Sections 1–12). | Complete |
+| `findings/mo512339/research_dossier.md` | 7-candidate evaluation, literature background, and open-status verification. | Complete |
+| `findings/mo512339/research_log.md` | Chronological log (including failed hypotheses and Lean fixes). | Complete |
+| `findings/mo512339/verification_report.md` | Build, `#print axioms`, placeholder, and statement-correspondence audits. | Verified |
+| `findings/mo512339/audit.lean` | `#print axioms` script checking all 35 principal theorems in `ProofGen.MO512339`. | Audit script |
+
+---
+
+## OEIS A182750 — Proved (Lean-verified modulo Nagura & Dusart) (`findings/a182750/`)
+
+Complete proof of Jon E. Schoenfield's conjecture (Jun 01 2024): `a(n) > 0` for
+all nonsquarefree `n ≠ 4`. Lemmas 1–4 and the Bertrand case (`4 ∣ n ∨ 9 ∣ n`)
+are proved unconditionally in `ProofGen/A182750/`; the full conjecture is proved
+from explicit `NaguraHypothesis` and `DusartHypothesis` `Prop` hypotheses.
+
+Paper: `findings/a182750/a182750.pdf` (TeX source alongside; Rajveersinh
+Pardeshi & Ayan Asthana, 8 pp., Dec 2026).
+
+| File(s) | Content | Status |
+|---|---|---|
+| `findings/a182750/README.md` | Problem overview, theorem inventory, and reproduction commands. | Live index |
+| `findings/a182750/proof.md` | Self-contained proof (Lemmas 1–5 + Main Theorem) and formalization fix note (`q > p` subcase). | Complete |
+| `findings/a182750/check_greedy.py` | Sanity check script verifying greedy construction for all nonsquarefree `8 ≤ n ≤ 5000`. | Verified |
+| `findings/a182750/audit.lean` | `#print axioms` audit script for all 12 principal theorems in `ProofGen.A182750`. | Audit script |
+
+---
+
+## e-KQD_p Counterexample (`p > 1`) — Refuted (`findings/kqd_counterexample/`)
+
+Counterexample disproving Naslidnyk–Chau–Briol–Muandet (ICML 2025, arXiv:2505.20433v1, Appendix C.5, Conjecture 1) for `p > 1` on both separated and connected domains. All **11** principal theorems are formalized unconditionally in `ProofGen/KQD/Main.lean` (zero `sorry`, standard axioms only).
+
+| File(s) | Content | Status |
+|---|---|---|
+| `findings/kqd_counterexample/README.md` | Problem overview, theorem inventory, and reproduction commands. | Live index |
+| `findings/kqd_counterexample/kqd_counterexample.pdf` | Original paper (*Failure of a Conjectured Finite-Sample Rate for Expected Kernel Quantile Discrepancies when `p > 1`*, Rajveersinh Pardeshi, 23 Dec 2026). | Archived PDF |
+| `findings/kqd_counterexample/audit.lean` | `#print axioms` audit script for all 11 principal theorems in `ProofGen.KQD`. | Audit script |
+
+---
+
+## Mira-Albanés Conjecture 6.6 — Proved (`findings/mira_albanes_6_6/`)
+
+Complete proof of real-rootedness of the labelling-averaged matching polynomial of every finite simple graph, plus the spectral-radius root enclosure `[-Δ(G), Δ(G)]`. Formalized via the self-contained discrete-grid averaging proof in `ProofGen/MiraAlbanes66/Main.lean` (**11** audited theorems, zero `sorry`, standard axioms only). Both archived papers are included; Corollary 1 (vertex-deletion interlacing) is present in the PDFs and not yet formalized in Lean 4.
+
+| File(s) | Content | Status |
+|---|---|---|
+| `findings/mira_albanes_6_6/README.md` | Problem overview, proof selection rationale, theorem inventory, and reproduction commands. | Live index |
+| `findings/mira_albanes_6_6/discrete_grid_proof.pdf` | Discrete-grid averaging proof (arXiv:2612.29742v1, 17 Dec 2026). | Archived PDF |
+| `findings/mira_albanes_6_6/asthana_2026_tensor_lift.pdf` | Tensor-lift proof + Proposition 12 root enclosure (Ayan Asthana, 23 Dec 2026). | Archived PDF |
+| `findings/mira_albanes_6_6/audit.lean` | `#print axioms` audit script for all 11 principal theorems in `ProofGen.MiraAlbanes66`. | Audit script |
+
+---
+
+## Gurvich–Naumova 3-good multiplicity — core Lean proof + paper (`findings/gurvich_naumova/`)
+
+Complete mathematical proof (modulo Bhattacharjee–Bhattacharya Results B1–B3) of the disproof family $f(3^t-6)=2$ ($t\ge3$) and the full multiplicity classification, by Rajveersinh Pardeshi & Ayan Asthana. Kernel-verified Lean core in `ProofGen/GurvichNaumova/Main.lean` (`f_eq_two_sub_six`, Lemma 2, Lemma 1(i)); the $f(n)\ge3$ direction is in the paper proof but not yet Lean-formalized (see the paper's Lean-status section).
+
+| File(s) | Content | Status |
+|---|---|---|
+| `findings/gurvich_naumova/README.md` | Problem overview, Lean inventory, honest scope, reproduction commands. | Live index |
+| `findings/gurvich_naumova/gurvich_naumova_multiplicity.pdf` | Research paper (Pardeshi & Asthana, Dec 2026), 10 pp.; TeX source alongside. | Paper |
+
+---
+
+## Shah–Kiselev Wronskian constants (OEIS A392714) — window theorem + paper (`findings/shah_kiselev_wronskian/`)
+
+Exterior-algebraic and interlacing-involution proofs of the Generalized Window-Invariant Theorem, Wilson reduction, and $v_p(c(p))=p-1$ with sharp residue $(-1)^{p(p+1)/2}$, by Rajveersinh Pardeshi & Ayan Asthana. Kernel-verified Lean core in `ProofGen/ShahKiselev/Main.lean` (DP-form `window_invariant`; valuation under SK monomial identity `hmono` — see the paper's Lean-status section).
+
+| File(s) | Content | Status |
+|---|---|---|
+| `findings/shah_kiselev_wronskian/README.md` | Problem overview, Lean inventory, honest scope, reproduction commands. | Live index |
+| `findings/shah_kiselev_wronskian/shah_kiselev_wronskian.pdf` | Research paper (Pardeshi & Asthana, Dec 2026), 9 pp.; TeX source alongside. | Paper |
+
+---
+
+## WOWII Conjecture 111 — Proved (Unconditional) (`findings/conjecture111/`)
+
+Unconditional proof of $\alpha(G)\le\lceil 1+\lvert\overline{N}(S)\rvert\,(l(G)-1)\rceil$ for every connected $G$, by strong induction on $\lvert V\rvert$ with the component bound $c(G-v)\le\lambda(v)$ and the double count $\sum_{u\in I}d(u)+\alpha\le\sum_v\lambda(v)$. Lean: `ProofGen.Conjecture111.conjecture111` (zero `sorry`, standard axioms only). Tight on stars (paper-level, not formalized).
+
+| File(s) | Content | Status |
+|---|---|---|
+| `findings/conjecture111/README.md` | Overview, Lean inventory, honest scope, reproduction commands. | Live index |
+| `findings/conjecture111/conjecture111.pdf` | Research paper (Pardeshi & Asthana, 8 pp., Dec 2026); TeX source alongside. | Paper |
+
+---
+
+## WOWII Conjecture 137 — Proved (Unconditional) (`findings/conjecture137/`)
+
+Unconditional proof of $\mathrm{path}(G)\ge 4/p(\overline{G})$ for connected $G$ on $n\ge2$ vertices, without Seinsche/cograph theory: a one-part path cover of $\overline{G}$ is an induced spanning path, so $G$ is the complement of a path and contains an induced $P_4$. Lean: `ProofGen.Conjecture137.conjecture137` (zero `sorry`, standard axioms only).
+
+| File(s) | Content | Status |
+|---|---|---|
+| `findings/conjecture137/README.md` | Overview, Lean inventory, honest scope, reproduction commands. | Live index |
+| `findings/conjecture137/conjecture137.pdf` | Research paper (Pardeshi & Asthana, 5 pp., Dec 2026); TeX source alongside. | Paper |
+
+---
+
+## WOWII Conjecture 179 — Proved (Unconditional) (`findings/conjecture179/`)
+
+Unconditional proof of $L_s(G)+b(G)\ge\Delta(G)+\gamma(G)+\max_v l(v)$ for finite simple connected $G$ with $\lvert V\rvert\ge2$, plus the strengthening with $i(G)$ in place of $\gamma(G)$, following the attached upstream argument (Lemmas 1–4). Lean: `ProofGen.Conjecture179.conjecture179`, `strengthened179` (zero `sorry`, standard axioms only). Upstream credit is preserved in the paper.
+
+| File(s) | Content | Status |
+|---|---|---|
+| `findings/conjecture179/README.md` | Overview, Lean inventory, honest scope, reproduction commands. | Live index |
+| `findings/conjecture179/conjecture179.pdf` | Research paper (Pardeshi & Asthana, 7 pp., Dec 2026); TeX source alongside. | Paper |
+
+---
+
+## WOWII Conjecture 189 — Proved (Unconditional) (`findings/conjecture189/`)
+
+Unconditional proof that a nontrivial finite simple connected $G$ with $\max_v\mathrm{dist}_{\mathrm{even}}(v)\le 1+\sigma(G)$ has a Hamiltonian path. Lean: `ProofGen.Conjecture189.conjecture189`, ported from the complete Apache-2.0 proof by `@ali-hamdan-007` and contributors (credited in the paper).
+
+| File(s) | Content | Status |
+|---|---|---|
+| `findings/conjecture189/README.md` | Overview, Lean inventory, honest scope, reproduction commands. | Live index |
+| `findings/conjecture189/conjecture189.pdf` | Research paper (Pardeshi & Asthana, 8 pp., Dec 2026); TeX source alongside. | Paper |
+
+---
+
+## WOWII Conjecture 392e — REFUTED (`findings/conjecture392e/`)
+
+Explicit connected 20-vertex counterexample (two 9-vertex blocks on a shared hub plus one leaf) with $\gamma_2=11>9+0+1=10$; a $k$-block family shows $\gamma_2(\mathcal F_k)=5k+1$ against right-hand side $4k+2$, with equality only at $k=1$. Lean: `ProofGen.WOWII392e.conjecture392e_false` (kernel `decide`/`omega`, no `native_decide`).
+
+| File(s) | Content | Status |
+|---|---|---|
+| `findings/conjecture392e/README.md` | Construction, verification, honest scope, reproduction commands. | Live index |
+| `findings/conjecture392e/conjecture392e.pdf` | Research paper (Pardeshi & Asthana, 6 pp., Dec 2026); TeX source alongside. | Paper |
+
+---
+
+## WOWII Conjecture 395a — REFUTED (`findings/conjecture395a/`)
+
+Explicit connected 33-vertex counterexample (hub, two isomorphic 9-vertex gadgets, fourteen leaves) with $\gamma_2\ge24>14+9+0\ge$ right-hand side. Lean: `ProofGen.WOWII395a.conjecture395a_false` (zero `sorry`, standard axioms only).
+
+| File(s) | Content | Status |
+|---|---|---|
+| `findings/conjecture395a/README.md` | Construction, verification, honest scope, reproduction commands. | Live index |
+| `findings/conjecture395a/conjecture395a.pdf` | Research paper (Pardeshi & Asthana, 7 pp., Dec 2026); TeX source alongside. | Paper |
 
 ---
 

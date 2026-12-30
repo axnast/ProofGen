@@ -27,7 +27,34 @@ import ProofGen.Conjecture84.Conjecture84TreeBound
 import ProofGen.Conjecture84.Conjecture84CutVertex
 import ProofGen.Conjecture84.Conjecture84Main
 
+-- ## OEIS A006165 (Peter Bala's Conjectures (i)-(vi))
+import ProofGen.A006165.Defs
+import ProofGen.A006165.Proof
+
+-- ## WOWII Conjecture 179 (spanning-tree leaves + bipartite number)
+import ProofGen.Conjecture179.Defs
+import ProofGen.Conjecture179.Proof
+
+-- ## WOWII Conjecture 189 (max distEven(v) <= 1 + sigma(G) -> Hamiltonian path)
+import ProofGen.Conjecture189.Defs
+import ProofGen.Conjecture189.Proof
+
 -- ## WOWII Conjecture 199 (tree(G) - 2 <= kappa(G) -> Hamiltonian path)
+
+-- ## MathOverflow 519892 (least multiplier making window sums of an integer-valued polynomial divisible by L)
+import ProofGen.MO519892
+
+-- ## WOWII Conjecture 392e (REFUTED: a 20-vertex counterexample)
+import ProofGen.Conjecture392e
+
+-- ## WOWII Conjecture 395a (REFUTED: a 33-vertex counterexample)
+import ProofGen.Conjecture395a
+
+-- ## WOWII Conjecture 111 (alpha(G) <= ceil(1 + |Nbar(S)| * (l(G) - 1)))
+import ProofGen.Conjecture111
+
+-- ## WOWII Conjecture 137 (4 / pathCoverNumber(Gᶜ) <= path(G))
+import ProofGen.Conjecture137
 
 -- ## Erdős Problem 479 (infinitude of {n >= 1 : 2^n == k (mod n)})
 import ProofGen.Erdos479.Statement
@@ -514,8 +541,122 @@ import ProofGen.Erdos479.Phase268MersenneRestrict
 import ProofGen.Erdos479.Phase269MersenneTwoBang
 import ProofGen.Erdos479.Phase270APSecMoment
 import ProofGen.Erdos479.Phase271PsiRateGeneral
+import ProofGen.Erdos479.Phase273MersenneWieferich
+import ProofGen.Erdos479.Phase274KummerOrderDescent
+import ProofGen.Erdos479.Phase275TwoAdicSplit
+import ProofGen.Erdos479.Phase276SmallOrderCount
+import ProofGen.Erdos479.Phase277OrderCertificates
+import ProofGen.Erdos479.Phase278ClassCountBudget
+import ProofGen.Erdos479.Phase279BadSetDensity
+import ProofGen.Erdos479.Phase280CertificateCount
+import ProofGen.Erdos479.Phase281UniformSplitBridge
+import ProofGen.Erdos479.Phase282PerLevelNotSufficient
+import ProofGen.Erdos479.Phase283APDevSmallCompose
+import ProofGen.Erdos479.Phase284OrbitHRefuted
+import ProofGen.Erdos479.Phase285KummerTailXLog
+import ProofGen.Erdos479.Phase286MersenneMargin
+import ProofGen.Erdos479.Phase288MersenneDischarge
+import ProofGen.Erdos479.Phase289SignedEquidInstances
+import ProofGen.Erdos479.Phase290APSecMomentDiagonal
+import ProofGen.Erdos479.Phase291PerLevelException
+import ProofGen.Erdos479.Phase292DedekindZetaCompare
+import ProofGen.Erdos479.Phase293OrderWitnessThirteen
+import ProofGen.Erdos479.Phase294ClassNumberBound
+import ProofGen.Erdos479.Phase295BoundedLevelSplit
+import ProofGen.Erdos479.Phase296SectorSplitUncond
+import ProofGen.Erdos479.Phase297SplitDensityUncond
+import ProofGen.Erdos479.Phase298SectorSplitGeneral
+import ProofGen.Erdos479.Phase299DeltaMulSq
+import ProofGen.Erdos479.Phase300ClassCountSecondMoment
+import ProofGen.Erdos479.Phase301DeltaDescents
+import ProofGen.Erdos479.Phase302ExceptionEmpty
+import ProofGen.Erdos479.Phase303KMNConverse
+import ProofGen.Erdos479.Phase304MkM4Split
+import ProofGen.Erdos479.Phase305PairAnchor
+import ProofGen.Erdos479.Phase306ExpFamAudit
+import ProofGen.Erdos479.Phase307SignedObstructions
+import ProofGen.Erdos479.Phase308BadSetCensus
+import ProofGen.Erdos479.Phase309DeltaMoreK
+import ProofGen.Erdos479.Phase310KummerPaired
+import ProofGen.Erdos479.Phase311DeltaOddBatch
+import ProofGen.Erdos479.Phase312DeltaOddBatchThree
+import ProofGen.Erdos479.Phase313DeltaOddBatchFour
+import ProofGen.Erdos479.Phase314PsiMeanTypeII
+import ProofGen.Erdos479.Phase315TypeIINoGo
+import ProofGen.Erdos479.Phase316TypeIIHyperbola
+import ProofGen.Erdos479.Phase317DeltaEvenGaps
+import ProofGen.Erdos479.Phase318DeltaEvenGapsTwo
+import ProofGen.Erdos479.Phase319DeltaSquares
+import ProofGen.Erdos479.Phase320BadPrimeStructure
+import ProofGen.Erdos479.Phase321AdjoinBridge
+import ProofGen.Erdos479.Phase322AbcInterface
+import ProofGen.Erdos479.Phase323DeltaFiniteBase
+import ProofGen.Erdos479.Phase324EkPrimeUniform
+import ProofGen.Erdos479.Phase325ChiRepThree
+import ProofGen.Erdos479.Phase326SignedBudgetInterface
+import ProofGen.Erdos479.Phase327AdjoinStructure
+import ProofGen.Erdos479.Phase328MainSquareSharp
+import ProofGen.Erdos479.Phase329KummerOrder
+import ProofGen.Erdos479.Phase330KummerCS
+import ProofGen.Erdos479.Phase331PairSelfLoop
+import ProofGen.Erdos479.Phase332CenteredSplit
+import ProofGen.Erdos479.Phase333EdgeSeparation
+import ProofGen.Erdos479.Phase334BandUniform
+import ProofGen.Erdos479.Phase335KEdgeVertical
+import ProofGen.Erdos479.Phase336OrbitTwoNoGo
+import ProofGen.Erdos479.Phase337ZeroFreeDisc
+import ProofGen.Erdos479.Phase338KEdgeCorrected
+import ProofGen.Erdos479.Phase339GoodHeightEdge
+import ProofGen.Erdos479.Phase340ChiDiscUpper
+import ProofGen.Erdos479.Phase341ChiLeftLogDeriv
+import ProofGen.Erdos479.Phase342ChiDirectLower
+import ProofGen.Erdos479.Phase343ChiOneValue
+import ProofGen.Erdos479.Phase344ChiInterp
+import ProofGen.Erdos479.Phase345ChiDeriv
+import ProofGen.Erdos479.Phase346ChiNarrowStrip
+import ProofGen.Erdos479.Phase347ChiStripLogLower
 import ProofGen.Erdos479.Phase234LChi3ZFR
 import ProofGen.Erdos479.Main
+
+-- ## OEIS A109905 (greatest prime of the form k(n-k)+1, 1 <= k <= floor(n/2))
+import ProofGen.A109905.Statement
+import ProofGen.A109905.BasicLemmas
+import ProofGen.A109905.Divisibility
+import ProofGen.A109905.Congruences
+import ProofGen.A109905.PrimeExistence
+import ProofGen.A109905.Covering
+import ProofGen.A109905.Main
+
+-- ## MathOverflow Question 512339 (convolution uniformity defect inequality)
+import ProofGen.MO512339.Defs
+import ProofGen.MO512339.UnfairReduction
+import ProofGen.MO512339.AsymptoticUpperBound
+import ProofGen.MO512339.CaseN1
+import ProofGen.MO512339.CaseBinomial
+import ProofGen.MO512339.CaseN2
+import ProofGen.MO512339.Main
+
+-- ## OEIS A182750 (largest n-digit multiple of n with exactly n divisors)
+import ProofGen.A182750.Statement
+import ProofGen.A182750.Construction
+import ProofGen.A182750.Main
+
+-- ## Expected Kernel Quantile Discrepancy Counterexample (p > 1)
+import ProofGen.KQD.Main
+
+-- ## Mira-Albanés Conjecture 6.6 (labelling-averaged matching polynomial)
+import ProofGen.MiraAlbanes66.Main
+
+-- ## Mira-Albanés Conjecture 6.6 (complete PDF proof: Theorem 1, Corollary 1, Lemma 6, Corollary 2)
+import ProofGen.MiraAlbanes.MainTheorem
+import ProofGen.MiraAlbanes.Interlacing
+
+-- ## Gurvich–Naumova 3-good multiplicity (core: Lemma 2, Lemma 1(i), f(3^t-6)=2 disproof family)
+import ProofGen.GurvichNaumova.Main
+import ProofGen.GurvichNaumova.Classification
+
+-- ## Shah–Kiselev Wronskian constants (Window-Invariant Theorem, Wilson lemmas, v_p(c(p))=p-1 modulo SK monomial identity)
+import ProofGen.ShahKiselev.Main
 
 /-!
 # ProofGen — Multi-Problem Formal Verification Root

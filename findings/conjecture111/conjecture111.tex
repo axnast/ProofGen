@@ -1,0 +1,566 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lam}{\lambda}
+\newcommand{\NSbar}{\bar N(S)}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\emergencystretch}{3em}
+\sloppy
+
+\title{An Unconditional Proof of WOWII Conjecture 111: Independence Number Bounds via Complement Degrees}
+\author{Rajveersinh Pardeshi and Ayan Asthana}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+ProofGen Project
+\end{center}
+
+\noindent\textbf{Keywords:} independence number, complement graph, neighbourhood independence, average neighbourhood invariant, Lean formalization.
+
+\begin{abstract}
+We prove unconditionally WOWII Conjecture~111: for every finite simple
+connected graph $G$,
+\[
+\alpha(G)\le
+\left\lceil 1+|\bar N(S)|\bigl(l(G)-1\bigr)\right\rceil,
+\]
+where $\alpha(G)$ is the independence number, $S$ is the set of vertices of
+maximum degree in the complement $\bar G$, $\bar N(S)$ is the union of the
+open neighbourhoods in $\bar G$ of the vertices of $S$, and $l(G)$ is the
+average over all vertices $v$ of $\alpha(G[N(v)])$. The proof combines a
+deletion induction bounding the number of components of $G-v$ by
+$\alpha(G[N(v)])$, a double count against a maximum independent set, and a
+degree count in the complement. Stars $K_{1,n-1}$ show the bound is sharp.
+The result is verified in Lean~4 as
+\code{ProofGen.Conjecture111.conjecture111} in the single module
+\code{ProofGen/Conjecture111.lean}: \code{lake build
+ProofGen.Conjecture111} exits with status~$0$, there is no \code{sorry}, and
+the axiom audit gives exactly
+$[\mathrm{propext},\mathrm{Classical.choice},\mathrm{Quot.sound}]$.
+\end{abstract}
+
+\section{Introduction}
+
+Written on the Wall~II (WOWII) is a list of conjectures in graph theory
+maintained at the University of Houston--Downtown \cite{wowii}. Conjecture~111
+of that list concerns the independence number of a connected graph, measured
+against two quantities: how large the neighbourhoods of vertices are, on
+average, in independence terms, and how much of the graph is seen from the
+vertices that are most attached in the complement. The statement was also
+formalized upstream in the formal-conjectures project as
+\code{GraphConjecture111.lean} \cite{formalconjectures}, which is the
+formulation recorded in the header of the Lean file formalized here.
+
+Throughout this paper $G$ is a finite simple graph, $n=|V(G)|$, and $N(v)$
+denotes the \emph{open} neighbourhood of a vertex $v$ (so $v\notin N(v)$).
+For a vertex $v$ put
+\[
+\lam(v)=\alpha\bigl(G[N(v)]\bigr),
+\]
+the independence number of the subgraph induced by $N(v)$; this is the
+quantity called $l(v)$ in the WOWII catalogue. The average neighbourhood
+invariant is
+\[
+l(G)=\frac{1}{n}\sum_{v\in V(G)}\lam(v).
+\]
+Write $\bar G$ for the complement of $G$, let
+\[
+S=\bigl\{v\in V(G): d_{\bar G}(v)=\Delta(\bar G)\bigr\}
+\]
+be the set of vertices of maximum degree in the complement, and let
+\[
+\bar N(S)=\bigcup_{s\in S} N_{\bar G}(s)
+ =\bigl\{w\in V(G): \text{$w$ is adjacent in $\bar G$ to some $s\in S$}\bigr\},
+\]
+the union of the \emph{open} neighbourhoods in $\bar G$; in particular a
+vertex of $S$ belongs to $\bar N(S)$ only if it is $\bar G$-adjacent to a
+(possibly different) vertex of $S$, never merely by virtue of being in $S$.
+Put $m=|\bar N(S)|$ and let $\delta=\delta(G)$ be the minimum degree of $G$.
+Since $d_{\bar G}(v)=n-1-d_G(v)$ for every vertex $v$, the vertices of maximum
+$\bar G$-degree are exactly the vertices of minimum $G$-degree:
+\begin{equation}\label{eq:Smin}
+S=\{v\in V(G): d_G(v)=\delta\}.
+\end{equation}
+This identification is Lemma~\ref{lem:Schar} below.
+
+\paragraph{Correspondence with the Lean formalization.}
+The definitions above are exactly those of the Lean module
+\code{ProofGen/Conjecture111.lean} \cite{proofgen111}: $\alpha(G)$ is
+\code{G.indepNum}, $\lam(v)$ is
+\code{indepNeighborsCard G v}, defined as the independence number of
+\code{G.induce (G.neighborSet v)}, $\code{indepNeighbors G v}$ is $\lam(v)$
+cast to $\mathbb{R}$, and $l(G)$ is \code{averageIndepNeighbors G}, abbreviated
+\code{l G} in that file. The sets $S$ and $\bar N(S)$ appear there as the
+\texttt{let}-bound finsets \code{S} and \code{NS} in the statement of
+\code{conjecture111}. There is no discrepancy between the informal summary
+``$\alpha(G)\le\lceil1+|\bar N(S)|(l(G)-1)\rceil$ for connected $G$'', $S$ the
+maximum-degree set in the complement, $l(G)$ the average of
+$\alpha(G[N(v)])$, and the formal statement. One discrepancy \emph{does} occur
+inside the source file, and we flag it here because this paper follows the
+formal proof rather than the header: the header's ``proof sketch'' describes
+an averaging-over-a-spanning-tree argument for the key estimate
+$t\ge\alpha(G)-1$ (notation in \S\ref{sec:proof}), in which it is claimed that
+for a spanning tree $T\le G$ one has $\lam_G(v)\ge d_T(v)$. As stated, that step
+is false: neighbours of $v$ in $T$ are independent in $T$ but need not be
+independent in $G$ (in a triangle with spanning path, the middle vertex has
+$T$-degree~$2$ but $\lam_G(v)=1$). The argument actually formalized replaces
+this by the deletion/component induction of Lemmas~\ref{lem:comp} and
+\ref{lem:aux}; see Remark~\ref{rem:spanning}. The remaining bullets of the
+header sketch -- the double count, the complement count, and the final
+arithmetic -- do match the formalized proof.
+
+\section{Main theorem}\label{sec:main}
+
+\begin{theorem}\label{thm:main}
+Let $G$ be a finite simple connected graph, $S$ the set of vertices of
+maximum degree in $\bar G$, $\bar N(S)$ the union of their open neighbourhoods
+in $\bar G$, and $l(G)=\frac1n\sum_v\alpha(G[N(v)])$. Then
+\[
+\alpha(G)\le\Bigl\lceil 1+|\bar N(S)|\bigl(l(G)-1\bigr)\Bigr\rceil.
+\]
+\end{theorem}
+
+In Lean the statement is \code{ProofGen.Conjecture111.conjecture111}
+(line~829 of \code{ProofGen/Conjecture111.lean}), with $\alpha(G)$ cast to
+$\mathbb{Z}$ and the right-hand side the integer ceiling of a real number;
+this is the same inequality. Sharpness on stars is
+Proposition~\ref{prop:stars}.
+
+\section{Proof}\label{sec:proof}
+
+Fix a finite simple connected graph $G$ on $n$ vertices. Write
+$a=\alpha(G)$, $\lam(v)=\alpha(G[N(v)])$,
+$\Lambda=\sum_v\lam(v)$, and
+\[
+t=\Lambda-n=\sum_v\bigl(\lam(v)-1\bigr),
+\qquad\text{so}\qquad l(G)-1=\frac{t}{n}.
+\]
+Let $I$ be a maximum independent set, $|I|=a$. We prove four estimates and
+combine them:
+\begin{align}
+a-1&\le t, \label{eq:A}\\
+\sum_{u\in I} d(u)+a&\le\Lambda=t+n, \label{eq:B}\\
+a(n-m)-1&\le\sum_{u\in I} d(u), \label{eq:C}\\
+a-1&\le m. \label{eq:D}
+\end{align}
+(\ref{eq:B}) and (\ref{eq:C}) give
+$a(n-m)-1\le t+n-a$, i.e.\ the key inequality
+\begin{equation}\label{eq:key}
+am\ge (a-1)n-(t-a+1),
+\end{equation}
+with $t-a+1\ge0$ by (\ref{eq:A}). The endgame (\S\ref{sec:endgame}) derives
+Theorem~\ref{thm:main} from (\ref{eq:A})--(\ref{eq:D}).
+
+\subsection{Two elementary facts}
+
+\begin{lemma}\label{lem:cardle}
+If $J\subseteq N(v)$ is independent in $G$ then
+$|J|\le\lam(v)$. In particular, if $n\ge2$ and $G$ is connected then
+$\lam(v)\ge1$ for every $v$.
+\end{lemma}
+
+\begin{proof}
+$J$ is an independent set in the induced subgraph $G[N(v)]$, so its size is at
+most $\alpha(G[N(v)])=\lam(v)$. If $n\ge2$, connectedness gives a neighbour
+$z$ of $v$, and the singleton $\{z\}$ is independent in $G[N(v)]$.
+\end{proof}
+
+This is \code{card\_le\_indepNeighborsCard} and
+\code{one\_le\_indepNeighborsCard} in the Lean module.
+
+\begin{lemma}\label{lem:mono}
+If $H=G[X]$ is an induced subgraph and $x\in X$, then
+$\lam_H(x)\le\lam_G(x)$.
+\end{lemma}
+
+\begin{proof}
+The neighbourhood $N_H(x)$, viewed as a subset of $N_G(x)$, induces the same
+subgraph in both $H$ and $G$: the inclusion map preserves and reflects
+adjacency between its points. An independent set in $H[N_H(x)]$ therefore maps
+to an independent set of the same cardinality in $G[N_G(x)]$.
+\end{proof}
+
+In Lean this is \code{indepNeighborsCard\_induce\_le}, proved via the general
+embedding lemma \code{indepNum\_le\_of\_embedding}. Monotonicity is used twice
+in Lemma~\ref{lem:aux}: first from a component of $G-v$ to $G-v$ itself, then
+from $G-v$ to $G$.
+
+\subsection{Deleting a vertex: the component bound and the induction}
+
+\begin{lemma}\label{lem:comp}
+Let $G$ be preconnected and $v\in V(G)$. If $c(G-v)$ denotes the number of
+connected components of the induced subgraph $G-v=G[V\setminus\{v\}]$, then
+\[
+c(G-v)\le\lam(v).
+\]
+\end{lemma}
+
+\begin{proof}
+For each component $C$ of $G-v$ choose $x\in C$ and a path in $G$ from $x$ to
+$v$; take it simple. Its penultimate vertex $y\ne v$ is adjacent to $v$, and
+the initial segment of the path up to $y$ avoids $v$, so $y\in C$ and
+$y\in N(v)$. Choosing one such representative $y_C$ per component gives
+$c(G-v)$ vertices in $N(v)$. They are pairwise non-adjacent: an edge between
+$y_C$ and $y_{C'}$ with $C\ne C'$ would put them in the same component of
+$G-v$. Hence $\{y_C\}$ is an independent subset of $N(v)$ and
+Lemma~\ref{lem:cardle} gives $c(G-v)\le\lam(v)$.
+\end{proof}
+
+This is \code{compCount\_induce\_compl\_le}, with the representative-selection
+step isolated as \code{exists\_adj\_mem\_component}; $c(\cdot)$ is
+\code{compCount}.
+
+\begin{lemma}\label{lem:aux}
+Let $H$ be a finite preconnected graph and $J\subseteq V(H)$ independent. Then
+\[
+|J|-1\le\sum_{x\in V(H)}\bigl(\max(\lam_H(x),1)-1\bigr).
+\]
+Consequently, if $H$ is connected on at least two vertices, then
+$\lam_H(x)\ge1$ for all $x$ by Lemma~\ref{lem:cardle}, the maximum is
+redundant, and
+\[
+|J|-1\le\sum_x\bigl(\lam_H(x)-1\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Strong induction on $n_H=|V(H)|$. If $n_H<2$ then $|J|\le1$ while every summand
+$\max(\lam_H(x),1)-1$ is nonnegative. Assume $n_H\ge2$. There is a vertex
+$v\notin J$: otherwise $J=V(H)$, and preconnectedness with $n_H\ge2$ produces
+an edge inside $J$, contradicting independence.
+
+Delete $v$ and let $C_1,\dots,C_c$ be the components of $H-v$, where
+$c=c(H-v)$. Write $J_i=J\cap C_i$; since $v\notin J$,
+$\sum_i|J_i|=|J|$. Each $C_i$ has fewer than $n_H$ vertices and its induced
+subgraph is connected, so the induction hypothesis gives
+$|J_i|-1\le\sum_{x\in C_i}\bigl(\max(\lam_{C_i}(x),1)-1\bigr)$.
+By Lemma~\ref{lem:mono} applied twice,
+$\lam_{C_i}(x)\le\lam_{H-v}(x)\le\lam_H(x)$ for $x\in C_i$, and hence
+\[
+\sum_{x\ne v}\bigl(\max(\lam_H(x),1)-1\bigr)
+\ge\sum_i\bigl(|J_i|-1\bigr)=|J|-c.
+\]
+At the deleted vertex, Lemma~\ref{lem:comp} gives
+$\max(\lam_H(v),1)-1\ge c-1$. Adding the two bounds yields
+$\sum_x\bigl(\max(\lam_H(x),1)-1\bigr)\ge|J|-1$, completing the induction.
+\end{proof}
+
+The truncation $\max(\lam(x),1)$ is not cosmetic: inside a component an
+isolated vertex has $\lam=0$, and without truncation the induction hypothesis
+for that component could be negative and useless. The truncation is removed
+only at the last step, for the original connected graph on at least two
+vertices. In Lean the induction is \code{sum\_lam\_ge\_aux} (strong induction
+on $n$ over all preconnected $H$), the corollary is \code{sum\_lam\_ge}, and
+sums over components are reorganized by \code{sum\_connectedComponent} and
+\code{sum\_card\_filter\_components}.
+
+Applying Lemma~\ref{lem:aux} with $J=I$ gives (\ref{eq:A}):
+$a-1\le t$.
+
+\begin{remark}\label{rem:spanning}
+Lemma~\ref{lem:aux} replaces the spanning-tree averaging suggested in the
+Lean file's header sketch. As noted in the introduction, the suggested step
+$\lam_G(v)\ge d_T(v)$ for a spanning tree $T$ is invalid in general, because
+$T$-independence does not imply $G$-independence. The deletion induction above
+avoids spanning trees entirely: the cost of deleting $v$ is paid for by the
+component bound $c(G-v)\le\lam(v)$, which is sharp in the right way.
+\end{remark}
+
+\subsection{The double count}
+
+\begin{lemma}\label{lem:double}
+For a maximum independent set $I$ in a connected graph $G$ on $n\ge2$
+vertices,
+\[
+\sum_{u\in I} d(u)+a\le\sum_{v}\lam(v).
+\]
+\end{lemma}
+
+\begin{proof}
+For $v\notin I$, the set $N(v)\cap I$ is independent (as a subset of $I$) and
+contained in $N(v)$, so $|N(v)\cap I|\le\lam(v)$ by Lemma~\ref{lem:cardle}.
+For $v\in I$, $\lam(v)\ge1$. Summing,
+\[
+\sum_v\lam(v)\ge a+\sum_{v\notin I}|N(v)\cap I|.
+\]
+Count the pairs $(v,u)$ with $v\notin I$, $u\in I$, $uv$ an edge, from the
+$I$-side instead: as $I$ is independent, every neighbour of $u\in I$ lies
+outside $I$, so
+\[
+\sum_{v\notin I}|N(v)\cap I|
+=\sum_{u\in I}\bigl|\{v\notin I: uv\in E\}\bigr|
+=\sum_{u\in I}d(u),
+\]
+which is (\ref{eq:B}).
+\end{proof}
+
+This is \code{sum\_lam\_ge\_degsum}; in Lean the swap of summation is the
+indicator-sum computation there, using that the neighbours of $u\in I$ avoid
+$I$.
+
+\subsection{Counting in the complement}
+
+Recall $S$ is the maximum-degree vertex set of $\bar G$, $m=|\bar N(S)|$, and
+$K=V\setminus\bar N(S)$ has $|K|=n-m$.
+
+\begin{lemma}\label{lem:Schar}
+$v\in S$ if and only if $d_G(v)=\delta(G)$.
+\end{lemma}
+
+\begin{proof}
+$d_{\bar G}(v)=n-1-d_G(v)$ and $\Delta(\bar G)=n-1-\delta(G)$, the latter
+because a vertex of minimum $G$-degree attains it and every other vertex has
+$\bar G$-degree at most $n-1-\delta(G)$. Equality
+$d_{\bar G}(v)=\Delta(\bar G)$ is therefore equivalent to $d_G(v)=\delta(G)$.
+\end{proof}
+
+This is \code{mem\_S\_iff}. Next, $u\notin\bar N(S)$ if and only if $u$ is not
+$\bar G$-adjacent to any $s\in S$, i.e.\ if and only if $u=s$ or $us\in E(G)$
+for every $s\in S$ (\code{notMem\_NS\_iff}). In particular, for any fixed
+$s\in S$, $K\subseteq N_G[s]$ (the closed neighbourhood), so
+\begin{equation}\label{eq:Kle}
+|K|\le\delta+1
+\end{equation}
+(\code{card\_sdiff\_NS\_le}).
+
+\begin{lemma}\label{lem:degsum}
+With the notation above,
+\[
+a(n-m)-1\le\sum_{u\in I}d(u).
+\]
+\end{lemma}
+
+\begin{proof}
+Recall $|K|=n-m$ and $|K|\le\delta+1$ by (\ref{eq:Kle}).
+
+\emph{Case 1: $|K|\le\delta$.} Every $u\in I$ has $d(u)\ge\delta\ge|K|=n-m$,
+so $\sum_{u\in I}d(u)\ge a(n-m)\ge a(n-m)-1$.
+
+\emph{Case 2: $|K|=\delta+1$.} For every $s\in S$ we have
+$K\subseteq N_G[s]$ with $|N_G[s]|=d(s)+1=\delta+1=|K|$ by
+Lemma~\ref{lem:Schar}, hence $K=N_G[s]$ for all $s\in S$. It follows that
+$S$ is a clique in $G$: for distinct $s,s'\in S$,
+$s'\in K=N_G[s]$ forces $ss'\in E(G)$. Since $I$ is independent, $I$ contains
+at most one vertex of $S$. Vertices $u\in I\setminus S$ have $d(u)\ge\delta+1$
+(their degree is at least $\delta$ and, by Lemma~\ref{lem:Schar}, not equal to
+$\delta$), while the possible single vertex of $I\cap S$ has degree $\delta$.
+Hence, writing $n-m=\delta+1$,
+\[
+\sum_{u\in I}d(u)\ge (a-1)(\delta+1)+\delta=a(\delta+1)-1=a(n-m)-1,
+\]
+and if $I\cap S=\varnothing$ the sum is at least $a(\delta+1)$, which is
+stronger still.
+\end{proof}
+
+This is \code{degsum\_ge}, with the two cases corresponding to its
+\code{Nat.lt\_or\_ge} split on $|K|$ against $\delta+1$; the clique conclusion
+and the ``at most one vertex of $I\cap S$'' step are proved there as
+\code{hclique} and \code{huniq}.
+
+\begin{lemma}\label{lem:m}
+$a-1\le m$, i.e.\ $\alpha(G)\le|\bar N(S)|+1$.
+\end{lemma}
+
+\begin{proof}
+Pick $s\in S$ and any $u\in I$. Every other vertex of $I$ is non-adjacent in
+$G$ to $u$, hence $\bar G$-adjacent to $u$; so
+$I\setminus\{u\}\subseteq N_{\bar G}(u)$ and
+$a-1\le d_{\bar G}(u)\le d_{\bar G}(s)=|N_{\bar G}(s)|\le|\bar N(S)|=m$,
+using maximality of $d_{\bar G}(s)$ and $N_{\bar G}(s)\subseteq\bar N(S)$.
+\end{proof}
+
+This is \code{indepNum\_le\_NS\_card} and gives (\ref{eq:D}).
+
+\subsection{Assembly, ceiling, and edge cases}\label{sec:endgame}
+
+From (\ref{eq:B}) and (\ref{eq:C}),
+$a(n-m)-1\le\sum_{u\in I}d(u)\le t+n-a$, which rearranges to the key
+inequality (\ref{eq:key}): $am\ge(a-1)n-(t-a+1)$.
+
+\emph{Edge case $n=1$.} Then $G$ is a single vertex, $a=1$,
+$\bar G$ has no edges, so $\bar N(S)=\varnothing$, $m=0$, and the right-hand
+side of Theorem~\ref{thm:main} is $\lceil1\rceil=1$. (Note $\lam(v)=0$ here,
+so the estimates below, which assume $n\ge2$, do not apply; this case is
+handled separately, as in the Lean proof.)
+
+Henceforth let $n\ge2$, so $\lam(v)\ge1$ for all $v$ and $l(G)\ge1$.
+
+\emph{Case $a\le1$.} Then $m\ge0$ and $l(G)-1\ge0$, so
+$1+m(l(G)-1)\ge1$ and its ceiling is at least $1\ge a$.
+
+\emph{Case $a\ge2$.} For an integer $a$ and a real $z$,
+$a\le\lceil z\rceil$ if and only if $a-1<z$ (this is the content of
+Mathlib's \code{Int.le\_ceil\_iff}, used in the Lean proof). With
+$z=1+m\,t/n$ it therefore suffices to prove
+\begin{equation}\label{eq:goal}
+\frac{mt}{n}>a-2.
+\end{equation}
+
+If $t\ge n$, then $mt/n\ge m\ge a-1>a-2$ by (\ref{eq:D}) (and $m\ge0$).
+
+If $t<n$, put $s=t-a+1$; by (\ref{eq:A}), $s\ge0$, and $t=(a-1)+s$. Multiply
+(\ref{eq:key}) by $t\ge0$ and expand:
+\[
+amt\ge\bigl[(a-1)n-s\bigr]t
+=(a-1)nt-st
+=(a-1)^2n+s\bigl[(a-1)n-t\bigr].
+\]
+Since $a\ge2$ and $t<n$, $(a-1)n-t\ge n-t>0$; with $s\ge0$ the last term is
+nonnegative, so $amt\ge(a-1)^2n$. Moreover
+$(a-1)^2n-a(a-2)n=n>0$, whence $amt>a(a-2)n$, and dividing by $an>0$ gives
+(\ref{eq:goal}).
+
+In both subcases $1+mt/n>a-1$, so
+$\lceil1+m(l(G)-1)\rceil\ge a=\alpha(G)$, proving
+Theorem~\ref{thm:main}. \qed
+
+The formal proof follows this route exactly: after the case split on
+$|V|=1$, the estimates (\ref{eq:A})--(\ref{eq:D}) are its labelled steps
+(A)--(D), the key inequality is \code{hkey}, the goal is rewritten by
+\code{Int.le\_ceil\_iff} to $mt/n>a-2$, and the two subcases $t\ge n$ and
+$t<n$ are discharged by the identities above (in Lean by \code{nlinarith}
+certificates built from the same ingredients: $t\ge a-1$, $t-a+1\ge0$,
+$t<n$, and $(a-1)^2>a(a-2)$).
+
+\section{Tightness on stars}\label{sec:stars}
+
+\begin{proposition}\label{prop:stars}
+For every $n\ge3$, the star $K_{1,n-1}$ attains equality in
+Theorem~\ref{thm:main}. Hence the ceiling bound cannot be improved uniformly
+over all connected graphs.
+\end{proposition}
+
+\begin{proof}
+Let $c$ be the centre and $L$ the set of $n-1$ leaves. The leaves are
+independent and no larger independent set exists, so
+$\alpha(K_{1,n-1})=n-1$. At the centre,
+$N(c)=L$ induces the empty graph, so $\lam(c)=n-1$; at a leaf,
+$N(\text{leaf})=\{c\}$, so $\lam=1$. Therefore
+\[
+l(G)=\frac{(n-1)+(n-1)\cdot1}{n}=\frac{2n-2}{n},
+\qquad l(G)-1=\frac{n-2}{n}.
+\]
+In $\bar G$ the centre is isolated and the leaves form a clique $K_{n-1}$;
+for $n\ge3$ the maximum complement degree $n-2$ is attained exactly at the
+leaves, so $S=L$, and $\bar N(S)=L$ (each leaf is $\bar G$-adjacent to the
+other leaves, and the centre to none), giving $m=n-1$. Thus
+\[
+1+m\bigl(l(G)-1\bigr)=1+(n-1)\frac{n-2}{n}=n-2+\frac{2}{n}.
+\]
+For $n\ge3$, $0<2/n<1$, so the ceiling is $n-1=\alpha(G)$.
+\end{proof}
+
+This computation is elementary and is presented at the paper level; it is
+\emph{not} a lemma of the Lean module, which formalizes the bound of
+Theorem~\ref{thm:main} but not this sharpness example (see
+\S\ref{sec:lean}). The degenerate stars $K_{1,1}$ and $K_{1,0}$ also give
+equality, by direct inspection.
+
+\section{Lean formalization status}\label{sec:lean}
+
+The proof of Theorem~\ref{thm:main} is formalized in the single Lean module
+\code{ProofGen/Conjecture111.lean} \cite{proofgen111}, namespace
+\code{ProofGen.Conjecture111}, imported by the root module as
+\code{import ProofGen.Conjecture111}. The principal theorem is
+\code{conjecture111} at line~829, stated with the \texttt{let}-bound finsets
+$S$ and $NS$ described in \S\ref{sec:main} (renamed from $\bar N(S)$ there).
+
+\paragraph{Module inventory.}
+Definitions: \code{indepNeighborsCard} (line~89), \code{indepNeighbors}
+(line~94), \code{averageIndepNeighbors} (line~99), the abbreviation \code{l}
+(line~103), and \code{compCount} (line~165). Lemmas, in proof order:
+\code{indepNum\_le\_of\_embedding} and \code{card\_le\_indepNeighborsCard}
+(Lemma~\ref{lem:cardle}), \code{indepNeighborsCard\_induce\_le}
+(Lemma~\ref{lem:mono}), \code{exists\_adj\_mem\_component} and
+\code{compCount\_induce\_compl\_le} (Lemma~\ref{lem:comp}),
+\code{sum\_connectedComponent}, \code{sum\_card\_filter\_components},
+\code{sum\_lam\_ge\_aux} and \code{sum\_lam\_ge} (Lemma~\ref{lem:aux}),
+\code{sum\_lam\_ge\_degsum} (Lemma~\ref{lem:double}),
+\code{notMem\_NS\_iff}, \code{mem\_S\_iff} and \code{card\_sdiff\_NS\_le}
+(Lemma~\ref{lem:Schar} and (\ref{eq:Kle})), \code{degsum\_ge}
+(Lemma~\ref{lem:degsum}), \code{indepNum\_le\_NS\_card} (Lemma~\ref{lem:m}),
+\code{one\_le\_indepNeighborsCard}, and finally \code{conjecture111}. The
+theorem is proved with \code{set\_option maxHeartbeats 2000000 in} on the
+preceding line.
+
+\paragraph{Verification.}
+The module contains no \code{sorry}, \code{admit}, \code{native\_decide}, or
+custom \code{axiom} declaration (text search over the file returns no matches).
+\texttt{lake build ProofGen.Conjecture111} completes with exit status~$0$
+(6443 jobs replayed/checked in the current checkout), emitting only linter
+warnings (copyright-header style, unused hypotheses, long lines,
+\texttt{haveI} style, and a request to comment the \texttt{maxHeartbeats}
+change). An axiom audit (\code{\#print axioms
+ProofGen.Conjecture111.conjecture111}) reports exactly
+$[\mathrm{propext}, \mathrm{Classical.choice}, \mathrm{Quot.sound}]$, the
+standard Mathlib axioms; in particular the proof is unconditional and uses no
+additional axioms.
+
+\paragraph{Honest scope.}
+The Lean module formalizes Theorem~\ref{thm:main} unconditionally for finite
+simple connected graphs (the \code{[DecidableRel G.Adj]} instance argument of
+the theorem is discharged classically inside the proof and imposes no
+mathematical restriction). It does not formalize Proposition~\ref{prop:stars};
+tightness is a pen-and-paper computation in \S\ref{sec:stars}. As recorded in
+the introduction, the header ``proof sketch'' of the source file contains a
+spanning-tree bullet that is not the formalized argument and whose key step is
+false as stated; the formalized proof is the component induction of
+\S\ref{sec:proof}, and nothing in this paper relies on the header sketch.
+
+\begin{thebibliography}{9}
+
+\bibitem{wowii}
+Written on the Wall II, Conjecture~111. Department of Mathematics and
+Statistics, University of Houston--Downtown.
+\url{https://www.uhd.edu/academics/sciences/mathematics-statistics/wowii/index.html}
+(URL as cited in the docstring of \code{conjecture111}, line~821 of
+\code{ProofGen/Conjecture111.lean}. No further bibliographic details are
+asserted here.)
+
+\bibitem{formalconjectures}
+Formal Conjectures project, \code{GraphConjecture111.lean}, the upstream
+formalization named in the header of \code{ProofGen/Conjecture111.lean}
+(line~31). Cited by name only, as in that file.
+
+\bibitem{proofgen111}
+\code{ProofGen/Conjecture111.lean}, Lean module in the ProofGen repository:
+definitions \code{indepNeighborsCard}, \code{indepNeighbors},
+\code{averageIndepNeighbors}; theorem \code{conjecture111} at line~829.
+Source file for the formalization described in \S\ref{sec:lean}.
+
+\bibitem{mathlib}
+The Mathlib modules imported by \code{ProofGen/Conjecture111.lean} (lines
+18--26), with the common \code{Mathlib.} prefix suppressed after the first:
+\code{Mathlib.Combinatorics.SimpleGraph.Finite},
+\code{Combinatorics.SimpleGraph.Connectivity.Connected},
+\code{Combinatorics.SimpleGraph.Acyclic},
+\code{Combinatorics.SimpleGraph.Clique},
+\code{Combinatorics.SimpleGraph.Paths},
+\code{Combinatorics.SimpleGraph.Walk.Operations},
+\code{Combinatorics.SimpleGraph.DegreeSum},
+\code{Basic.Real.Basic}, and \code{Tactic}.
+
+\end{thebibliography}
+
+\end{document}

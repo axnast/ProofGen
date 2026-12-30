@@ -464,3 +464,78 @@ Scout/skip slots: Phases 87, 91, and 94 are scout-only (no independent record); 
 - **Phase 269** ([`PHASE269_FINAL_REPORT.md`](../research/phase269/PHASE269_FINAL_REPORT.md)) — Phase 269 — Final Report (retrospective record)
 - **Phase 270** ([`PHASE270_FINAL_REPORT.md`](../research/phase270/PHASE270_FINAL_REPORT.md)) — Phase 270 — Final Report (retrospective record)
 - **Phase 271** ([`PHASE271_FINAL_REPORT.md`](../research/phase271/PHASE271_FINAL_REPORT.md)) — Phase 271 — Final Report (retrospective record)
+- **Phase 273** ([`PHASE273_FINAL_REPORT.md`](../research/phase273/PHASE273_FINAL_REPORT.md)) — Mersenne V4: Wieferich endpoint on the surviving class
+- **Phase 274** ([`PHASE274_FINAL_REPORT.md`](../research/phase274/PHASE274_FINAL_REPORT.md)) — ℓ-part Kummer order-lattice core (M1.2 proved; M1.1/M1.3/M1.4 corrected after refutation)
+- **Phase 275** ([`PHASE275_FINAL_REPORT.md`](../research/phase275/PHASE275_FINAL_REPORT.md)) — two-adic split (M2.1/M2.2 proved; M2.3–M2.5 refuted)
+- **Phase 276** ([`PHASE276_FINAL_REPORT.md`](../research/phase276/PHASE276_FINAL_REPORT.md)) — small-order count M3.1
+- **Phase 277** ([`PHASE277_FINAL_REPORT.md`](../research/phase277/PHASE277_FINAL_REPORT.md)) — per-class order certificates M4.1/M4.3
+- **Phase 278** ([`PHASE278_FINAL_REPORT.md`](../research/phase278/PHASE278_FINAL_REPORT.md)) — class-count form of the pointwise budget M5.1–M5.3
+- **Phase 279** ([`PHASE279_FINAL_REPORT.md`](../research/phase279/PHASE279_FINAL_REPORT.md)) — bad-set density from `AvgOmega` (M3.2)
+- **Phase 280** ([`PHASE280_FINAL_REPORT.md`](../research/phase280/PHASE280_FINAL_REPORT.md)) — certificate lower bound for order witnesses (M4.2)
+- **Phase 281** ([`PHASE281_FINAL_REPORT.md`](../research/phase281/PHASE281_FINAL_REPORT.md)) — per-level uniform-split bridge (`PerLevelKummerDevFour`)
+- **Phase 282** ([`PHASE282_FINAL_REPORT.md`](../research/phase282/PHASE282_FINAL_REPORT.md)) — per-level strategy NO-GOs
+- **Phase 283** ([`PHASE283_FINAL_REPORT.md`](../research/phase283/PHASE283_FINAL_REPORT.md)) — `APSecMomentHyp` ⇒ `APDevSmallHyp172` composition
+- **Phase 284** ([`PHASE284_FINAL_REPORT.md`](../research/phase284/PHASE284_FINAL_REPORT.md)) — `OrbitHRemainderTwo` refuted at `k = 2^a`
+- **Phase 285** ([`PHASE285_FINAL_REPORT.md`](../research/phase285/PHASE285_FINAL_REPORT.md)) — Kummer tail at `X/log X`
+- **Phase 286** ([`PHASE286_FINAL_REPORT.md`](../research/phase286/PHASE286_FINAL_REPORT.md)) — `MersenneMaxPrimeFacHyp` proved
+- **Phase 287** ([`PHASE287_FINAL_REPORT.md`](../research/phase287/PHASE287_FINAL_REPORT.md)) — `DedekindNZ223`/`SmallTranche221` refuted at `k = 1`
+- **Phase 288** ([`PHASE288_FINAL_REPORT.md`](../research/phase288/PHASE288_FINAL_REPORT.md)) — Mersenne consumers discharged
+- **Phase 289** ([`PHASE289_FINAL_REPORT.md`](../research/phase289/PHASE289_FINAL_REPORT.md)) — `SignedEquidHypFour` instances `k = 0, 1, −1`
+- **Phase 290** ([`PHASE290_FINAL_REPORT.md`](../research/phase290/PHASE290_FINAL_REPORT.md)) — unconditional principal-character diagonal of the AP second moment
+- **Phase 291** ([`PHASE291_FINAL_REPORT.md`](../research/phase291/PHASE291_FINAL_REPORT.md)) — exception conjuncts of the per-level Kummer deviation
+- **Phase 292** ([`PHASE292_FINAL_REPORT.md`](../research/phase292/PHASE292_FINAL_REPORT.md)) — `ζ_K` dominated by a power of `ζ`, `ζ_K(2) ≤ 2^d`
+- **Phase 293** ([`PHASE293_FINAL_REPORT.md`](../research/phase293/PHASE293_FINAL_REPORT.md)) — order-witness inequality fails at `p = 13`
+- **Phase 294** ([`PHASE294_FINAL_REPORT.md`](../research/phase294/PHASE294_FINAL_REPORT.md)) — explicit class-number bound from `ζ_K(2) ≤ 2^d`
+- **Phase 295** ([`PHASE295_FINAL_REPORT.md`](../research/phase295/PHASE295_FINAL_REPORT.md)) — bounded-level range of the uniform split bound
+- **Phase 296** ([`PHASE296_FINAL_REPORT.md`](../research/phase296/PHASE296_FINAL_REPORT.md)) — sector-split facts at `k = 6, 10` made unconditional
+- **Phase 297** ([`PHASE297_FINAL_REPORT.md`](../research/phase297/PHASE297_FINAL_REPORT.md)) — split-prime density unconditional for Galois `K`
+- **Phase 298** ([`PHASE298_FINAL_REPORT.md`](../research/phase298/PHASE298_FINAL_REPORT.md)) — sector split for all `k` with `HrAll`+`DeltaBasePosFour`
+- **Phase 299** ([`PHASE299_FINAL_REPORT.md`](../research/phase299/PHASE299_FINAL_REPORT.md)) — square descent refuted, fourth-power descent proved
+- **Phase 300** ([`PHASE300_FINAL_REPORT.md`](../research/phase300/PHASE300_FINAL_REPORT.md)) — second-moment defect bound ⇒ signed positivity; in-tree bound insufficient
+- **Phase 301** ([`PHASE301_FINAL_REPORT.md`](../research/phase301/PHASE301_FINAL_REPORT.md)) — `DeltaBasePosFour`/`SectorSplitHypFour` at odd `k = 3..15`
+- **Phase 302** ([`PHASE302_FINAL_REPORT.md`](../research/phase302/PHASE302_FINAL_REPORT.md)) — `E4'`/`Ek'` exception terms empty on the full range
+- **Phase 303** ([`PHASE303_FINAL_REPORT.md`](../research/phase303/PHASE303_FINAL_REPORT.md)) — KMN remainder splits exactly; refuted at `k = 4^a`
+- **Phase 304** ([`PHASE304_FINAL_REPORT.md`](../research/phase304/PHASE304_FINAL_REPORT.md)) — `Mk`/`M4` split equality at `k = 4`; ratio criterion
+- **Phase 305** ([`PHASE305_FINAL_REPORT.md`](../research/phase305/PHASE305_FINAL_REPORT.md)) — `H_pair → H_anchor_pair`
+- **Phase 306** ([`PHASE306_FINAL_REPORT.md`](../research/phase306/PHASE306_FINAL_REPORT.md)) — `ExpFamAP` audit lemmas
+- **Phase 307** ([`PHASE307_FINAL_REPORT.md`](../research/phase307/PHASE307_FINAL_REPORT.md)) — signed-wall obstruction lemmas
+- **Phase 308** ([`PHASE308_FINAL_REPORT.md`](../research/phase308/PHASE308_FINAL_REPORT.md)) — exact bad-set census at 73
+- **Phase 309** ([`PHASE309_FINAL_REPORT.md`](../research/phase309/PHASE309_FINAL_REPORT.md)) — `SectorSplitHypFour` at `k = 5, 17`
+- **Phase 310** ([`PHASE310_FINAL_REPORT.md`](../research/phase310/PHASE310_FINAL_REPORT.md)) — real paired Kummer form (factor 4)
+- **Phase 311** ([`PHASE311_FINAL_REPORT.md`](../research/phase311/PHASE311_FINAL_REPORT.md)) — more `SectorSplitHypFour` instances; `k = 72` cutoff closed
+- **Phase 312** ([`PHASE312_FINAL_REPORT.md`](../research/phase312/PHASE312_FINAL_REPORT.md)) — `SectorSplitHypFour` at `k = 33..41`
+- **Phase 313** ([`PHASE313_FINAL_REPORT.md`](../research/phase313/PHASE313_FINAL_REPORT.md)) — `SectorSplitHypFour` at `k = 43..65`
+- **Phase 314** ([`PHASE314_FINAL_REPORT.md`](../research/phase314/PHASE314_FINAL_REPORT.md)) — primitive mass reduces to Type-II
+- **Phase 315** ([`PHASE315_FINAL_REPORT.md`](../research/phase315/PHASE315_FINAL_REPORT.md)) — large-sieve no-go certificate for Type-II
+- **Phase 316** ([`PHASE316_FINAL_REPORT.md`](../research/phase316/PHASE316_FINAL_REPORT.md)) — hyperbola split and `4H` Type-II reduction
+- **Phase 317** ([`PHASE317_FINAL_REPORT.md`](../research/phase317/PHASE317_FINAL_REPORT.md)) — even instances 80, 86
+- **Phase 318** ([`PHASE318_FINAL_REPORT.md`](../research/phase318/PHASE318_FINAL_REPORT.md)) — even gaps 142, 218, 266
+- **Phase 319** ([`PHASE319_FINAL_REPORT.md`](../research/phase319/PHASE319_FINAL_REPORT.md)) — square-blocked values 25, 49
+- **Phase 320** ([`PHASE320_FINAL_REPORT.md`](../research/phase320/PHASE320_FINAL_REPORT.md)) — bad-prime structure; order alone cannot decide badness
+- **Phase 321** ([`PHASE321_FINAL_REPORT.md`](../research/phase321/PHASE321_FINAL_REPORT.md)) — `AdjoinableHyp → H_adjoin` bridge
+- **Phase 322** ([`PHASE322_FINAL_REPORT.md`](../research/phase322/PHASE322_FINAL_REPORT.md)) — explicit abc interface
+- **Phase 323** ([`PHASE323_FINAL_REPORT.md`](../research/phase323/PHASE323_FINAL_REPORT.md)) — DeltaBasePos finite-base equivalence
+- **Phase 324** ([`PHASE324_FINAL_REPORT.md`](../research/phase324/PHASE324_FINAL_REPORT.md)) — Ek' exception uniformly bounded
+- **Phase 325** ([`PHASE325_FINAL_REPORT.md`](../research/phase325/PHASE325_FINAL_REPORT.md)) — ℓ = 3 extraction from summed chiRep
+- **Phase 326** ([`PHASE326_FINAL_REPORT.md`](../research/phase326/PHASE326_FINAL_REPORT.md)) — signed budget interfaces
+- **Phase 327** ([`PHASE327_FINAL_REPORT.md`](../research/phase327/PHASE327_FINAL_REPORT.md)) — AdjoinableAboveHyp structure
+- **Phase 328** ([`PHASE328_FINAL_REPORT.md`](../research/phase328/PHASE328_FINAL_REPORT.md)) — MainSquareLinear sharpened to `C ≤ 4`
+- **Phase 329** ([`PHASE329_FINAL_REPORT.md`](../research/phase329/PHASE329_FINAL_REPORT.md)) — Kummer order fibres agree at `a = 4`
+- **Phase 330** ([`PHASE330_FINAL_REPORT.md`](../research/phase330/PHASE330_FINAL_REPORT.md)) — Kummer CS bridge to the χ² statistics
+- **Phase 331** ([`PHASE331_FINAL_REPORT.md`](../research/phase331/PHASE331_FINAL_REPORT.md)) — `H_pair` self-loop bounded; `−1` refuted
+- **Phase 332** ([`PHASE332_FINAL_REPORT.md`](../research/phase332/PHASE332_FINAL_REPORT.md)) — centered-pairs split
+- **Phase 333** ([`PHASE333_FINAL_REPORT.md`](../research/phase333/PHASE333_FINAL_REPORT.md)) — edge separation
+- **Phase 334** ([`PHASE334_FINAL_REPORT.md`](../research/phase334/PHASE334_FINAL_REPORT.md)) — uniform band constants
+- **Phase 335** ([`PHASE335_FINAL_REPORT.md`](../research/phase335/PHASE335_FINAL_REPORT.md)) — uniform half-band bound; KEdge all-`c₀` obstructed
+- **Phase 336** ([`PHASE336_FINAL_REPORT.md`](../research/phase336/PHASE336_FINAL_REPORT.md)) — base-2 orbit route dead at `2^a`
+- **Phase 337** ([`PHASE337_FINAL_REPORT.md`](../research/phase337/PHASE337_FINAL_REPORT.md)) — zero-free disc on a selected circle
+- **Phase 338** ([`PHASE338_FINAL_REPORT.md`](../research/phase338/PHASE338_FINAL_REPORT.md)) — capped KEdge vertical bound (`Ke = 2`)
+- **Phase 339** ([`PHASE339_FINAL_REPORT.md`](../research/phase339/PHASE339_FINAL_REPORT.md)) — good-height edge reduction; χ good-height selection
+- **Phase 340** ([`PHASE340_FINAL_REPORT.md`](../research/phase340/PHASE340_FINAL_REPORT.md)) — `L(·,χ₃)` disc upper bound
+- **Phase 341** ([`PHASE341_FINAL_REPORT.md`](../research/phase341/PHASE341_FINAL_REPORT.md)) — BC step + disc log bound (partial: sharpness not proved)
+- **Phase 342** ([`PHASE342_FINAL_REPORT.md`](../research/phase342/PHASE342_FINAL_REPORT.md)) — direct 3-4-1 χ lower bound on `σ ≥ 1+w`
+- **Phase 343** ([`PHASE343_FINAL_REPORT.md`](../research/phase343/PHASE343_FINAL_REPORT.md)) — χ value bounds at and below `Re = 1`
+- **Phase 344** ([`PHASE344_FINAL_REPORT.md`](../research/phase344/PHASE344_FINAL_REPORT.md)) — χ three-lines interpolation bound
+- **Phase 345** ([`PHASE345_FINAL_REPORT.md`](../research/phase345/PHASE345_FINAL_REPORT.md)) — χ derivative bound (exponent 5/32)
+- **Phase 346** ([`PHASE346_FINAL_REPORT.md`](../research/phase346/PHASE346_FINAL_REPORT.md)) — `ChiNarrowStripLower251` proved
+- **Phase 347** ([`PHASE347_FINAL_REPORT.md`](../research/phase347/PHASE347_FINAL_REPORT.md)) — narrow-strip log-derivative bound; strip-log reduced to one input

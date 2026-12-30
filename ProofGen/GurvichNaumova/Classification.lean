@@ -1,0 +1,2850 @@
+/-
+Copyright 2026 The Formal Conjectures Authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-/
+import ProofGen.GurvichNaumova.Main
+import Mathlib.Tactic
+
+set_option linter.style.header false
+
+/-!
+# Gurvich–Naumova multiplicity: corrected classification (Part B)
+
+Complements `ProofGen.GurvichNaumova.Main` (which proves the disproof
+`f (3^t - 6) = 2`, Part A of the attached report) with the foundations of
+the unconditional corrected classification:
+
+- `InE`: the corrected exceptional set `N_u ∪ {13} ∪ {3^t - 3 : t ≥ 2} ∪ {3^t - 6 : t ≥ 3}`.
+- Balanced partitions over `ℤ` and Lemma 1 (affine transformations,
+  symmetry, reflection decomposition).
+- Explicit base cases `3 ≤ f n` for `n = 15, …, 20`.
+-/
+
+@[expose] public section
+
+namespace ProofGen.GurvichNaumova
+
+/-! ### The corrected exceptional set -/
+
+/-- Membership in the corrected exceptional set `E = N_u ∪ N_2`. -/
+def InE (n : ℕ) : Prop := InN1 n ∨ InN2 n
+
+/-! ### Decidable certificate for explicit good partitions -/
+
+/-- Decidable bounded version of `IsGoodPartition` used to certify explicit partitions. -/
+abbrev IsGoodPartitionQ (S Q : Finset ℕ) (P : Finset (Finset ℕ)) : Prop :=
+  (∀ A ∈ P, A.Nonempty ∧ A.card ≤ 3 ∧
+    (Q.filter (fun q => A.sum id = 3 ^ q)).Nonempty) ∧
+    (∀ A ∈ P, ∀ B ∈ P, A ≠ B → Disjoint A B) ∧
+    P.biUnion id = S
+
+private lemma isGoodPartition_of_Q {S Q : Finset ℕ} {P : Finset (Finset ℕ)}
+    (h : IsGoodPartitionQ S Q P) :
+    IsGoodPartition S P := by
+  refine ⟨?_, h.2.1, h.2.2⟩
+  intro A hA
+  obtain ⟨hne, hcard, hnon⟩ := h.1 A hA
+  obtain ⟨q, hq⟩ := hnon
+  exact ⟨hne, hcard, ⟨q, (Finset.mem_filter.mp hq).2⟩⟩
+
+private def baseP1 : Finset (Finset ℕ) :=
+  {({1, 2} : Finset ℕ), ({3, 6} : Finset ℕ), ({4, 8, 15} : Finset ℕ), ({5, 10, 12} : Finset ℕ), ({7, 9, 11} : Finset ℕ), ({13, 14} : Finset ℕ)}
+private def baseP2 : Finset (Finset ℕ) :=
+  {({1, 2} : Finset ℕ), ({3, 6} : Finset ℕ), ({4, 10, 13} : Finset ℕ), ({5, 8, 14} : Finset ℕ), ({7, 9, 11} : Finset ℕ), ({12, 15} : Finset ℕ)}
+private def baseP3 : Finset (Finset ℕ) :=
+  {({1, 2} : Finset ℕ), ({3, 6} : Finset ℕ), ({4, 11, 12} : Finset ℕ), ({5, 7, 15} : Finset ℕ), ({8, 9, 10} : Finset ℕ), ({13, 14} : Finset ℕ)}
+private def baseP4 : Finset (Finset ℕ) :=
+  {({1} : Finset ℕ), ({2, 7} : Finset ℕ), ({3, 6} : Finset ℕ), ({4, 5} : Finset ℕ), ({8, 9, 10} : Finset ℕ), ({11, 16} : Finset ℕ), ({12, 15} : Finset ℕ), ({13, 14} : Finset ℕ)}
+private def baseP5 : Finset (Finset ℕ) :=
+  {({1} : Finset ℕ), ({2, 7} : Finset ℕ), ({3, 6} : Finset ℕ), ({4, 8, 15} : Finset ℕ), ({5, 10, 12} : Finset ℕ), ({9} : Finset ℕ), ({11, 16} : Finset ℕ), ({13, 14} : Finset ℕ)}
+private def baseP6 : Finset (Finset ℕ) :=
+  {({1} : Finset ℕ), ({2, 7} : Finset ℕ), ({3, 6} : Finset ℕ), ({4, 10, 13} : Finset ℕ), ({5, 8, 14} : Finset ℕ), ({9} : Finset ℕ), ({11, 16} : Finset ℕ), ({12, 15} : Finset ℕ)}
+private def baseP7 : Finset (Finset ℕ) :=
+  {({1, 8} : Finset ℕ), ({2, 7} : Finset ℕ), ({3, 6} : Finset ℕ), ({4, 5} : Finset ℕ), ({9} : Finset ℕ), ({10, 17} : Finset ℕ), ({11, 16} : Finset ℕ), ({12, 15} : Finset ℕ), ({13, 14} : Finset ℕ)}
+private def baseP8 : Finset (Finset ℕ) :=
+  {({1, 8} : Finset ℕ), ({2, 7} : Finset ℕ), ({3, 9, 15} : Finset ℕ), ({4, 6, 17} : Finset ℕ), ({5, 10, 12} : Finset ℕ), ({11, 16} : Finset ℕ), ({13, 14} : Finset ℕ)}
+private def baseP9 : Finset (Finset ℕ) :=
+  {({1, 8} : Finset ℕ), ({2, 7} : Finset ℕ), ({3, 9, 15} : Finset ℕ), ({4, 11, 12} : Finset ℕ), ({5, 6, 16} : Finset ℕ), ({10, 17} : Finset ℕ), ({13, 14} : Finset ℕ)}
+private def baseP10 : Finset (Finset ℕ) :=
+  {({1, 8} : Finset ℕ), ({2, 7} : Finset ℕ), ({3, 6} : Finset ℕ), ({4, 5} : Finset ℕ), ({9, 18} : Finset ℕ), ({10, 17} : Finset ℕ), ({11, 16} : Finset ℕ), ({12, 15} : Finset ℕ), ({13, 14} : Finset ℕ)}
+private def baseP11 : Finset (Finset ℕ) :=
+  {({1, 8} : Finset ℕ), ({2, 7} : Finset ℕ), ({3, 6} : Finset ℕ), ({4, 5, 18} : Finset ℕ), ({9} : Finset ℕ), ({10, 17} : Finset ℕ), ({11, 16} : Finset ℕ), ({12, 15} : Finset ℕ), ({13, 14} : Finset ℕ)}
+private def baseP12 : Finset (Finset ℕ) :=
+  {({1, 8} : Finset ℕ), ({2, 7} : Finset ℕ), ({3, 6, 18} : Finset ℕ), ({4, 5} : Finset ℕ), ({9} : Finset ℕ), ({10, 17} : Finset ℕ), ({11, 16} : Finset ℕ), ({12, 15} : Finset ℕ), ({13, 14} : Finset ℕ)}
+private def baseP13 : Finset (Finset ℕ) :=
+  {({1} : Finset ℕ), ({2, 7} : Finset ℕ), ({3, 6} : Finset ℕ), ({4, 5} : Finset ℕ), ({8, 19} : Finset ℕ), ({9, 18} : Finset ℕ), ({10, 17} : Finset ℕ), ({11, 16} : Finset ℕ), ({12, 15} : Finset ℕ), ({13, 14} : Finset ℕ)}
+private def baseP14 : Finset (Finset ℕ) :=
+  {({1} : Finset ℕ), ({2, 7} : Finset ℕ), ({3, 6} : Finset ℕ), ({4, 5, 18} : Finset ℕ), ({8, 19} : Finset ℕ), ({9} : Finset ℕ), ({10, 17} : Finset ℕ), ({11, 16} : Finset ℕ), ({12, 15} : Finset ℕ), ({13, 14} : Finset ℕ)}
+private def baseP15 : Finset (Finset ℕ) :=
+  {({1} : Finset ℕ), ({2, 7} : Finset ℕ), ({3, 6, 18} : Finset ℕ), ({4, 5} : Finset ℕ), ({8, 19} : Finset ℕ), ({9} : Finset ℕ), ({10, 17} : Finset ℕ), ({11, 16} : Finset ℕ), ({12, 15} : Finset ℕ), ({13, 14} : Finset ℕ)}
+private def baseP16 : Finset (Finset ℕ) :=
+  {({1, 2} : Finset ℕ), ({3, 6} : Finset ℕ), ({4, 5} : Finset ℕ), ({7, 20} : Finset ℕ), ({8, 19} : Finset ℕ), ({9, 18} : Finset ℕ), ({10, 17} : Finset ℕ), ({11, 16} : Finset ℕ), ({12, 15} : Finset ℕ), ({13, 14} : Finset ℕ)}
+private def baseP17 : Finset (Finset ℕ) :=
+  {({1, 2} : Finset ℕ), ({3, 6} : Finset ℕ), ({4, 5, 18} : Finset ℕ), ({7, 20} : Finset ℕ), ({8, 19} : Finset ℕ), ({9} : Finset ℕ), ({10, 17} : Finset ℕ), ({11, 16} : Finset ℕ), ({12, 15} : Finset ℕ), ({13, 14} : Finset ℕ)}
+private def baseP18 : Finset (Finset ℕ) :=
+  {({1, 2} : Finset ℕ), ({3, 6, 18} : Finset ℕ), ({4, 5} : Finset ℕ), ({7, 20} : Finset ℕ), ({8, 19} : Finset ℕ), ({9} : Finset ℕ), ({10, 17} : Finset ℕ), ({11, 16} : Finset ℕ), ({12, 15} : Finset ℕ), ({13, 14} : Finset ℕ)}
+
+private lemma base_partitions (n : ℕ) (hn : n = 15 ∨ n = 16 ∨ n = 17 ∨
+    n = 18 ∨ n = 19 ∨ n = 20) : 3 ≤ f n := by
+  rcases hn with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals
+    first
+    | exact card_le_of_goodPartitions
+        (P₁ := baseP1)
+        (P₂ := baseP2)
+        (P₃ := baseP3)
+        (isGoodPartition_of_Q (Q := ({0, 1, 2, 3, 4} : Finset ℕ)) (by decide))
+        (isGoodPartition_of_Q (Q := ({0, 1, 2, 3, 4} : Finset ℕ)) (by decide))
+        (isGoodPartition_of_Q (Q := ({0, 1, 2, 3, 4} : Finset ℕ)) (by decide))
+        (by decide) (by decide) (by decide)
+    | exact card_le_of_goodPartitions
+        (P₁ := baseP4)
+        (P₂ := baseP5)
+        (P₃ := baseP6)
+        (isGoodPartition_of_Q (Q := ({0, 1, 2, 3, 4} : Finset ℕ)) (by decide))
+        (isGoodPartition_of_Q (Q := ({0, 1, 2, 3, 4} : Finset ℕ)) (by decide))
+        (isGoodPartition_of_Q (Q := ({0, 1, 2, 3, 4} : Finset ℕ)) (by decide))
+        (by decide) (by decide) (by decide)
+    | exact card_le_of_goodPartitions
+        (P₁ := baseP7)
+        (P₂ := baseP8)
+        (P₃ := baseP9)
+        (isGoodPartition_of_Q (Q := ({0, 1, 2, 3, 4} : Finset ℕ)) (by decide))
+        (isGoodPartition_of_Q (Q := ({0, 1, 2, 3, 4} : Finset ℕ)) (by decide))
+        (isGoodPartition_of_Q (Q := ({0, 1, 2, 3, 4} : Finset ℕ)) (by decide))
+        (by decide) (by decide) (by decide)
+    | exact card_le_of_goodPartitions
+        (P₁ := baseP10)
+        (P₂ := baseP11)
+        (P₃ := baseP12)
+        (isGoodPartition_of_Q (Q := ({0, 1, 2, 3, 4} : Finset ℕ)) (by decide))
+        (isGoodPartition_of_Q (Q := ({0, 1, 2, 3, 4} : Finset ℕ)) (by decide))
+        (isGoodPartition_of_Q (Q := ({0, 1, 2, 3, 4} : Finset ℕ)) (by decide))
+        (by decide) (by decide) (by decide)
+    | exact card_le_of_goodPartitions
+        (P₁ := baseP13)
+        (P₂ := baseP14)
+        (P₃ := baseP15)
+        (isGoodPartition_of_Q (Q := ({0, 1, 2, 3, 4} : Finset ℕ)) (by decide))
+        (isGoodPartition_of_Q (Q := ({0, 1, 2, 3, 4} : Finset ℕ)) (by decide))
+        (isGoodPartition_of_Q (Q := ({0, 1, 2, 3, 4} : Finset ℕ)) (by decide))
+        (by decide) (by decide) (by decide)
+    | exact card_le_of_goodPartitions
+        (P₁ := baseP16)
+        (P₂ := baseP17)
+        (P₃ := baseP18)
+        (isGoodPartition_of_Q (Q := ({0, 1, 2, 3, 4} : Finset ℕ)) (by decide))
+        (isGoodPartition_of_Q (Q := ({0, 1, 2, 3, 4} : Finset ℕ)) (by decide))
+        (isGoodPartition_of_Q (Q := ({0, 1, 2, 3, 4} : Finset ℕ)) (by decide))
+        (by decide) (by decide) (by decide)
+
+theorem f_ge_three_of_ge_fifteen_le_twenty {n : ℕ}
+    (h : n = 15 ∨ n = 16 ∨ n = 17 ∨ n = 18 ∨ n = 19 ∨ n = 20) : 3 ≤ f n :=
+  base_partitions n h
+
+/-! ### Balanced and good partitions over `ℤ` -/
+
+/-- A block of a balanced partition: either `{0}` or a 3-element zero-sum set. -/
+def IsBalancedBlock (A : Finset ℤ) : Prop :=
+  A = {0} ∨ (A.card = 3 ∧ ∑ x ∈ A, x = 0)
+
+/-- `B` is a balanced partition of `S ⊆ ℤ`. -/
+def IsBalancedPartition (S : Finset ℤ) (B : Finset (Finset ℤ)) : Prop :=
+  (∀ A ∈ B, IsBalancedBlock A) ∧
+    (∀ A ∈ B, ∀ C ∈ B, A ≠ C → Disjoint A C) ∧
+    B.biUnion id = S
+
+/-- A good block over `ℤ`: nonempty, at most 3 elements, sum a nonnegative power of 3. -/
+def IsGoodBlockZ (A : Finset ℤ) : Prop :=
+  A.Nonempty ∧ A.card ≤ 3 ∧ ∃ q : ℕ, ∑ x ∈ A, x = (3 : ℤ) ^ q
+
+/-- A good partition over `ℤ`. -/
+def IsGoodPartitionZ (S : Finset ℤ) (P : Finset (Finset ℤ)) : Prop :=
+  (∀ A ∈ P, IsGoodBlockZ A) ∧
+    (∀ A ∈ P, ∀ C ∈ P, A ≠ C → Disjoint A C) ∧
+    P.biUnion id = S
+
+private lemma balanced_part_subset {S Bs A} (h : IsBalancedPartition S Bs) (hA : A ∈ Bs) :
+    A ⊆ S := by
+  intro x hx
+  have : x ∈ Bs.biUnion id := Finset.mem_biUnion.mpr ⟨A, hA, hx⟩
+  rwa [h.2.2] at this
+
+private lemma balanced_part_eq_of_mem_mem {S Bs A C x}
+    (h : IsBalancedPartition S Bs) (hA : A ∈ Bs) (hC : C ∈ Bs)
+    (hxA : x ∈ A) (hxC : x ∈ C) : A = C := by
+  by_contra hne
+  exact (Finset.disjoint_left.mp (h.2.1 A hA C hC hne)) hxA hxC
+
+/-! ### Lemma 1: affine transformations and reflection decomposition -/
+
+private lemma affine_image_injective {s c : ℤ} (hs : s ≠ 0) :
+    Function.Injective (fun z : ℤ => c + s * z) := by
+  intro x y hxy
+  have : s * x = s * y := by linarith
+  exact mul_left_cancel₀ hs this
+
+private lemma affine_balanced_block {A : Finset ℤ} (hA : IsBalancedBlock A)
+    {q : ℕ} {s : ℤ} (hs : s ≠ 0) :
+    IsGoodBlockZ (A.image (fun z => (3 : ℤ) ^ q + s * z)) := by
+  let c : ℤ := (3 : ℤ) ^ q
+  have hinj : Set.InjOn (fun z : ℤ => c + s * z) (A : Set ℤ) :=
+    (affine_image_injective (c := c) hs).injOn
+  rcases hA with rfl | ⟨hcard, hsum⟩
+  · refine ⟨?_, ?_, ⟨q, ?_⟩⟩
+    · simp [c]
+    · simp
+    · simp [c]
+  · have hcard' : (A.image (fun z => c + s * z)).card = 3 := by
+      rw [Finset.card_image_of_injOn hinj, hcard]
+    have hsum' : ∑ x ∈ A.image (fun z => c + s * z), x = 3 * c := by
+      rw [Finset.sum_image]
+      · calc
+          ∑ z ∈ A, (c + s * z) = ∑ z ∈ A, c + s * ∑ z ∈ A, z := by
+            rw [Finset.sum_add_distrib, Finset.mul_sum]
+          _ = A.card * c + s * 0 := by rw [hsum]; simp
+          _ = 3 * c := by rw [hcard]; ring
+      · exact hinj
+    refine ⟨?_, by rw [hcard'], ?_⟩
+    · rw [Finset.nonempty_iff_ne_empty]
+      change A.image (fun z => c + s * z) ≠ ∅
+      intro h
+      have : (A.image (fun z => c + s * z)).card = 0 := by simp [h]
+      omega
+    · refine ⟨q + 1, ?_⟩
+      rw [pow_succ]
+      norm_num
+      linarith [hsum']
+
+private lemma lemma1_affine {Z : Finset ℤ} {Bs : Finset (Finset ℤ)}
+    (hB : IsBalancedPartition Z Bs) {q : ℕ} {s : ℤ} (hs : s ≠ 0) :
+    IsGoodPartitionZ (Z.image (fun z => (3 : ℤ) ^ q + s * z))
+      (Bs.image (fun A => A.image (fun z => (3 : ℤ) ^ q + s * z))) := by
+  have hinj : Function.Injective (fun z : ℤ => (3 : ℤ) ^ q + s * z) :=
+    affine_image_injective hs
+  refine ⟨?_, ?_, ?_⟩
+  · intro A hA
+    rcases Finset.mem_image.mp hA with ⟨B, hBmem, rfl⟩
+    exact affine_balanced_block (hB.1 B hBmem) hs
+  · intro A hA C hC hne
+    rcases Finset.mem_image.mp hA with ⟨B, hBmem, rfl⟩
+    rcases Finset.mem_image.mp hC with ⟨D, hDmem, rfl⟩
+    have hBD : B ≠ D := by
+      intro h
+      apply hne
+      rw [h]
+    have hdisj := hB.2.1 B hBmem D hDmem hBD
+    rw [Finset.disjoint_left]
+    intro x hxA hxC
+    rcases Finset.mem_image.mp hxA with ⟨b, hb, rfl⟩
+    rcases Finset.mem_image.mp hxC with ⟨d, hd, hdx⟩
+    have hdb : d = b := hinj hdx
+    exact (Finset.disjoint_left.mp hdisj) hb (hdb ▸ hd)
+  · ext z
+    constructor
+    · intro hz
+      rcases Finset.mem_biUnion.mp hz with ⟨A, hA, hzA⟩
+      rcases Finset.mem_image.mp hA with ⟨B, hBmem, rfl⟩
+      rcases Finset.mem_image.mp hzA with ⟨b, hb, rfl⟩
+      exact Finset.mem_image.mpr ⟨b, balanced_part_subset hB hBmem hb, rfl⟩
+    · intro hz
+      rcases Finset.mem_image.mp hz with ⟨b, hbZ, rfl⟩
+      obtain ⟨B, hBmem, hbB⟩ := Finset.mem_biUnion.mp
+        (by rwa [hB.2.2] : b ∈ Bs.biUnion id)
+      exact Finset.mem_biUnion.mpr ⟨B.image (fun z => (3 : ℤ) ^ q + s * z),
+        Finset.mem_image.mpr ⟨B, hBmem, rfl⟩,
+        Finset.mem_image.mpr ⟨b, hbB, rfl⟩⟩
+
+/-! ### Lemma 1(2): symmetric sets are good -/
+
+private lemma pow_three_odd (q : ℕ) : Odd (3 ^ q) := by
+  exact Odd.pow (by decide : Odd 3)
+
+private lemma pow_three_ne_two_mul (Q x : ℕ) (hQ : Odd Q) : x ≠ Q - x := by
+  intro h
+  rcases hQ with ⟨k, hk⟩
+  omega
+
+private lemma lemma1_symmetric {q Q : ℕ} (hQ : Q = 3 ^ q) (hQodd : Odd Q) {X : Finset ℕ}
+    (hXsub : X ⊆ Finset.Icc 1 (Q - 1))
+    (hXsym : X.image (fun x => Q - x) = X) : IsGoodPartition X
+      ((X.filter (fun x => x < Q - x)).image (fun x => ({x, Q - x} : Finset ℕ))) := by
+  let P := (X.filter (fun x => x < Q - x)).image (fun x => ({x, Q - x} : Finset ℕ))
+  have hpair_good : ∀ A ∈ P, GoodPart A := by
+    intro A hA
+    rcases Finset.mem_image.mp hA with ⟨x, hx, rfl⟩
+    obtain ⟨hxX, hxlt⟩ := Finset.mem_filter.mp hx
+    have hx1 := (Finset.mem_Icc.mp (hXsub hxX)).1
+    have hxQ := (Finset.mem_Icc.mp (hXsub hxX)).2
+    refine ⟨?_, ?_, ⟨q, ?_⟩⟩
+    · exact ⟨x, by simp⟩
+    · simp [pow_three_ne_two_mul Q x hQodd]
+    · have hxleQ : x ≤ Q := by omega
+      have hsubadd : Q - x + x = Q := Nat.sub_add_cancel hxleQ
+      simp [pow_three_ne_two_mul Q x hQodd]
+      omega
+  have hpair_disj : ∀ A ∈ P, ∀ B ∈ P, A ≠ B → Disjoint A B := by
+    intro A hA B hB hne
+    rcases Finset.mem_image.mp hA with ⟨x, hx, rfl⟩
+    rcases Finset.mem_image.mp hB with ⟨y, hy, rfl⟩
+    have hxy : x ≠ y := by
+      intro h
+      apply hne
+      rw [h]
+    rw [Finset.disjoint_left]
+    intro z hzA hzB
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hzA hzB
+    have hxlt := (Finset.mem_filter.mp hx).2
+    have hylt := (Finset.mem_filter.mp hy).2
+    have hxQ := (Finset.mem_Icc.mp (hXsub (Finset.mem_filter.mp hx).1)).2
+    have hyQ := (Finset.mem_Icc.mp (hXsub (Finset.mem_filter.mp hy).1)).2
+    rcases hzA with rfl | rfl
+    · rcases hzB with hzy | hzy
+      · exact hxy hzy
+      · omega
+    · rcases hzB with hzy | hzy
+      · omega
+      · have hxy' : x = y := by omega
+        exact hxy hxy'
+  refine ⟨hpair_good, hpair_disj, ?_⟩
+  ext z
+  constructor
+  · intro hz
+    rcases Finset.mem_biUnion.mp hz with ⟨A, hA, hzA⟩
+    rcases Finset.mem_image.mp hA with ⟨x, hx, rfl⟩
+    have hzA' : z = x ∨ z = Q - x := by simpa using hzA
+    rcases hzA' with rfl | rfl
+    · exact (Finset.mem_filter.mp hx).1
+    · rw [← hXsym]
+      exact Finset.mem_image.mpr ⟨x, (Finset.mem_filter.mp hx).1, rfl⟩
+  · intro hzX
+    have hz1 := (Finset.mem_Icc.mp (hXsub hzX)).1
+    have hzQ := (Finset.mem_Icc.mp (hXsub hzX)).2
+    have hne : z ≠ Q - z := pow_three_ne_two_mul Q z hQodd
+    by_cases hlt : z < Q - z
+    · exact Finset.mem_biUnion.mpr ⟨{z, Q - z},
+        Finset.mem_image.mpr ⟨z, Finset.mem_filter.mpr ⟨hzX, hlt⟩, rfl⟩,
+        by simp⟩
+    · have hgt : Q - z < z := by omega
+      have hzcompX : Q - z ∈ X := by
+        rw [← hXsym]
+        exact Finset.mem_image.mpr ⟨z, hzX, rfl⟩
+      exact Finset.mem_biUnion.mpr ⟨{Q - z, Q - (Q - z)},
+        Finset.mem_image.mpr ⟨Q - z, Finset.mem_filter.mpr ⟨hzcompX, by omega⟩, rfl⟩,
+        by simp; omega⟩
+
+/-! ### Lemma 1(3): reflection decomposition -/
+
+private def reflE (T : ℕ) (D : Finset ℕ) : Finset ℕ :=
+  (Finset.Icc 1 (T - 1)).filter (fun x => x ∉ D ∧ T - x ∉ D)
+
+private def reflF (T : ℕ) (D : Finset ℕ) : Finset ℕ :=
+  D.filter (fun d => T - d ∉ D)
+
+private def reflR (T j : ℕ) (D W : Finset ℕ) : Finset ℕ :=
+  (Finset.Icc T (T + j) ∪ D.image (fun d => T - d)) \ W
+
+private lemma refl_not_mem_image {T x : ℕ} {D : Finset ℕ}
+    (hxpos : 1 ≤ x)
+    (hTxD : T - x ∉ D) : x ∉ D.image (fun d => T - d) := by
+  intro hx
+  rcases Finset.mem_image.mp hx with ⟨d, hdD, hdx⟩
+  have hdleT : d ≤ T := by
+    by_contra h
+    have hz : T - d = 0 := Nat.sub_eq_zero_of_le (by omega)
+    omega
+  have : T - x = d := by omega
+  exact hTxD (this.symm ▸ hdD)
+
+private lemma lemma1_reflection (t j : ℕ) {T : ℕ} {D W : Finset ℕ}
+    (hT : T = 3 ^ t) (hTpos : 3 ≤ T) (hD : D ⊆ Finset.Icc 1 (T - 1))
+    (hW : W ⊆ Finset.Icc (T + 1) (T + j) ∪ D.image (fun d => T - d)) :
+    (Finset.Icc 1 (T + j)) \ W = reflE T D ∪ reflF T D ∪ reflR T j D W ∧
+    Disjoint (reflE T D) (reflF T D) ∧
+    Disjoint (reflE T D) (reflR T j D W) ∧
+    Disjoint (reflF T D) (reflR T j D W) ∧
+    (reflE T D).image (fun x => T - x) = reflE T D := by
+  have hE_sub : reflE T D ⊆ (Finset.Icc 1 (T + j)) \ W := by
+    intro x hx
+    obtain ⟨hxI, hxD, hTxD⟩ := by simpa [reflE] using hx
+    refine Finset.mem_sdiff.mpr ⟨Finset.mem_Icc.mpr ⟨hxI.1, by omega⟩, ?_⟩
+    intro hxW
+    rcases Finset.mem_union.mp (hW hxW) with hxUp | hxImg
+    · have := (Finset.mem_Icc.mp hxUp).1
+      omega
+    · exact refl_not_mem_image hxI.1 hTxD hxImg
+  have hF_sub : reflF T D ⊆ (Finset.Icc 1 (T + j)) \ W := by
+    intro x hx
+    obtain ⟨hxD, hTxD⟩ := by simpa [reflF] using hx
+    have hxI := hD hxD
+    have hxlo : 1 ≤ x := (Finset.mem_Icc.mp hxI).1
+    have hxhi : x ≤ T - 1 := (Finset.mem_Icc.mp hxI).2
+    refine Finset.mem_sdiff.mpr ⟨Finset.mem_Icc.mpr ⟨hxlo, by omega⟩, ?_⟩
+    intro hxW
+    rcases Finset.mem_union.mp (hW hxW) with hxUp | hxImg
+    · have := (Finset.mem_Icc.mp hxUp).1
+      omega
+    · rcases Finset.mem_image.mp hxImg with ⟨d, hdD, hdx⟩
+      have hdI := hD hdD
+      have : T - x = d := by omega
+      exact hTxD (this.symm ▸ hdD)
+  have hR_sub : reflR T j D W ⊆ (Finset.Icc 1 (T + j)) \ W := by
+    intro x hx
+    have hx' : ((T ≤ x ∧ x ≤ T + j) ∨ ∃ a ∈ D, T - a = x) ∧ x ∉ W := by simpa [reflR] using hx
+    obtain ⟨hxBase, hxnotW⟩ := hx'
+    refine Finset.mem_sdiff.mpr ⟨?_, hxnotW⟩
+    rcases hxBase with hxUp | hxImg
+    · exact Finset.mem_Icc.mpr ⟨by omega, hxUp.2⟩
+    · rcases hxImg with ⟨d, hdD, hdx⟩
+      subst hdx
+      have hdI := hD hdD
+      have hdlo : 1 ≤ d := (Finset.mem_Icc.mp hdI).1
+      have hdhi : d ≤ T - 1 := (Finset.mem_Icc.mp hdI).2
+      exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+  have hunion : (Finset.Icc 1 (T + j)) \ W =
+      reflE T D ∪ reflF T D ∪ reflR T j D W := by
+    ext z
+    constructor
+    · intro hz
+      have hzI := Finset.mem_Icc.mp (Finset.mem_sdiff.mp hz).1
+      have hznotW := (Finset.mem_sdiff.mp hz).2
+      rw [Finset.mem_union, Finset.mem_union]
+      by_cases hzT : z < T
+      · by_cases hzD : z ∈ D
+        · by_cases hTzD : T - z ∉ D
+          · exact Or.inl (Or.inr (by simpa [reflF] using And.intro hzD hTzD))
+          · exact Or.inr (by
+              simp only [reflR, Finset.mem_sdiff, Finset.mem_union, Finset.mem_image]
+              refine ⟨?_, hznotW⟩
+              right
+              exact ⟨T - z, not_not.mp hTzD, by omega⟩)
+        · by_cases hTzD : T - z ∉ D
+          · exact Or.inl (Or.inl (by
+              simp only [reflE, Finset.mem_filter]
+              exact ⟨Finset.mem_Icc.mpr ⟨hzI.1, by omega⟩, hzD, hTzD⟩))
+          · exact Or.inr (by
+              simp only [reflR, Finset.mem_sdiff, Finset.mem_union, Finset.mem_image]
+              refine ⟨?_, hznotW⟩
+              right
+              exact ⟨T - z, not_not.mp hTzD, by omega⟩)
+      · exact Or.inr (by
+          simp only [reflR, Finset.mem_sdiff, Finset.mem_union, Finset.mem_image]
+          refine ⟨?_, hznotW⟩
+          left
+          exact Finset.mem_Icc.mpr ⟨by omega, hzI.2⟩)
+    · intro hz
+      have hz' : (z ∈ reflE T D ∨ z ∈ reflF T D) ∨ z ∈ reflR T j D W := by
+        simpa only [Finset.mem_union] using hz
+      rcases hz' with (hzE | hzF) | hzR
+      · exact hE_sub hzE
+      · exact hF_sub hzF
+      · exact hR_sub hzR
+  have hEF : Disjoint (reflE T D) (reflF T D) := by
+    rw [Finset.disjoint_left]
+    intro z hzE hzF
+    have hzE' : (1 ≤ z ∧ z ≤ T - 1) ∧ z ∉ D ∧ T - z ∉ D := by
+      simpa [reflE] using hzE
+    have hzF' : z ∈ D ∧ T - z ∉ D := by
+      simpa [reflF] using hzF
+    exact hzE'.2.1 hzF'.1
+  have hER : Disjoint (reflE T D) (reflR T j D W) := by
+    rw [Finset.disjoint_left]
+    intro z hzE hzR
+    obtain ⟨hzI, hzD, hTzD⟩ := by simpa [reflE] using hzE
+    have hzR' : ((T ≤ z ∧ z ≤ T + j) ∨ ∃ a ∈ D, T - a = z) ∧ z ∉ W := by
+      simpa [reflR] using hzR
+    rcases hzR'.1 with hzUp | ⟨d, hdD, hdz⟩
+    · omega
+    · have : z ∈ D.image (fun d => T - d) := Finset.mem_image.mpr ⟨d, hdD, hdz⟩
+      exact refl_not_mem_image hzI.1 hTzD this
+  have hFR : Disjoint (reflF T D) (reflR T j D W) := by
+    rw [Finset.disjoint_left]
+    intro z hzF hzR
+    obtain ⟨hzD, hTzD⟩ := by simpa [reflF] using hzF
+    have hzI := hD hzD
+    have hzR' : ((T ≤ z ∧ z ≤ T + j) ∨ ∃ a ∈ D, T - a = z) ∧ z ∉ W := by
+      simpa [reflR] using hzR
+    rcases hzR'.1 with hzUp | ⟨d, hdD, hdz⟩
+    · have hzI' := hD hzD
+      have hzhi := (Finset.mem_Icc.mp hzI').2
+      omega
+    · have hdhi : d ≤ T - 1 := (Finset.mem_Icc.mp (hD hdD)).2
+      have hzhi : z ≤ T - 1 := (Finset.mem_Icc.mp hzI).2
+      have : T - z = d := by omega
+      exact hTzD (this.symm ▸ hdD)
+  have hEsym : (reflE T D).image (fun x => T - x) = reflE T D := by
+    ext z
+    simp only [reflE, Finset.mem_image, Finset.mem_filter]
+    constructor
+    · rintro ⟨x, ⟨hxI, hxD, hTxD⟩, rfl⟩
+      have hx1 := (Finset.mem_Icc.mp hxI).1
+      have hx2 := (Finset.mem_Icc.mp hxI).2
+      refine ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩, hTxD,
+        by simpa [show T - (T - x) = x by omega] using hxD⟩
+    · rintro ⟨hzI, hzD, hTzD⟩
+      have hz1 := (Finset.mem_Icc.mp hzI).1
+      have hz2 := (Finset.mem_Icc.mp hzI).2
+      refine ⟨T - z, ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩, ?_, ?_⟩, by omega⟩
+      · simpa [show T - (T - z) = z by omega] using hTzD
+      · simpa [show T - (T - z) = z by omega] using hzD
+  exact ⟨hunion, hEF, hER, hFR, hEsym⟩
+
+/-! ### Lemma 2: prescribed-sum matchings of [1, 2k] -/
+
+private def Sk (k : ℕ) : Finset ℕ := (Finset.Icc 1 k).image (fun i => k + 2 * i)
+
+private def Mstd (k : ℕ) : Finset (Finset ℕ) :=
+  (Finset.Icc 1 k).image (fun i => ({i, k + i} : Finset ℕ))
+
+private abbrev IsKMatching (k : ℕ) (M : Finset (Finset ℕ)) : Prop :=
+  (∀ A ∈ M, A.card = 2) ∧
+  (∀ A ∈ M, ∀ B ∈ M, A ≠ B → Disjoint A B) ∧
+  M.biUnion id = Finset.Icc 1 (2 * k) ∧
+  M.image (fun A => A.sum id) = Sk k
+
+private lemma pair_card_two {a b : ℕ} (h : a ≠ b) : ({a, b} : Finset ℕ).card = 2 := by
+  simp [h]
+
+private lemma pair_sum {a b : ℕ} (h : a ≠ b) : ({a, b} : Finset ℕ).sum id = a + b := by
+  simp [h]
+
+private lemma Mstd_matching (k : ℕ) (hk : 1 ≤ k) : IsKMatching k (Mstd k) := by
+  have hinj : Set.InjOn (fun i : ℕ => ({i, k + i} : Finset ℕ)) (Finset.Icc 1 k : Set ℕ) := by
+    intro i hi j hj hEq
+    have hij : i = j := by
+      have hi_mem : i ∈ ({j, k + j} : Finset ℕ) := by
+        simpa [hEq] using (by simp : i ∈ ({i, k + i} : Finset ℕ))
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hi_mem
+      rcases hi_mem with h | h
+      · exact h
+      · have hi1 := (Finset.mem_Icc.mp hi).1
+        have hik := (Finset.mem_Icc.mp hi).2
+        have hj1 := (Finset.mem_Icc.mp hj).1
+        omega
+    exact hij
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro A hA
+    rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+    exact pair_card_two (by have := (Finset.mem_Icc.mp hi).1; omega)
+  · intro A hA B hB hne
+    rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+    rcases Finset.mem_image.mp hB with ⟨j, hj, rfl⟩
+    have hij : i ≠ j := by
+      intro h
+      apply hne
+      rw [h]
+    rw [Finset.disjoint_left]
+    intro z hzA hzB
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hzA hzB
+    have hi1 := (Finset.mem_Icc.mp hi).1
+    have hik := (Finset.mem_Icc.mp hi).2
+    have hj1 := (Finset.mem_Icc.mp hj).1
+    have hjk := (Finset.mem_Icc.mp hj).2
+    have hij' : i = j := by
+      rcases hzA with hzA | hzA <;> rcases hzB with hzB | hzB <;> omega
+    exact hij hij'
+  · ext z
+    constructor
+    · intro hz
+      rcases Finset.mem_biUnion.mp hz with ⟨A, hA, hzA⟩
+      rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+      have hzA' : z = i ∨ z = k + i := by simpa using hzA
+      rcases hzA' with rfl | rfl
+      · exact Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hi).1, by have := (Finset.mem_Icc.mp hi).2; omega⟩
+      · exact Finset.mem_Icc.mpr ⟨by have := (Finset.mem_Icc.mp hi).1; omega,
+          by have := (Finset.mem_Icc.mp hi).2; omega⟩
+    · intro hz
+      have hzI := Finset.mem_Icc.mp hz
+      by_cases hzk : z ≤ k
+      · exact Finset.mem_biUnion.mpr ⟨{z, k + z},
+          Finset.mem_image.mpr ⟨z, Finset.mem_Icc.mpr ⟨hzI.1, hzk⟩, rfl⟩, by simp⟩
+      · have hzpos : 1 ≤ z - k := by omega
+        have hzle : z - k ≤ k := by omega
+        exact Finset.mem_biUnion.mpr ⟨{z - k, k + (z - k)},
+          Finset.mem_image.mpr ⟨z - k, Finset.mem_Icc.mpr ⟨hzpos, hzle⟩, rfl⟩,
+          by simp; omega⟩
+  · ext s
+    constructor
+    · intro hs
+      rcases Finset.mem_image.mp hs with ⟨A, hA, rfl⟩
+      rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+      rw [pair_sum (by have := (Finset.mem_Icc.mp hi).1; omega)]
+      exact Finset.mem_image.mpr ⟨i, hi, by ring⟩
+    · intro hs
+      rcases Finset.mem_image.mp hs with ⟨i, hi, rfl⟩
+      exact Finset.mem_image.mpr ⟨{i, k + i},
+        Finset.mem_image.mpr ⟨i, hi, rfl⟩,
+        by rw [pair_sum (by have := (Finset.mem_Icc.mp hi).1; omega)]; ring⟩
+
+
+/-! ### Lemma 4 (small cases): explicit N-involution configurations -/
+
+private def DeltaSet (N : ℕ) (M : Finset (Finset ℕ)) : Finset ℤ :=
+  ({((2 * N - 2 : ℕ) : ℤ)} : Finset ℤ) ∪
+    (M.image (fun A => A.sum (fun x => (x : ℤ)) - (2 * N + 1 : ℤ)))
+
+/-- An N-involution configuration: a perfect matching M of [1, 2N-2] with
+distinct pair sums, whose Δ-set is a balanced set of N integers bounded by
+2N-2 with even positive elements. -/
+abbrev IsInvConfig (N : ℕ) (M : Finset (Finset ℕ)) (B : Finset (Finset ℤ)) : Prop :=
+  (∀ A ∈ M, A.card = 2 ∧ A ⊆ Finset.Icc 1 (2 * N - 2)) ∧
+  (∀ A ∈ M, ∀ C ∈ M, A ≠ C → Disjoint A C) ∧
+  M.biUnion id = Finset.Icc 1 (2 * N - 2) ∧
+  (M.image (fun A => A.sum id)).card = M.card ∧ M.card = N - 1 ∧
+  (DeltaSet N M).card = N ∧ IsBalancedPartition (DeltaSet N M) B ∧
+  (∀ δ ∈ DeltaSet N M, |δ| ≤ (2 * N - 2 : ℕ) ∧ (0 < δ → Even δ))
+
+#print axioms ProofGen.GurvichNaumova.f_ge_three_of_ge_fifteen_le_twenty
+
+
+private def M4 : Finset (Finset ℕ) :=
+  {({1, 4} : Finset ℕ), ({2, 5} : Finset ℕ), ({3, 6} : Finset ℕ)}
+
+private def B4 : Finset (Finset ℤ) :=
+  {({-4, -2, 6} : Finset ℤ), ({0} : Finset ℤ)}
+
+theorem inv_config_four : ∃ M B, IsInvConfig 4 M B := by
+  refine ⟨M4, B4, ?_⟩
+  unfold IsInvConfig IsBalancedPartition IsBalancedBlock
+  decide
+
+
+private def M7 : Finset (Finset ℕ) :=
+  {({1, 2} : Finset ℕ), ({3, 4} : Finset ℕ), ({5, 6} : Finset ℕ),
+    ({7, 8} : Finset ℕ), ({9, 10} : Finset ℕ), ({11, 12} : Finset ℕ)}
+
+private def B7 : Finset (Finset ℤ) :=
+  {({-12, 4, 8} : Finset ℤ), ({-8, -4, 12} : Finset ℤ), ({0} : Finset ℤ)}
+
+theorem inv_config_seven : ∃ M B, IsInvConfig 7 M B := by
+  refine ⟨M7, B7, ?_⟩
+  unfold IsInvConfig IsBalancedPartition IsBalancedBlock
+  decide
+
+private def M13 : Finset (Finset ℕ) :=
+  {({1, 13} : Finset ℕ), ({2, 14} : Finset ℕ), ({3, 12} : Finset ℕ),
+    ({4, 15} : Finset ℕ), ({23, 24} : Finset ℕ)} ∪
+    (Finset.Icc 5 11).image (fun x => ({x, x + 11} : Finset ℕ))
+
+private def B13 : Finset (Finset ℤ) :=
+  {({-13, -11, 24} : Finset ℤ), ({-12, -8, 20} : Finset ℤ),
+    ({-6, 2, 4} : Finset ℤ), ({-4, -2, 6} : Finset ℤ), ({0} : Finset ℤ)}
+
+theorem inv_config_thirteen : ∃ M B, IsInvConfig 13 M B := by
+  refine ⟨M13, B13, ?_⟩
+  unfold IsInvConfig IsBalancedPartition IsBalancedBlock
+  decide
+
+#print axioms ProofGen.GurvichNaumova.inv_config_four
+#print axioms ProofGen.GurvichNaumova.inv_config_seven
+#print axioms ProofGen.GurvichNaumova.inv_config_thirteen
+
+/-! ### Lemma 3(2): explicit balanced partitions for L = 4, 6 -/
+
+open scoped Classical in
+noncomputable def balancedPartitions (L : ℕ) : Finset (Finset (Finset ℤ)) :=
+  ((Finset.Icc (-(L : ℤ)) (L : ℤ)).powerset.powerset).filter
+    (fun Bs => IsBalancedPartition (Finset.Icc (-(L : ℤ)) (L : ℤ)) Bs)
+
+noncomputable def b (L : ℕ) : ℕ := (balancedPartitions L).card
+
+private lemma mem_balancedPartitions_iff {L : ℕ} {Bs : Finset (Finset ℤ)} :
+    Bs ∈ balancedPartitions L ↔
+      IsBalancedPartition (Finset.Icc (-(L : ℤ)) (L : ℤ)) Bs := by
+  classical
+  simp only [balancedPartitions, Finset.mem_filter]
+  constructor
+  · exact fun h => h.2
+  · intro h
+    refine ⟨?_, h⟩
+    rw [Finset.mem_powerset]
+    intro B hB
+    rw [Finset.mem_powerset]
+    intro z hz
+    have hz' : z ∈ Bs.biUnion id := Finset.mem_biUnion.mpr ⟨B, hB, hz⟩
+    rwa [h.2.2] at hz'
+
+private lemma two_le_b_of {L : ℕ} {B₁ B₂ : Finset (Finset ℤ)}
+    (h₁ : IsBalancedPartition (Finset.Icc (-(L : ℤ)) (L : ℤ)) B₁)
+    (h₂ : IsBalancedPartition (Finset.Icc (-(L : ℤ)) (L : ℤ)) B₂)
+    (hne : B₁ ≠ B₂) : 2 ≤ b L := by
+  classical
+  unfold b
+  have hsub : (insert B₁ ({B₂} : Finset (Finset (Finset ℤ)))) ⊆ balancedPartitions L := by
+    intro B hB
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hB
+    rcases hB with rfl | rfl
+    · exact mem_balancedPartitions_iff.mpr h₁
+    · exact mem_balancedPartitions_iff.mpr h₂
+  have hcard : (insert B₁ ({B₂} : Finset (Finset (Finset ℤ)))).card = 2 := by simp [hne]
+  rw [← hcard]
+  exact Finset.card_le_card hsub
+
+private def Bal4a : Finset (Finset ℤ) :=
+  {({-3, 1, 2} : Finset ℤ), ({-2, -1, 3} : Finset ℤ), ({-4, 0, 4} : Finset ℤ)}
+
+private def Bal4b : Finset (Finset ℤ) :=
+  {({-4, 1, 3} : Finset ℤ), ({-3, -1, 4} : Finset ℤ), ({-2, 0, 2} : Finset ℤ)}
+
+private def Bal6a : Finset (Finset ℤ) :=
+  {({-6, 1, 5} : Finset ℤ), ({-5, 2, 3} : Finset ℤ), ({-4, -2, 6} : Finset ℤ),
+    ({-3, -1, 4} : Finset ℤ), ({0} : Finset ℤ)}
+
+private def Bal6b : Finset (Finset ℤ) :=
+  {({-5, -1, 6} : Finset ℤ), ({-3, -2, 5} : Finset ℤ), ({-6, 2, 4} : Finset ℤ),
+    ({-4, 1, 3} : Finset ℤ), ({0} : Finset ℤ)}
+
+theorem two_le_b_four : 2 ≤ b 4 := by
+  apply two_le_b_of (B₁ := Bal4a) (B₂ := Bal4b)
+  · unfold IsBalancedPartition IsBalancedBlock Bal4a
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal4b
+    decide
+  · decide
+
+theorem two_le_b_six : 2 ≤ b 6 := by
+  apply two_le_b_of (B₁ := Bal6a) (B₂ := Bal6b)
+  · unfold IsBalancedPartition IsBalancedBlock Bal6a
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal6b
+    decide
+  · decide
+
+/-! ### Lemma 4: trivial N = 1 configuration -/
+
+private def M1 : Finset (Finset ℕ) := ∅
+private def B1 : Finset (Finset ℤ) := {({0} : Finset ℤ)}
+
+theorem inv_config_one : ∃ M B, IsInvConfig 1 M B := by
+  refine ⟨M1, B1, ?_⟩
+  unfold IsInvConfig IsBalancedPartition IsBalancedBlock DeltaSet M1 B1
+  decide
+
+#print axioms ProofGen.GurvichNaumova.two_le_b_four
+#print axioms ProofGen.GurvichNaumova.two_le_b_six
+#print axioms ProofGen.GurvichNaumova.inv_config_one
+
+/-! ### Lemma 2 (finite base certificates): explicit k-matchings -/
+
+private def M3 : Finset (Finset ℕ) :=
+  {({1, 6} : Finset ℕ), ({2, 3} : Finset ℕ), ({4, 5} : Finset ℕ)}
+
+private def M5 : Finset (Finset ℕ) :=
+  {({1, 6} : Finset ℕ), ({2, 9} : Finset ℕ), ({3, 10} : Finset ℕ),
+    ({4, 5} : Finset ℕ), ({7, 8} : Finset ℕ)}
+
+private def KM7 : Finset (Finset ℕ) :=
+  {({1, 8} : Finset ℕ), ({2, 9} : Finset ℕ), ({3, 12} : Finset ℕ),
+    ({4, 13} : Finset ℕ), ({5, 14} : Finset ℕ), ({6, 7} : Finset ℕ),
+    ({10, 11} : Finset ℕ)}
+
+private def M8 : Finset (Finset ℕ) :=
+  {({1, 9} : Finset ℕ), ({2, 12} : Finset ℕ), ({3, 13} : Finset ℕ),
+    ({4, 8} : Finset ℕ), ({5, 15} : Finset ℕ), ({6, 16} : Finset ℕ),
+    ({7, 11} : Finset ℕ), ({10, 14} : Finset ℕ)}
+
+theorem matching_three : IsKMatching 3 M3 := by
+  unfold IsKMatching Sk M3
+  decide
+
+theorem matching_five : IsKMatching 5 M5 := by
+  unfold IsKMatching Sk M5
+  decide
+
+theorem matching_seven : IsKMatching 7 KM7 := by
+  unfold IsKMatching Sk KM7
+  decide
+
+theorem matching_eight : IsKMatching 8 M8 := by
+  unfold IsKMatching Sk M8
+  decide
+
+#print axioms ProofGen.GurvichNaumova.matching_three
+#print axioms ProofGen.GurvichNaumova.matching_five
+#print axioms ProofGen.GurvichNaumova.matching_seven
+#print axioms ProofGen.GurvichNaumova.matching_eight
+/-! ### Lemma 2(3a): reflection of a prescribed-sum matching -/
+
+private def reflNat (k x : ℕ) : ℕ := 2 * k + 1 - x
+
+private def Mref (k : ℕ) (M : Finset (Finset ℕ)) : Finset (Finset ℕ) :=
+  M.image (fun A => A.image (reflNat k))
+
+private lemma reflNat_mem_Icc {k x : ℕ} (hx : x ∈ Finset.Icc 1 (2 * k)) :
+    reflNat k x ∈ Finset.Icc 1 (2 * k) := by
+  unfold reflNat
+  exact Finset.mem_Icc.mpr ⟨by have := (Finset.mem_Icc.mp hx).2; omega,
+    by have := (Finset.mem_Icc.mp hx).1; omega⟩
+
+private lemma reflNat_involutive {k x : ℕ} (hx : x ≤ 2 * k + 1) :
+    reflNat k (reflNat k x) = x := by
+  unfold reflNat
+  omega
+
+private lemma reflNat_sum_pair {k : ℕ} {A : Finset ℕ}
+    (hA : ∀ x ∈ A, x ≤ 2 * k) :
+    (A.image (reflNat k)).sum id = A.card * (2 * k + 1) - A.sum id := by
+  have hinj : Set.InjOn (reflNat k) (A : Set ℕ) := by
+    intro x hx y hy hEq
+    have hxle : x ≤ 2 * k := hA x hx
+    have hyle : y ≤ 2 * k := hA y hy
+    have hx1 : x ≤ 2 * k + 1 := by omega
+    have hy1 : y ≤ 2 * k + 1 := by omega
+    have h1 := reflNat_involutive (x := x) hx1
+    have h2 := reflNat_involutive (x := y) hy1
+    rw [← h1, ← h2, hEq]
+  rw [Finset.sum_image hinj]
+  have hZ : (((∑ x ∈ A, reflNat k x) : ℕ) : ℤ) =
+        (A.card : ℤ) * (2 * k + 1) - (A.sum (fun x => (x : ℤ)) : ℤ) := by
+      calc
+        (((∑ x ∈ A, reflNat k x) : ℕ) : ℤ) = ∑ x ∈ A, (reflNat k x : ℤ) := by simp
+        _ = ∑ x ∈ A, ((2 * k + 1 : ℤ) - (x : ℤ)) := by
+          apply Finset.sum_congr rfl
+          intro x hx
+          unfold reflNat
+          have := hA x hx
+          omega
+        _ = (∑ x ∈ A, (2 * k + 1 : ℤ)) - ∑ x ∈ A, (x : ℤ) :=
+          Finset.sum_sub_distrib (s := A) (fun _ => (2 * k + 1 : ℤ)) (fun x => (x : ℤ))
+        _ = (A.card : ℤ) * (2 * k + 1) - (A.sum (fun x => (x : ℤ)) : ℤ) := by
+          simp
+  have hle : (∑ x ∈ A, x) ≤ A.card * (2 * k + 1) := by
+    calc
+      A.sum id ≤ ∑ x ∈ A, (2 * k + 1) := Finset.sum_le_sum (fun x hx => le_trans (hA x hx) (by omega))
+      _ = A.card * (2 * k + 1) := by simp [mul_comm]
+  have hcast_sum : (A.sum (fun x : ℕ => x) : ℤ) = ∑ x ∈ A, (x : ℤ) := by simp
+  have hright : ((A.card * (2 * k + 1) - ∑ x ∈ A, x : ℕ) : ℤ) =
+      (A.card : ℤ) * (2 * k + 1) - ∑ x ∈ A, (x : ℤ) := by
+    rw [Nat.cast_sub hle]
+    simp
+  rw [hcast_sum] at hZ
+  exact Nat.cast_injective (hZ.trans hright.symm)
+
+private lemma reflNat_maps_Sk {k s : ℕ} (hs : s ∈ Sk k) :
+    4 * k + 2 - s ∈ Sk k := by
+  rcases Finset.mem_image.mp hs with ⟨j, hj, rfl⟩
+  have hj1 := (Finset.mem_Icc.mp hj).1
+  have hj2 := (Finset.mem_Icc.mp hj).2
+  refine Finset.mem_image.mpr ⟨k + 1 - j, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, ?_⟩
+  omega
+
+lemma Mref_matching (k : ℕ) {M : Finset (Finset ℕ)}
+    (hM : IsKMatching k M) : IsKMatching k (Mref k M) := by
+  have hsub : ∀ A ∈ M, A ⊆ Finset.Icc 1 (2 * k) := by
+    intro A hA z hz
+    have hz' : z ∈ M.biUnion id := Finset.mem_biUnion.mpr ⟨A, hA, hz⟩
+    rwa [hM.2.2.1] at hz'
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro A hA
+    rcases Finset.mem_image.mp hA with ⟨B, hB, rfl⟩
+    have hBcard := hM.1 B hB
+    have hinj : Set.InjOn (reflNat k) (B : Set ℕ) := by
+      intro x hx y hy hEq'
+      have hxle : x ≤ 2 * k := (Finset.mem_Icc.mp (hsub B hB hx)).2
+      have hyle : y ≤ 2 * k := (Finset.mem_Icc.mp (hsub B hB hy)).2
+      have hx1 : x ≤ 2 * k + 1 := by omega
+      have hy1 : y ≤ 2 * k + 1 := by omega
+      have h1 := reflNat_involutive (x := x) hx1
+      have h2 := reflNat_involutive (x := y) hy1
+      rw [← h1, ← h2, hEq']
+    rw [Finset.card_image_of_injOn hinj, hBcard]
+  · intro A hA C hC hne
+    rcases Finset.mem_image.mp hA with ⟨B, hB, rfl⟩
+    rcases Finset.mem_image.mp hC with ⟨D, hD, rfl⟩
+    have hBD : B ≠ D := by intro h; apply hne; rw [h]
+    have hdisj := hM.2.1 B hB D hD hBD
+    rw [Finset.disjoint_left]
+    intro z hzA hzC
+    rcases Finset.mem_image.mp hzA with ⟨b, hb, hbz⟩
+    rcases Finset.mem_image.mp hzC with ⟨d, hd, hdz⟩
+    have hble := (Finset.mem_Icc.mp (hsub B hB hb)).2
+    have hdle := (Finset.mem_Icc.mp (hsub D hD hd)).2
+    have hbd : b = d := by unfold reflNat at hbz hdz; omega
+    exact (Finset.disjoint_left.mp hdisj) hb (hbd ▸ hd)
+  · ext z
+    constructor
+    · intro hz
+      rcases Finset.mem_biUnion.mp hz with ⟨A, hA, hzA⟩
+      rcases Finset.mem_image.mp hA with ⟨B, hB, rfl⟩
+      rcases Finset.mem_image.mp hzA with ⟨b, hb, rfl⟩
+      exact reflNat_mem_Icc (hsub B hB hb)
+    · intro hz
+      let w := reflNat k z
+      have hw : w ∈ Finset.Icc 1 (2 * k) := reflNat_mem_Icc hz
+      have hwB : w ∈ M.biUnion id := by rwa [hM.2.2.1]
+      obtain ⟨B, hB, hwBmem⟩ := Finset.mem_biUnion.mp hwB
+      have hzle : z ≤ 2 * k := (Finset.mem_Icc.mp hz).2
+      have hz1 : z ≤ 2 * k + 1 := by omega
+      have hzw : reflNat k w = z := by
+        simp [w, reflNat_involutive (x := z) hz1]
+      have hwBmem' : w ∈ B := by simpa using hwBmem
+      have hwImg : reflNat k w ∈ B.image (reflNat k) :=
+        Finset.mem_image.mpr ⟨w, hwBmem', rfl⟩
+      rw [← hzw]
+      have hmem : B.image (reflNat k) ∈ Mref k M := Finset.mem_image.mpr ⟨B, hB, rfl⟩
+      exact Finset.mem_biUnion.mpr ⟨B.image (reflNat k), hmem, by simpa using hwImg⟩
+  · ext s
+    constructor
+    · intro hs
+      rcases Finset.mem_image.mp hs with ⟨A, hA, rfl⟩
+      rcases Finset.mem_image.mp hA with ⟨B, hB, rfl⟩
+      have hBcard := hM.1 B hB
+      have hsumB : B.sum id ∈ Sk k := by
+        rw [← hM.2.2.2]
+        exact Finset.mem_image.mpr ⟨B, hB, rfl⟩
+      rw [reflNat_sum_pair (fun x hx => (Finset.mem_Icc.mp (hsub B hB hx)).2)]
+      rw [hBcard]
+      have : 2 * (2 * k + 1) - B.sum id = 4 * k + 2 - B.sum id := by ring_nf
+      rw [this]
+      exact reflNat_maps_Sk hsumB
+    · intro hs
+      have hs0 : 4 * k + 2 - s ∈ Sk k := reflNat_maps_Sk hs
+      have hsle : s ≤ 4 * k + 2 := by
+        rcases Finset.mem_image.mp hs0 with ⟨j, hj, hEq⟩
+        have := (Finset.mem_Icc.mp hj).1
+        omega
+      rw [← hM.2.2.2] at hs0
+      rcases Finset.mem_image.mp hs0 with ⟨B, hB, hsumB⟩
+      refine Finset.mem_image.mpr ⟨B.image (reflNat k),
+        Finset.mem_image.mpr ⟨B, hB, rfl⟩, ?_⟩
+      rw [reflNat_sum_pair (fun x hx => (Finset.mem_Icc.mp (hsub B hB hx)).2)]
+      rw [hM.1 B hB]
+      rw [hsumB, show 2 * (2 * k + 1) = 4 * k + 2 by ring]
+      exact Nat.sub_sub_self hsle
+
+#print axioms ProofGen.GurvichNaumova.Mref_matching
+
+/-! ### Lemma 3(0): negation symmetry of balanced partitions -/
+
+private lemma negZ_inj : Function.Injective (fun z : ℤ => -z) := neg_injective
+
+private lemma neg_balanced_block {A : Finset ℤ} (hA : IsBalancedBlock A) :
+    IsBalancedBlock (A.image (fun z => -z)) := by
+  rcases hA with rfl | ⟨hcard, hsum⟩
+  · left
+    simp
+  · right
+    refine ⟨?_, ?_⟩
+    · rw [Finset.card_image_of_injOn negZ_inj.injOn, hcard]
+    · rw [Finset.sum_image negZ_inj.injOn]
+      rw [Finset.sum_neg_distrib, hsum, neg_zero]
+
+private lemma neg_interval (L : ℕ) :
+    (Finset.Icc (-(L : ℤ)) (L : ℤ)).image (fun z => -z) =
+      Finset.Icc (-(L : ℤ)) (L : ℤ) := by
+  ext z
+  constructor
+  · intro hz
+    rcases Finset.mem_image.mp hz with ⟨w, hw, rfl⟩
+    exact Finset.mem_Icc.mpr ⟨by have := (Finset.mem_Icc.mp hw).2; omega,
+      by have := (Finset.mem_Icc.mp hw).1; omega⟩
+  · intro hz
+    exact Finset.mem_image.mpr ⟨-z, Finset.mem_Icc.mpr ⟨by have := (Finset.mem_Icc.mp hz).2; omega,
+      by have := (Finset.mem_Icc.mp hz).1; omega⟩, by simp⟩
+
+private lemma neg_balanced_partition {S : Finset ℤ} {Bs : Finset (Finset ℤ)}
+    (h : IsBalancedPartition S Bs) :
+    IsBalancedPartition (S.image (fun z => -z))
+      (Bs.image (fun A => A.image (fun z => -z))) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro A hA
+    rcases Finset.mem_image.mp hA with ⟨B, hB, rfl⟩
+    exact neg_balanced_block (h.1 B hB)
+  · intro A hA C hC hne
+    rcases Finset.mem_image.mp hA with ⟨B, hB, rfl⟩
+    rcases Finset.mem_image.mp hC with ⟨D, hD, rfl⟩
+    have hBD : B ≠ D := by intro hEq; apply hne; rw [hEq]
+    have hdisj := h.2.1 B hB D hD hBD
+    rw [Finset.disjoint_left]
+    intro z hzA hzC
+    rcases Finset.mem_image.mp hzA with ⟨b, hb, rfl⟩
+    rcases Finset.mem_image.mp hzC with ⟨d, hd, hdz⟩
+    have : b = d := by linarith
+    exact (Finset.disjoint_left.mp hdisj) hb (this ▸ hd)
+  · ext z
+    constructor
+    · intro hz
+      rcases Finset.mem_biUnion.mp hz with ⟨A, hA, hzA⟩
+      rcases Finset.mem_image.mp hA with ⟨B, hB, rfl⟩
+      rcases Finset.mem_image.mp hzA with ⟨b, hb, rfl⟩
+      exact Finset.mem_image.mpr ⟨b, balanced_part_subset h hB hb, rfl⟩
+    · intro hz
+      rcases Finset.mem_image.mp hz with ⟨b, hbS, rfl⟩
+      obtain ⟨B, hB, hbB⟩ := Finset.mem_biUnion.mp
+        (by rwa [h.2.2] : b ∈ Bs.biUnion id)
+      have hmem : B.image (fun z => -z) ∈ Bs.image (fun A => A.image (fun z => -z)) :=
+        Finset.mem_image.mpr ⟨B, hB, rfl⟩
+      have hbimg : -b ∈ B.image (fun z => -z) :=
+        Finset.mem_image.mpr ⟨b, hbB, rfl⟩
+      exact Finset.mem_biUnion.mpr ⟨B.image (fun z => -z), hmem, by simpa using hbimg⟩
+
+lemma neg_balanced_interval {L : ℕ} {Bs : Finset (Finset ℤ)}
+    (h : IsBalancedPartition (Finset.Icc (-(L : ℤ)) (L : ℤ)) Bs) :
+    IsBalancedPartition (Finset.Icc (-(L : ℤ)) (L : ℤ))
+      (Bs.image (fun A => A.image (fun z => -z))) := by
+  rw [← neg_interval L]
+  exact neg_balanced_partition h
+
+#print axioms ProofGen.GurvichNaumova.neg_balanced_interval
+
+
+private lemma neg_image_image {Bs : Finset (Finset ℤ)} :
+    (Bs.image (fun A => A.image (fun z => -z))).image (fun A => A.image (fun z => -z)) = Bs := by
+  ext A
+  constructor
+  · intro h
+    rcases Finset.mem_image.mp h with ⟨C, hC, hEqC⟩
+    rcases Finset.mem_image.mp hC with ⟨B, hB, hEqB⟩
+    have hAeqB : A = B := by
+      rw [← hEqC, ← hEqB]
+      ext z
+      simp
+    rwa [hAeqB]
+  · intro hA
+    refine Finset.mem_image.mpr ⟨A.image (fun z => -z), ?_, ?_⟩
+    · exact Finset.mem_image.mpr ⟨A, hA, rfl⟩
+    · ext z
+      simp
+
+/-- If a balanced partition of [-L, L] differs from its negation, then `2 ≤ b L`. -/
+lemma two_le_b_of_neg_ne {L : ℕ} {Bs : Finset (Finset ℤ)}
+    (h : IsBalancedPartition (Finset.Icc (-(L : ℤ)) (L : ℤ)) Bs)
+    (hne : Bs.image (fun A => A.image (fun z => -z)) ≠ Bs) : 2 ≤ b L := by
+  exact two_le_b_of h (neg_balanced_interval h) hne.symm
+
+lemma two_le_b_six_via_neg : 2 ≤ b 6 := by
+  apply two_le_b_of_neg_ne (Bs := Bal6a)
+  · unfold IsBalancedPartition IsBalancedBlock Bal6a
+    decide
+  · decide
+
+#print axioms ProofGen.GurvichNaumova.two_le_b_six_via_neg
+/-! ### Lemma 2(2): alternative matching for odd k = 2m + 1 -/
+
+private def Modd (m : ℕ) : Finset (Finset ℕ) :=
+  ((Finset.Icc 1 (m - 1)).image (fun i => ({i, 2 * m + 1 + i} : Finset ℕ)) ∪
+    (Finset.Icc m (2 * m - 1)).image (fun i => ({i, 2 * m + 3 + i} : Finset ℕ))) ∪
+    ({({2 * m, 2 * m + 1} : Finset ℕ)} : Finset (Finset ℕ)) ∪
+    {({3 * m + 1, 3 * m + 2} : Finset ℕ)}
+
+private lemma mem_Modd {m : ℕ} {A : Finset ℕ} :
+    A ∈ Modd m ↔
+      (∃ i ∈ Finset.Icc 1 (m - 1), A = {i, 2 * m + 1 + i}) ∨
+      (∃ i ∈ Finset.Icc m (2 * m - 1), A = {i, 2 * m + 3 + i}) ∨
+      A = {2 * m, 2 * m + 1} ∨ A = {3 * m + 1, 3 * m + 2} := by
+  simp only [Modd, Finset.mem_union, Finset.mem_image, Finset.mem_singleton]
+  constructor <;> intro h
+  · rcases h with ((h1 | h2) | h3) | h4
+    · rcases h1 with ⟨i, hi, hEq⟩
+      exact Or.inl ⟨i, hi, hEq.symm⟩
+    · rcases h2 with ⟨i, hi, hEq⟩
+      exact Or.inr (Or.inl ⟨i, hi, hEq.symm⟩)
+    · exact Or.inr (Or.inr (Or.inl h3))
+    · exact Or.inr (Or.inr (Or.inr h4))
+  · rcases h with ⟨i, hi, hEq⟩ | ⟨i, hi, hEq⟩ | h3 | h4
+    · exact Or.inl (Or.inl (Or.inl ⟨i, hi, hEq.symm⟩))
+    · exact Or.inl (Or.inl (Or.inr ⟨i, hi, hEq.symm⟩))
+    · exact Or.inl (Or.inr h3)
+    · exact Or.inr h4
+
+private lemma mem_pair_or {a b z : ℕ} (h : z ∈ ({a, b} : Finset ℕ)) :
+    z = a ∨ z = b := by simpa using h
+
+lemma Modd_matching (m : ℕ) (hm : 1 ≤ m) :
+    IsKMatching (2 * m + 1) (Modd m) := by
+  have hne1 : ∀ i ∈ Finset.Icc 1 (m - 1), i ≠ 2 * m + 1 + i := by
+    intro i hi; have := (Finset.mem_Icc.mp hi).1; omega
+  have hne2 : ∀ i ∈ Finset.Icc m (2 * m - 1), i ≠ 2 * m + 3 + i := by
+    intro i hi; have := (Finset.mem_Icc.mp hi).1; omega
+  have hne3 : 2 * m ≠ 2 * m + 1 := by omega
+  have hne4 : 3 * m + 1 ≠ 3 * m + 2 := by omega
+  have hm_sub : m - 1 + 1 = m := Nat.sub_add_cancel hm
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro A hA
+    rw [mem_Modd] at hA
+    rcases hA with ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | rfl | rfl
+    · exact pair_card_two (hne1 i hi)
+    · exact pair_card_two (hne2 i hi)
+    · exact pair_card_two hne3
+    · exact pair_card_two hne4
+  · intro A hA B hB hne
+    rw [mem_Modd] at hA hB
+    rcases hA with ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | rfl | rfl
+    · have hi1 := (Finset.mem_Icc.mp hi).1
+      have hi2 := (Finset.mem_Icc.mp hi).2
+      rcases hB with ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ | rfl | rfl
+      · have hj1 := (Finset.mem_Icc.mp hj).1; have hj2 := (Finset.mem_Icc.mp hj).2
+        rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+      · have hj1 := (Finset.mem_Icc.mp hj).1; have hj2 := (Finset.mem_Icc.mp hj).2
+        rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+      · rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+      · rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+    · have hi1 := (Finset.mem_Icc.mp hi).1
+      have hi2 := (Finset.mem_Icc.mp hi).2
+      rcases hB with ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ | rfl | rfl
+      · have hj1 := (Finset.mem_Icc.mp hj).1; have hj2 := (Finset.mem_Icc.mp hj).2
+        rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+      · have hj1 := (Finset.mem_Icc.mp hj).1; have hj2 := (Finset.mem_Icc.mp hj).2
+        rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+      · rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+      · rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+    · rcases hB with ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ | rfl | rfl
+      · have hj1 := (Finset.mem_Icc.mp hj).1; have hj2 := (Finset.mem_Icc.mp hj).2
+        rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+      · have hj1 := (Finset.mem_Icc.mp hj).1; have hj2 := (Finset.mem_Icc.mp hj).2
+        rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+      · rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+      · rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+    · rcases hB with ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ | rfl | rfl
+      · have hj1 := (Finset.mem_Icc.mp hj).1; have hj2 := (Finset.mem_Icc.mp hj).2
+        rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+      · have hj1 := (Finset.mem_Icc.mp hj).1; have hj2 := (Finset.mem_Icc.mp hj).2
+        rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+      · rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+      · rw [Finset.disjoint_left]; intro z hzA hzB
+        (rcases mem_pair_or hzA with hzA | hzA) <;> (rcases mem_pair_or hzB with hzB | hzB) <;>
+          (first | omega | apply hne; ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; try omega)
+  · ext z
+    constructor
+    · intro hz
+      rcases Finset.mem_biUnion.mp hz with ⟨A, hA, hzA⟩
+      rw [mem_Modd] at hA
+      rcases hA with ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | rfl | rfl
+      · have hi1 := (Finset.mem_Icc.mp hi).1; have hi2 := (Finset.mem_Icc.mp hi).2
+        have hzA' : z = i ∨ z = 2 * m + 1 + i := by simpa using hzA
+        rcases hzA' with hzA' | hzA' <;> exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+      · have hi1 := (Finset.mem_Icc.mp hi).1; have hi2 := (Finset.mem_Icc.mp hi).2
+        have hzA' : z = i ∨ z = 2 * m + 3 + i := by simpa using hzA
+        rcases hzA' with hzA' | hzA' <;> exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+      · have hzA' : z = 2 * m ∨ z = 2 * m + 1 := by simpa using hzA
+        rcases hzA' with hzA' | hzA' <;> exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+      · have hzA' : z = 3 * m + 1 ∨ z = 3 * m + 2 := by simpa using hzA
+        rcases hzA' with hzA' | hzA' <;> exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+    · intro hz
+      have hzI := Finset.mem_Icc.mp hz
+      by_cases h1 : z ≤ m - 1
+      · have hmem : {z, 2 * m + 1 + z} ∈ Modd m :=
+          mem_Modd.mpr (Or.inl ⟨z, Finset.mem_Icc.mpr ⟨hzI.1, h1⟩, rfl⟩)
+        exact Finset.mem_biUnion.mpr ⟨{z, 2 * m + 1 + z}, hmem, by simp⟩
+      · by_cases h2 : z ≤ 2 * m - 1
+        · have hmem : {z, 2 * m + 3 + z} ∈ Modd m :=
+            mem_Modd.mpr (Or.inr (Or.inl ⟨z, Finset.mem_Icc.mpr ⟨by omega, h2⟩, rfl⟩))
+          exact Finset.mem_biUnion.mpr ⟨{z, 2 * m + 3 + z}, hmem, by simp⟩
+        · by_cases h3 : z ≤ 2 * m + 1
+          · have hmem : {2 * m, 2 * m + 1} ∈ Modd m :=
+              mem_Modd.mpr (Or.inr (Or.inr (Or.inl rfl)))
+            have hz_eq : z = 2 * m ∨ z = 2 * m + 1 := by
+              by_cases hz0 : z = 2 * m
+              · exact Or.inl hz0
+              · right; omega
+            rcases hz_eq with rfl | rfl
+            · exact Finset.mem_biUnion.mpr ⟨{2 * m, 2 * m + 1}, hmem, by simp⟩
+            · exact Finset.mem_biUnion.mpr ⟨{2 * m, 2 * m + 1}, hmem, by simp⟩
+          · by_cases h4 : z ≤ 3 * m
+            · let i := z - (2 * m + 1)
+              have hiI : i ∈ Finset.Icc 1 (m - 1) := by
+                dsimp only [i]
+                exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+              have hmem : {i, 2 * m + 1 + i} ∈ Modd m :=
+                mem_Modd.mpr (Or.inl ⟨i, hiI, rfl⟩)
+              have hz_eq : z = 2 * m + 1 + i := by dsimp only [i]; omega
+              exact Finset.mem_biUnion.mpr ⟨{i, 2 * m + 1 + i}, hmem,
+                Finset.mem_insert.mpr (Or.inr (Finset.mem_singleton.mpr hz_eq))⟩
+            · by_cases h5 : z ≤ 3 * m + 2
+              · have hmem : {3 * m + 1, 3 * m + 2} ∈ Modd m :=
+                  mem_Modd.mpr (Or.inr (Or.inr (Or.inr rfl)))
+                have hz_eq : z = 3 * m + 1 ∨ z = 3 * m + 2 := by
+                  by_cases hz0 : z = 3 * m + 1
+                  · exact Or.inl hz0
+                  · right; omega
+                rcases hz_eq with rfl | rfl
+                · exact Finset.mem_biUnion.mpr ⟨{3 * m + 1, 3 * m + 2}, hmem, by simp⟩
+                · exact Finset.mem_biUnion.mpr ⟨{3 * m + 1, 3 * m + 2}, hmem, by simp⟩
+              · let i := z - (2 * m + 3)
+                have hiI : i ∈ Finset.Icc m (2 * m - 1) := by
+                  dsimp only [i]
+                  exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+                have hmem : {i, 2 * m + 3 + i} ∈ Modd m :=
+                  mem_Modd.mpr (Or.inr (Or.inl ⟨i, hiI, rfl⟩))
+                have hz_eq : z = 2 * m + 3 + i := by dsimp only [i]; omega
+                exact Finset.mem_biUnion.mpr ⟨{i, 2 * m + 3 + i}, hmem,
+                  Finset.mem_insert.mpr (Or.inr (Finset.mem_singleton.mpr hz_eq))⟩
+  · ext s
+    constructor
+    · intro hs
+      rcases Finset.mem_image.mp hs with ⟨A, hA, rfl⟩
+      rw [mem_Modd] at hA
+      rcases hA with ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | rfl | rfl
+      · rw [pair_sum (hne1 i hi)]
+        have hi1 := (Finset.mem_Icc.mp hi).1; have hi2 := (Finset.mem_Icc.mp hi).2
+        exact Finset.mem_image.mpr ⟨i, Finset.mem_Icc.mpr ⟨hi1, by omega⟩, by ring⟩
+      · rw [pair_sum (hne2 i hi)]
+        have hi1 := (Finset.mem_Icc.mp hi).1; have hi2 := (Finset.mem_Icc.mp hi).2
+        exact Finset.mem_image.mpr ⟨i + 1, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, by ring⟩
+      · rw [pair_sum hne3]
+        exact Finset.mem_image.mpr ⟨m, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, by ring⟩
+      · rw [pair_sum hne4]
+        exact Finset.mem_image.mpr ⟨2 * m + 1, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, by ring⟩
+    · intro hs
+      rcases Finset.mem_image.mp hs with ⟨j, hj, rfl⟩
+      have hj1 := (Finset.mem_Icc.mp hj).1; have hj2 := (Finset.mem_Icc.mp hj).2
+      by_cases h1 : j ≤ m - 1
+      · have hm1 : {j, 2 * m + 1 + j} ∈ Modd m :=
+          mem_Modd.mpr (Or.inl ⟨j, Finset.mem_Icc.mpr ⟨hj1, h1⟩, rfl⟩)
+        exact Finset.mem_image.mpr ⟨{j, 2 * m + 1 + j}, hm1,
+          by rw [pair_sum (hne1 j (Finset.mem_Icc.mpr ⟨hj1, h1⟩))]; ring⟩
+      · by_cases h2 : j = m
+        · have hm3 : {2 * m, 2 * m + 1} ∈ Modd m :=
+            mem_Modd.mpr (Or.inr (Or.inr (Or.inl rfl)))
+          subst j
+          exact Finset.mem_image.mpr ⟨{2 * m, 2 * m + 1}, hm3, by rw [pair_sum hne3]; ring⟩
+        · by_cases h3 : j ≤ 2 * m
+          · let i := j - 1
+            have hiI : i ∈ Finset.Icc m (2 * m - 1) :=
+              Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+            have hm2 : {i, 2 * m + 3 + i} ∈ Modd m :=
+              mem_Modd.mpr (Or.inr (Or.inl ⟨i, hiI, rfl⟩))
+            refine Finset.mem_image.mpr ⟨{i, 2 * m + 3 + i}, hm2, ?_⟩
+            rw [pair_sum (hne2 i hiI)]
+            dsimp only [i]
+            omega
+          · have hm4 : {3 * m + 1, 3 * m + 2} ∈ Modd m :=
+              mem_Modd.mpr (Or.inr (Or.inr (Or.inr rfl)))
+            exact Finset.mem_image.mpr ⟨{3 * m + 1, 3 * m + 2}, hm4,
+              by
+                  have hjEq : j = 2 * m + 1 := by omega
+                  subst j
+                  rw [pair_sum hne4] <;> omega⟩
+
+#print axioms ProofGen.GurvichNaumova.Modd_matching
+
+/-! ### Lemma 2(3): three distinct matchings for odd k ≥ 5 -/
+
+private lemma pair_not_mem_Mstd {k a b : ℕ} (hk : 1 ≤ k)
+    (hab : a < b) (hdiff : b - a ≠ k) :
+    ({a, b} : Finset ℕ) ∉ Mstd k := by
+  intro h
+  rcases Finset.mem_image.mp h with ⟨i, hi, hEq⟩
+  have hi1 := (Finset.mem_Icc.mp hi).1
+  have hi2 := (Finset.mem_Icc.mp hi).2
+  have hmem : a ∈ ({i, k + i} : Finset ℕ) := by rw [hEq]; simp
+  have hmem' : b ∈ ({i, k + i} : Finset ℕ) := by rw [hEq]; simp
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hmem hmem'
+  rcases hmem with rfl | hmem <;> rcases hmem' with rfl | hmem' <;> omega
+
+private lemma Modd_ne_Mstd (m : ℕ) (hm : 1 ≤ m) :
+    Modd m ≠ Mstd (2 * m + 1) := by
+  intro h
+  have hp : ({2 * m, 2 * m + 1} : Finset ℕ) ∈ Modd m :=
+    mem_Modd.mpr (Or.inr (Or.inr (Or.inl rfl)))
+  rw [h] at hp
+  exact pair_not_mem_Mstd (k := 2 * m + 1) (a := 2 * m) (b := 2 * m + 1)
+    (by omega) (by omega) (by omega) hp
+
+private lemma Mref_Modd_ne_Modd (m : ℕ) (hm : 2 ≤ m) :
+    Mref (2 * m + 1) (Modd m) ≠ Modd m := by
+  let k := 2 * m + 1
+  have hp_mem : ({1, k + 1} : Finset ℕ) ∈ Modd m := by
+    apply mem_Modd.mpr
+    refine Or.inl ⟨1, ?_, ?_⟩
+    · exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+    · dsimp only [k]
+  have hp_ref : ({k, 2 * k} : Finset ℕ) ∈ Mref k (Modd m) := by
+    refine Finset.mem_image.mpr ⟨{1, k + 1}, hp_mem, ?_⟩
+    ext z
+    simp only [Finset.mem_image, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro (⟨x, (rfl | rfl), rfl⟩)
+      · right; dsimp only [reflNat, k]; omega
+      · left; dsimp only [reflNat, k]; omega
+    · intro hz
+      rcases hz with rfl | rfl
+      · refine ⟨k + 1, by simp, ?_⟩
+        dsimp only [reflNat, k]; omega
+      · refine ⟨1, by simp, ?_⟩
+        dsimp only [reflNat, k]; omega
+  intro h
+  have hp_in : ({k, 2 * k} : Finset ℕ) ∈ Modd m := by
+    rw [h] at hp_ref
+    exact hp_ref
+  rw [mem_Modd] at hp_in
+  rcases hp_in with ⟨i, hi, hEq⟩ | ⟨i, hi, hEq⟩ | hEq | hEq
+  · have hi2 := (Finset.mem_Icc.mp hi).2
+    have hmem : 2 * k ∈ ({i, 2 * m + 1 + i} : Finset ℕ) := by
+      rw [← hEq]; simp
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hmem <;> omega
+  · have hi1 := (Finset.mem_Icc.mp hi).1
+    have hi2 := (Finset.mem_Icc.mp hi).2
+    have hmem : k ∈ ({i, 2 * m + 3 + i} : Finset ℕ) := by
+      rw [← hEq]; simp
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hmem <;> omega
+  · have hmem : 2 * k ∈ ({2 * m, 2 * m + 1} : Finset ℕ) := by rw [← hEq]; simp
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hmem <;> omega
+  · have hmem : 2 * k ∈ ({3 * m + 1, 3 * m + 2} : Finset ℕ) := by rw [← hEq]; simp
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hmem <;> omega
+
+lemma three_distinct_matchings_odd (m : ℕ) (hm : 2 ≤ m) :
+    ∃ M₁ M₂ M₃ : Finset (Finset ℕ),
+      IsKMatching (2 * m + 1) M₁ ∧ IsKMatching (2 * m + 1) M₂ ∧
+      IsKMatching (2 * m + 1) M₃ ∧ M₁ ≠ M₂ ∧ M₁ ≠ M₃ ∧ M₂ ≠ M₃ := by
+  let k := 2 * m + 1
+  let M₁ := Mstd k
+  let M₂ := Modd m
+  let M₃ := Mref k M₂
+  refine ⟨M₁, M₂, M₃, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact Mstd_matching k (by omega)
+  · exact Modd_matching m (by omega)
+  · exact Mref_matching k (Modd_matching m (by omega))
+  · intro h
+    exact Modd_ne_Mstd m (by omega) (by simpa [M₁, M₂, k] using h.symm)
+  · intro h
+    have hp0 : ({2 * m, 2 * m + 1} : Finset ℕ) ∈ Modd m :=
+      mem_Modd.mpr (Or.inr (Or.inr (Or.inl rfl)))
+    have href : ({2 * m + 2, 2 * m + 3} : Finset ℕ) ∈ M₃ := by
+      dsimp only [M₃, Mref, k]
+      refine Finset.mem_image.mpr ⟨{2 * m, 2 * m + 1}, hp0, ?_⟩
+      ext z
+      simp only [Finset.mem_image, Finset.mem_insert, Finset.mem_singleton]
+      constructor
+      · rintro (⟨x, (rfl | rfl), rfl⟩) <;> dsimp only [reflNat] <;> omega
+      · intro hz
+        rcases hz with rfl | rfl
+        · refine ⟨2 * m + 1, by simp, ?_⟩
+          dsimp only [reflNat]; omega
+        · refine ⟨2 * m, by simp, ?_⟩
+          dsimp only [reflNat]; omega
+    rw [← h] at href
+    exact pair_not_mem_Mstd (k := k) (a := 2 * m + 2) (b := 2 * m + 3)
+      (by omega) (by omega) (by omega) (by simpa [M₁, k] using href)
+  · intro h
+    exact Mref_Modd_ne_Modd m hm (by simpa [M₂, M₃, k] using h.symm)
+
+#print axioms ProofGen.GurvichNaumova.three_distinct_matchings_odd
+
+
+private lemma one_le_b_of {L : ℕ} {B : Finset (Finset ℤ)}
+    (h : IsBalancedPartition (Finset.Icc (-(L : ℤ)) (L : ℤ)) B) : 1 ≤ b L := by
+  classical
+  unfold b
+  have hsub : ({B} : Finset (Finset (Finset ℤ))) ⊆ balancedPartitions L := by
+    intro C hC
+    simp only [Finset.mem_singleton] at hC
+    subst C
+    exact mem_balancedPartitions_iff.mpr h
+  simpa using Finset.card_le_card hsub
+
+private lemma three_le_b_of {L : ℕ} {B₁ B₂ B₃ : Finset (Finset ℤ)}
+    (h₁ : IsBalancedPartition (Finset.Icc (-(L : ℤ)) (L : ℤ)) B₁)
+    (h₂ : IsBalancedPartition (Finset.Icc (-(L : ℤ)) (L : ℤ)) B₂)
+    (h₃ : IsBalancedPartition (Finset.Icc (-(L : ℤ)) (L : ℤ)) B₃)
+    (h₁₂ : B₁ ≠ B₂) (h₁₃ : B₁ ≠ B₃) (h₂₃ : B₂ ≠ B₃) : 3 ≤ b L := by
+  classical
+  unfold b
+  let P := insert B₁ (insert B₂ ({B₃} : Finset (Finset (Finset ℤ))))
+  have hsub : P ⊆ balancedPartitions L := by
+    intro B hB
+    simp only [P, Finset.mem_insert, Finset.mem_singleton] at hB
+    rcases hB with rfl | rfl | rfl
+    · exact mem_balancedPartitions_iff.mpr h₁
+    · exact mem_balancedPartitions_iff.mpr h₂
+    · exact mem_balancedPartitions_iff.mpr h₃
+  have hcard : P.card = 3 := by simp [P, h₁₂, h₁₃, h₂₃]
+  rw [← hcard]
+  exact Finset.card_le_card hsub
+
+/-! ### Explicit balanced partitions for L = 0 -/
+private def Bal0_1 : Finset (Finset ℤ) :=
+  {({0} : Finset ℤ)}
+theorem one_le_b_0 : 1 ≤ b 0 := by
+  apply one_le_b_of (B := Bal0_1)
+  unfold IsBalancedPartition IsBalancedBlock Bal0_1
+  decide
+#print axioms ProofGen.GurvichNaumova.one_le_b_0
+
+/-! ### Explicit balanced partitions for L = 1 -/
+private def Bal1_1 : Finset (Finset ℤ) :=
+  {({-1, 0, 1} : Finset ℤ)}
+theorem one_le_b_1 : 1 ≤ b 1 := by
+  apply one_le_b_of (B := Bal1_1)
+  unfold IsBalancedPartition IsBalancedBlock Bal1_1
+  decide
+#print axioms ProofGen.GurvichNaumova.one_le_b_1
+
+/-! ### Explicit balanced partitions for L = 3 -/
+private def Bal3_1 : Finset (Finset ℤ) :=
+  {({-3, 1, 2} : Finset ℤ), ({-2, -1, 3} : Finset ℤ), ({0} : Finset ℤ)}
+theorem one_le_b_3 : 1 ≤ b 3 := by
+  apply one_le_b_of (B := Bal3_1)
+  unfold IsBalancedPartition IsBalancedBlock Bal3_1
+  decide
+#print axioms ProofGen.GurvichNaumova.one_le_b_3
+
+/-! ### Explicit balanced partitions for L = 7 -/
+private def Bal7_1 : Finset (Finset ℤ) :=
+  {({-7, 0, 7} : Finset ℤ), ({-6, 1, 5} : Finset ℤ), ({-5, 2, 3} : Finset ℤ), ({-4, -2, 6} : Finset ℤ), ({-3, -1, 4} : Finset ℤ)}
+private def Bal7_2 : Finset (Finset ℤ) :=
+  {({-7, 0, 7} : Finset ℤ), ({-6, 2, 4} : Finset ℤ), ({-5, -1, 6} : Finset ℤ), ({-4, 1, 3} : Finset ℤ), ({-3, -2, 5} : Finset ℤ)}
+private def Bal7_3 : Finset (Finset ℤ) :=
+  {({-7, 1, 6} : Finset ℤ), ({-6, -1, 7} : Finset ℤ), ({-5, 2, 3} : Finset ℤ), ({-4, 0, 4} : Finset ℤ), ({-3, -2, 5} : Finset ℤ)}
+theorem three_le_b_7 : 3 ≤ b 7 := by
+  apply three_le_b_of (B₁ := Bal7_1) (B₂ := Bal7_2) (B₃ := Bal7_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal7_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal7_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal7_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_7
+
+/-! ### Explicit balanced partitions for L = 9 -/
+private def Bal9_1 : Finset (Finset ℤ) :=
+  {({-9, 1, 8} : Finset ℤ), ({-8, 2, 6} : Finset ℤ), ({-7, 3, 4} : Finset ℤ), ({-6, -3, 9} : Finset ℤ), ({-5, -2, 7} : Finset ℤ), ({-4, -1, 5} : Finset ℤ), ({0} : Finset ℤ)}
+private def Bal9_2 : Finset (Finset ℤ) :=
+  {({-9, 1, 8} : Finset ℤ), ({-8, 2, 6} : Finset ℤ), ({-7, 3, 4} : Finset ℤ), ({-6, -1, 7} : Finset ℤ), ({-5, -4, 9} : Finset ℤ), ({-3, -2, 5} : Finset ℤ), ({0} : Finset ℤ)}
+private def Bal9_3 : Finset (Finset ℤ) :=
+  {({-9, 1, 8} : Finset ℤ), ({-8, 3, 5} : Finset ℤ), ({-7, -2, 9} : Finset ℤ), ({-6, 2, 4} : Finset ℤ), ({-5, -1, 6} : Finset ℤ), ({-4, -3, 7} : Finset ℤ), ({0} : Finset ℤ)}
+theorem three_le_b_9 : 3 ≤ b 9 := by
+  apply three_le_b_of (B₁ := Bal9_1) (B₂ := Bal9_2) (B₃ := Bal9_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal9_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal9_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal9_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_9
+
+/-! ### Explicit balanced partitions for L = 10 -/
+private def Bal10_1 : Finset (Finset ℤ) :=
+  {({-10, 0, 10} : Finset ℤ), ({-9, 1, 8} : Finset ℤ), ({-8, 2, 6} : Finset ℤ), ({-7, 3, 4} : Finset ℤ), ({-6, -3, 9} : Finset ℤ), ({-5, -2, 7} : Finset ℤ), ({-4, -1, 5} : Finset ℤ)}
+private def Bal10_2 : Finset (Finset ℤ) :=
+  {({-10, 0, 10} : Finset ℤ), ({-9, 1, 8} : Finset ℤ), ({-8, 2, 6} : Finset ℤ), ({-7, 3, 4} : Finset ℤ), ({-6, -1, 7} : Finset ℤ), ({-5, -4, 9} : Finset ℤ), ({-3, -2, 5} : Finset ℤ)}
+private def Bal10_3 : Finset (Finset ℤ) :=
+  {({-10, 0, 10} : Finset ℤ), ({-9, 1, 8} : Finset ℤ), ({-8, 3, 5} : Finset ℤ), ({-7, -2, 9} : Finset ℤ), ({-6, 2, 4} : Finset ℤ), ({-5, -1, 6} : Finset ℤ), ({-4, -3, 7} : Finset ℤ)}
+theorem three_le_b_10 : 3 ≤ b 10 := by
+  apply three_le_b_of (B₁ := Bal10_1) (B₂ := Bal10_2) (B₃ := Bal10_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal10_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal10_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal10_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_10
+
+/-! ### Explicit balanced partitions for L = 12 -/
+private def Bal12_1 : Finset (Finset ℤ) :=
+  {({-12, 1, 11} : Finset ℤ), ({-11, -1, 12} : Finset ℤ), ({-10, 3, 7} : Finset ℤ), ({-9, 4, 5} : Finset ℤ), ({-8, 2, 6} : Finset ℤ), ({-7, -3, 10} : Finset ℤ), ({-6, -2, 8} : Finset ℤ), ({-5, -4, 9} : Finset ℤ), ({0} : Finset ℤ)}
+private def Bal12_2 : Finset (Finset ℤ) :=
+  {({-12, 1, 11} : Finset ℤ), ({-11, -1, 12} : Finset ℤ), ({-10, 3, 7} : Finset ℤ), ({-9, 4, 5} : Finset ℤ), ({-8, 2, 6} : Finset ℤ), ({-7, -2, 9} : Finset ℤ), ({-6, -4, 10} : Finset ℤ), ({-5, -3, 8} : Finset ℤ), ({0} : Finset ℤ)}
+private def Bal12_3 : Finset (Finset ℤ) :=
+  {({-12, 1, 11} : Finset ℤ), ({-11, -1, 12} : Finset ℤ), ({-10, 4, 6} : Finset ℤ), ({-9, 2, 7} : Finset ℤ), ({-8, 3, 5} : Finset ℤ), ({-7, -3, 10} : Finset ℤ), ({-6, -2, 8} : Finset ℤ), ({-5, -4, 9} : Finset ℤ), ({0} : Finset ℤ)}
+theorem three_le_b_12 : 3 ≤ b 12 := by
+  apply three_le_b_of (B₁ := Bal12_1) (B₂ := Bal12_2) (B₃ := Bal12_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal12_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal12_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal12_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_12
+
+/-! ### Explicit balanced partitions for L = 13 -/
+private def Bal13_1 : Finset (Finset ℤ) :=
+  {({-13, 0, 13} : Finset ℤ), ({-12, 1, 11} : Finset ℤ), ({-11, -1, 12} : Finset ℤ), ({-10, 3, 7} : Finset ℤ), ({-9, 4, 5} : Finset ℤ), ({-8, 2, 6} : Finset ℤ), ({-7, -3, 10} : Finset ℤ), ({-6, -2, 8} : Finset ℤ), ({-5, -4, 9} : Finset ℤ)}
+private def Bal13_2 : Finset (Finset ℤ) :=
+  {({-13, 0, 13} : Finset ℤ), ({-12, 1, 11} : Finset ℤ), ({-11, -1, 12} : Finset ℤ), ({-10, 3, 7} : Finset ℤ), ({-9, 4, 5} : Finset ℤ), ({-8, 2, 6} : Finset ℤ), ({-7, -2, 9} : Finset ℤ), ({-6, -4, 10} : Finset ℤ), ({-5, -3, 8} : Finset ℤ)}
+private def Bal13_3 : Finset (Finset ℤ) :=
+  {({-13, 0, 13} : Finset ℤ), ({-12, 1, 11} : Finset ℤ), ({-11, -1, 12} : Finset ℤ), ({-10, 4, 6} : Finset ℤ), ({-9, 2, 7} : Finset ℤ), ({-8, 3, 5} : Finset ℤ), ({-7, -3, 10} : Finset ℤ), ({-6, -2, 8} : Finset ℤ), ({-5, -4, 9} : Finset ℤ)}
+theorem three_le_b_13 : 3 ≤ b 13 := by
+  apply three_le_b_of (B₁ := Bal13_1) (B₂ := Bal13_2) (B₃ := Bal13_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal13_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal13_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal13_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_13
+
+/-! ### Three distinct balanced partitions for L = 15 -/
+private def Bal15_1 : Finset (Finset ℤ) :=
+  {({-15, 1, 14} : Finset ℤ), ({-14, 2, 12} : Finset ℤ), ({-13, 3, 10} : Finset ℤ), ({-12, 4, 8} : Finset ℤ), ({-11, 5, 6} : Finset ℤ), ({-10, -5, 15} : Finset ℤ), ({-9, -4, 13} : Finset ℤ), ({-8, -3, 11} : Finset ℤ), ({-7, -2, 9} : Finset ℤ), ({-6, -1, 7} : Finset ℤ), ({0} : Finset ℤ)}
+private def Bal15_2 : Finset (Finset ℤ) :=
+  {({-15, 5, 10} : Finset ℤ), ({-14, -1, 15} : Finset ℤ), ({-13, 4, 9} : Finset ℤ), ({-12, -2, 14} : Finset ℤ), ({-11, 3, 8} : Finset ℤ), ({-10, -3, 13} : Finset ℤ), ({-9, 2, 7} : Finset ℤ), ({-8, -4, 12} : Finset ℤ), ({-7, 1, 6} : Finset ℤ), ({-6, -5, 11} : Finset ℤ), ({0} : Finset ℤ)}
+private def Bal15_3 : Finset (Finset ℤ) :=
+  {({-15, 1, 14} : Finset ℤ), ({-14, 2, 12} : Finset ℤ), ({-13, 3, 10} : Finset ℤ), ({-12, 4, 8} : Finset ℤ), ({-11, 5, 6} : Finset ℤ), ({-10, -3, 13} : Finset ℤ), ({-9, -2, 11} : Finset ℤ), ({-8, -7, 15} : Finset ℤ), ({-6, -1, 7} : Finset ℤ), ({-5, -4, 9} : Finset ℤ), ({0} : Finset ℤ)}
+theorem three_le_b_15 : 3 ≤ b 15 := by
+  apply three_le_b_of (B₁ := Bal15_1) (B₂ := Bal15_2) (B₃ := Bal15_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal15_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal15_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal15_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_15
+
+/-! ### Three distinct balanced partitions for L = 16 -/
+private def Bal16_1 : Finset (Finset ℤ) :=
+  {({-16, 0, 16} : Finset ℤ), ({-15, 1, 14} : Finset ℤ), ({-14, 2, 12} : Finset ℤ), ({-13, 3, 10} : Finset ℤ), ({-12, 4, 8} : Finset ℤ), ({-11, 5, 6} : Finset ℤ), ({-10, -5, 15} : Finset ℤ), ({-9, -4, 13} : Finset ℤ), ({-8, -3, 11} : Finset ℤ), ({-7, -2, 9} : Finset ℤ), ({-6, -1, 7} : Finset ℤ)}
+private def Bal16_2 : Finset (Finset ℤ) :=
+  {({-16, 0, 16} : Finset ℤ), ({-15, 5, 10} : Finset ℤ), ({-14, -1, 15} : Finset ℤ), ({-13, 4, 9} : Finset ℤ), ({-12, -2, 14} : Finset ℤ), ({-11, 3, 8} : Finset ℤ), ({-10, -3, 13} : Finset ℤ), ({-9, 2, 7} : Finset ℤ), ({-8, -4, 12} : Finset ℤ), ({-7, 1, 6} : Finset ℤ), ({-6, -5, 11} : Finset ℤ)}
+private def Bal16_3 : Finset (Finset ℤ) :=
+  {({-16, 1, 15} : Finset ℤ), ({-15, 2, 13} : Finset ℤ), ({-14, 3, 11} : Finset ℤ), ({-13, 4, 9} : Finset ℤ), ({-12, 5, 7} : Finset ℤ), ({-11, -5, 16} : Finset ℤ), ({-10, -4, 14} : Finset ℤ), ({-9, -3, 12} : Finset ℤ), ({-8, -2, 10} : Finset ℤ), ({-7, -1, 8} : Finset ℤ), ({-6, 0, 6} : Finset ℤ)}
+theorem three_le_b_16 : 3 ≤ b 16 := by
+  apply three_le_b_of (B₁ := Bal16_1) (B₂ := Bal16_2) (B₃ := Bal16_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal16_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal16_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal16_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_16
+
+/-! ### Three distinct balanced partitions for L = 18 -/
+private def Bal18_1 : Finset (Finset ℤ) :=
+  {({-18, 1, 17} : Finset ℤ), ({-17, 2, 15} : Finset ℤ), ({-16, 3, 13} : Finset ℤ), ({-15, 4, 11} : Finset ℤ), ({-14, 5, 9} : Finset ℤ), ({-13, 6, 7} : Finset ℤ), ({-12, -6, 18} : Finset ℤ), ({-11, -5, 16} : Finset ℤ), ({-10, -4, 14} : Finset ℤ), ({-9, -3, 12} : Finset ℤ), ({-8, -2, 10} : Finset ℤ), ({-7, -1, 8} : Finset ℤ), ({0} : Finset ℤ)}
+private def Bal18_2 : Finset (Finset ℤ) :=
+  {({-18, 6, 12} : Finset ℤ), ({-17, -1, 18} : Finset ℤ), ({-16, 5, 11} : Finset ℤ), ({-15, -2, 17} : Finset ℤ), ({-14, 4, 10} : Finset ℤ), ({-13, -3, 16} : Finset ℤ), ({-12, 3, 9} : Finset ℤ), ({-11, -4, 15} : Finset ℤ), ({-10, 2, 8} : Finset ℤ), ({-9, -5, 14} : Finset ℤ), ({-8, 1, 7} : Finset ℤ), ({-7, -6, 13} : Finset ℤ), ({0} : Finset ℤ)}
+private def Bal18_3 : Finset (Finset ℤ) :=
+  {({-18, 1, 17} : Finset ℤ), ({-17, 2, 15} : Finset ℤ), ({-16, 3, 13} : Finset ℤ), ({-15, 4, 11} : Finset ℤ), ({-14, 5, 9} : Finset ℤ), ({-13, 6, 7} : Finset ℤ), ({-12, -2, 14} : Finset ℤ), ({-11, -5, 16} : Finset ℤ), ({-10, -8, 18} : Finset ℤ), ({-9, -3, 12} : Finset ℤ), ({-7, -1, 8} : Finset ℤ), ({-6, -4, 10} : Finset ℤ), ({0} : Finset ℤ)}
+theorem three_le_b_18 : 3 ≤ b 18 := by
+  apply three_le_b_of (B₁ := Bal18_1) (B₂ := Bal18_2) (B₃ := Bal18_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal18_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal18_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal18_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_18
+
+/-! ### Three distinct balanced partitions for L = 19 -/
+private def Bal19_1 : Finset (Finset ℤ) :=
+  {({-19, 0, 19} : Finset ℤ), ({-18, 1, 17} : Finset ℤ), ({-17, 2, 15} : Finset ℤ), ({-16, 3, 13} : Finset ℤ), ({-15, 4, 11} : Finset ℤ), ({-14, 5, 9} : Finset ℤ), ({-13, 6, 7} : Finset ℤ), ({-12, -6, 18} : Finset ℤ), ({-11, -5, 16} : Finset ℤ), ({-10, -4, 14} : Finset ℤ), ({-9, -3, 12} : Finset ℤ), ({-8, -2, 10} : Finset ℤ), ({-7, -1, 8} : Finset ℤ)}
+private def Bal19_2 : Finset (Finset ℤ) :=
+  {({-19, 0, 19} : Finset ℤ), ({-18, 6, 12} : Finset ℤ), ({-17, -1, 18} : Finset ℤ), ({-16, 5, 11} : Finset ℤ), ({-15, -2, 17} : Finset ℤ), ({-14, 4, 10} : Finset ℤ), ({-13, -3, 16} : Finset ℤ), ({-12, 3, 9} : Finset ℤ), ({-11, -4, 15} : Finset ℤ), ({-10, 2, 8} : Finset ℤ), ({-9, -5, 14} : Finset ℤ), ({-8, 1, 7} : Finset ℤ), ({-7, -6, 13} : Finset ℤ)}
+private def Bal19_3 : Finset (Finset ℤ) :=
+  {({-19, 1, 18} : Finset ℤ), ({-18, 2, 16} : Finset ℤ), ({-17, 3, 14} : Finset ℤ), ({-16, 4, 12} : Finset ℤ), ({-15, 5, 10} : Finset ℤ), ({-14, 6, 8} : Finset ℤ), ({-13, -6, 19} : Finset ℤ), ({-12, -5, 17} : Finset ℤ), ({-11, -4, 15} : Finset ℤ), ({-10, -3, 13} : Finset ℤ), ({-9, -2, 11} : Finset ℤ), ({-8, -1, 9} : Finset ℤ), ({-7, 0, 7} : Finset ℤ)}
+theorem three_le_b_19 : 3 ≤ b 19 := by
+  apply three_le_b_of (B₁ := Bal19_1) (B₂ := Bal19_2) (B₃ := Bal19_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal19_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal19_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal19_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_19
+
+/-! ### Three distinct balanced partitions for L = 21 -/
+private def Bal21_1 : Finset (Finset ℤ) :=
+  {({-21, 1, 20} : Finset ℤ), ({-20, 2, 18} : Finset ℤ), ({-19, 3, 16} : Finset ℤ), ({-18, 4, 14} : Finset ℤ), ({-17, 5, 12} : Finset ℤ), ({-16, 6, 10} : Finset ℤ), ({-15, 7, 8} : Finset ℤ), ({-14, -7, 21} : Finset ℤ), ({-13, -6, 19} : Finset ℤ), ({-12, -5, 17} : Finset ℤ), ({-11, -4, 15} : Finset ℤ), ({-10, -3, 13} : Finset ℤ), ({-9, -2, 11} : Finset ℤ), ({-8, -1, 9} : Finset ℤ), ({0} : Finset ℤ)}
+private def Bal21_2 : Finset (Finset ℤ) :=
+  {({-21, 7, 14} : Finset ℤ), ({-20, -1, 21} : Finset ℤ), ({-19, 6, 13} : Finset ℤ), ({-18, -2, 20} : Finset ℤ), ({-17, 5, 12} : Finset ℤ), ({-16, -3, 19} : Finset ℤ), ({-15, 4, 11} : Finset ℤ), ({-14, -4, 18} : Finset ℤ), ({-13, 3, 10} : Finset ℤ), ({-12, -5, 17} : Finset ℤ), ({-11, 2, 9} : Finset ℤ), ({-10, -6, 16} : Finset ℤ), ({-9, 1, 8} : Finset ℤ), ({-8, -7, 15} : Finset ℤ), ({0} : Finset ℤ)}
+private def Bal21_3 : Finset (Finset ℤ) :=
+  {({-21, 1, 20} : Finset ℤ), ({-20, 2, 18} : Finset ℤ), ({-19, 3, 16} : Finset ℤ), ({-18, 4, 14} : Finset ℤ), ({-17, 5, 12} : Finset ℤ), ({-16, 6, 10} : Finset ℤ), ({-15, 7, 8} : Finset ℤ), ({-14, -5, 19} : Finset ℤ), ({-13, -4, 17} : Finset ℤ), ({-12, -3, 15} : Finset ℤ), ({-11, -10, 21} : Finset ℤ), ({-9, -2, 11} : Finset ℤ), ({-8, -1, 9} : Finset ℤ), ({-7, -6, 13} : Finset ℤ), ({0} : Finset ℤ)}
+theorem three_le_b_21 : 3 ≤ b 21 := by
+  apply three_le_b_of (B₁ := Bal21_1) (B₂ := Bal21_2) (B₃ := Bal21_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal21_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal21_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal21_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_21
+
+/-! ### Three distinct balanced partitions for L = 22 -/
+private def Bal22_1 : Finset (Finset ℤ) :=
+  {({-22, 0, 22} : Finset ℤ), ({-21, 1, 20} : Finset ℤ), ({-20, 2, 18} : Finset ℤ), ({-19, 3, 16} : Finset ℤ), ({-18, 4, 14} : Finset ℤ), ({-17, 5, 12} : Finset ℤ), ({-16, 6, 10} : Finset ℤ), ({-15, 7, 8} : Finset ℤ), ({-14, -7, 21} : Finset ℤ), ({-13, -6, 19} : Finset ℤ), ({-12, -5, 17} : Finset ℤ), ({-11, -4, 15} : Finset ℤ), ({-10, -3, 13} : Finset ℤ), ({-9, -2, 11} : Finset ℤ), ({-8, -1, 9} : Finset ℤ)}
+private def Bal22_2 : Finset (Finset ℤ) :=
+  {({-22, 0, 22} : Finset ℤ), ({-21, 7, 14} : Finset ℤ), ({-20, -1, 21} : Finset ℤ), ({-19, 6, 13} : Finset ℤ), ({-18, -2, 20} : Finset ℤ), ({-17, 5, 12} : Finset ℤ), ({-16, -3, 19} : Finset ℤ), ({-15, 4, 11} : Finset ℤ), ({-14, -4, 18} : Finset ℤ), ({-13, 3, 10} : Finset ℤ), ({-12, -5, 17} : Finset ℤ), ({-11, 2, 9} : Finset ℤ), ({-10, -6, 16} : Finset ℤ), ({-9, 1, 8} : Finset ℤ), ({-8, -7, 15} : Finset ℤ)}
+private def Bal22_3 : Finset (Finset ℤ) :=
+  {({-22, 1, 21} : Finset ℤ), ({-21, 2, 19} : Finset ℤ), ({-20, 3, 17} : Finset ℤ), ({-19, 4, 15} : Finset ℤ), ({-18, 5, 13} : Finset ℤ), ({-17, 6, 11} : Finset ℤ), ({-16, 7, 9} : Finset ℤ), ({-15, -7, 22} : Finset ℤ), ({-14, -6, 20} : Finset ℤ), ({-13, -5, 18} : Finset ℤ), ({-12, -4, 16} : Finset ℤ), ({-11, -3, 14} : Finset ℤ), ({-10, -2, 12} : Finset ℤ), ({-9, -1, 10} : Finset ℤ), ({-8, 0, 8} : Finset ℤ)}
+theorem three_le_b_22 : 3 ≤ b 22 := by
+  apply three_le_b_of (B₁ := Bal22_1) (B₂ := Bal22_2) (B₃ := Bal22_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal22_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal22_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal22_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_22
+
+/-! ### Three distinct balanced partitions for L = 24 -/
+private def Bal24_1 : Finset (Finset ℤ) :=
+  {({-24, 1, 23} : Finset ℤ), ({-23, 2, 21} : Finset ℤ), ({-22, 3, 19} : Finset ℤ), ({-21, 4, 17} : Finset ℤ), ({-20, 5, 15} : Finset ℤ), ({-19, 6, 13} : Finset ℤ), ({-18, 7, 11} : Finset ℤ), ({-17, 8, 9} : Finset ℤ), ({-16, -8, 24} : Finset ℤ), ({-15, -7, 22} : Finset ℤ), ({-14, -6, 20} : Finset ℤ), ({-13, -5, 18} : Finset ℤ), ({-12, -4, 16} : Finset ℤ), ({-11, -3, 14} : Finset ℤ), ({-10, -2, 12} : Finset ℤ), ({-9, -1, 10} : Finset ℤ), ({0} : Finset ℤ)}
+private def Bal24_2 : Finset (Finset ℤ) :=
+  {({-24, 8, 16} : Finset ℤ), ({-23, -1, 24} : Finset ℤ), ({-22, 7, 15} : Finset ℤ), ({-21, -2, 23} : Finset ℤ), ({-20, 6, 14} : Finset ℤ), ({-19, -3, 22} : Finset ℤ), ({-18, 5, 13} : Finset ℤ), ({-17, -4, 21} : Finset ℤ), ({-16, 4, 12} : Finset ℤ), ({-15, -5, 20} : Finset ℤ), ({-14, 3, 11} : Finset ℤ), ({-13, -6, 19} : Finset ℤ), ({-12, 2, 10} : Finset ℤ), ({-11, -7, 18} : Finset ℤ), ({-10, 1, 9} : Finset ℤ), ({-9, -8, 17} : Finset ℤ), ({0} : Finset ℤ)}
+private def Bal24_3 : Finset (Finset ℤ) :=
+  {({-24, 1, 23} : Finset ℤ), ({-23, 2, 21} : Finset ℤ), ({-22, 3, 19} : Finset ℤ), ({-21, 4, 17} : Finset ℤ), ({-20, 5, 15} : Finset ℤ), ({-19, 6, 13} : Finset ℤ), ({-18, 7, 11} : Finset ℤ), ({-17, 8, 9} : Finset ℤ), ({-16, -6, 22} : Finset ℤ), ({-15, -5, 20} : Finset ℤ), ({-14, -10, 24} : Finset ℤ), ({-13, -3, 16} : Finset ℤ), ({-12, -2, 14} : Finset ℤ), ({-11, -7, 18} : Finset ℤ), ({-9, -1, 10} : Finset ℤ), ({-8, -4, 12} : Finset ℤ), ({0} : Finset ℤ)}
+theorem three_le_b_24 : 3 ≤ b 24 := by
+  apply three_le_b_of (B₁ := Bal24_1) (B₂ := Bal24_2) (B₃ := Bal24_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal24_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal24_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal24_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_24
+
+/-! ### Three distinct balanced partitions for L = 25 -/
+private def Bal25_1 : Finset (Finset ℤ) :=
+  {({-25, 0, 25} : Finset ℤ), ({-24, 1, 23} : Finset ℤ), ({-23, 2, 21} : Finset ℤ), ({-22, 3, 19} : Finset ℤ), ({-21, 4, 17} : Finset ℤ), ({-20, 5, 15} : Finset ℤ), ({-19, 6, 13} : Finset ℤ), ({-18, 7, 11} : Finset ℤ), ({-17, 8, 9} : Finset ℤ), ({-16, -8, 24} : Finset ℤ), ({-15, -7, 22} : Finset ℤ), ({-14, -6, 20} : Finset ℤ), ({-13, -5, 18} : Finset ℤ), ({-12, -4, 16} : Finset ℤ), ({-11, -3, 14} : Finset ℤ), ({-10, -2, 12} : Finset ℤ), ({-9, -1, 10} : Finset ℤ)}
+private def Bal25_2 : Finset (Finset ℤ) :=
+  {({-25, 0, 25} : Finset ℤ), ({-24, 8, 16} : Finset ℤ), ({-23, -1, 24} : Finset ℤ), ({-22, 7, 15} : Finset ℤ), ({-21, -2, 23} : Finset ℤ), ({-20, 6, 14} : Finset ℤ), ({-19, -3, 22} : Finset ℤ), ({-18, 5, 13} : Finset ℤ), ({-17, -4, 21} : Finset ℤ), ({-16, 4, 12} : Finset ℤ), ({-15, -5, 20} : Finset ℤ), ({-14, 3, 11} : Finset ℤ), ({-13, -6, 19} : Finset ℤ), ({-12, 2, 10} : Finset ℤ), ({-11, -7, 18} : Finset ℤ), ({-10, 1, 9} : Finset ℤ), ({-9, -8, 17} : Finset ℤ)}
+private def Bal25_3 : Finset (Finset ℤ) :=
+  {({-25, 1, 24} : Finset ℤ), ({-24, 2, 22} : Finset ℤ), ({-23, 3, 20} : Finset ℤ), ({-22, 4, 18} : Finset ℤ), ({-21, 5, 16} : Finset ℤ), ({-20, 6, 14} : Finset ℤ), ({-19, 7, 12} : Finset ℤ), ({-18, 8, 10} : Finset ℤ), ({-17, -8, 25} : Finset ℤ), ({-16, -7, 23} : Finset ℤ), ({-15, -6, 21} : Finset ℤ), ({-14, -5, 19} : Finset ℤ), ({-13, -4, 17} : Finset ℤ), ({-12, -3, 15} : Finset ℤ), ({-11, -2, 13} : Finset ℤ), ({-10, -1, 11} : Finset ℤ), ({-9, 0, 9} : Finset ℤ)}
+theorem three_le_b_25 : 3 ≤ b 25 := by
+  apply three_le_b_of (B₁ := Bal25_1) (B₂ := Bal25_2) (B₃ := Bal25_3)
+  · unfold IsBalancedPartition IsBalancedBlock Bal25_1
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal25_2
+    decide
+  · unfold IsBalancedPartition IsBalancedBlock Bal25_3
+    decide
+  · decide
+  · decide
+  · decide
+#print axioms ProofGen.GurvichNaumova.three_le_b_25
+/-! ### Small exceptional-set facts for Theorem 2's induction -/
+
+private lemma InE_of_pos_le_fourteen {n : ℕ} (hpos : 1 ≤ n) (hle : n ≤ 14) : InE n := by
+  interval_cases n
+  · left; unfold InN1; simp
+  · left; unfold InN1; simp
+  · left; unfold InN1; simp
+  · left; unfold InN1; simp
+  · left; unfold InN1; right; exact ⟨2, by norm_num, by simp⟩
+  · right; unfold InN2; right; left; exact ⟨2, by norm_num, by norm_num⟩
+  · left; unfold InN1; right; exact ⟨2, by norm_num, by simp⟩
+  · left; unfold InN1; right; exact ⟨2, by norm_num, by simp⟩
+  · left; unfold InN1; right; exact ⟨2, by norm_num, by simp⟩
+  · left; unfold InN1; right; exact ⟨2, by norm_num, by simp⟩
+  · left; unfold InN1; right; exact ⟨2, by norm_num, by simp⟩
+  · left; unfold InN1; right; exact ⟨2, by norm_num, by simp⟩
+  · right; unfold InN2; left; rfl
+  · left; unfold InN1; right; exact ⟨2, by norm_num, by simp⟩
+
+lemma InE_twentyone : InE 21 := by
+  right
+  unfold InN2
+  right; right
+  exact ⟨3, by norm_num, by norm_num⟩
+
+private lemma pow_three_cluster_bounds {t n : ℕ} (ht : 3 ≤ t)
+    (hlo : 15 ≤ n) (hhi : n ≤ 20) :
+    n ≠ 3 ^ t - 4 ∧ n ≠ 3 ^ t - 2 ∧
+    n ≠ 3 ^ t - 1 ∧ n ≠ 3 ^ t ∧
+    n ≠ 3 ^ t + 1 ∧ n ≠ 3 ^ t + 2 ∧
+    n ≠ 3 ^ t + 3 ∧ n ≠ 3 ^ t + 5 ∧
+    n ≠ 3 ^ t - 3 ∧ n ≠ 3 ^ t - 6 := by
+  have h27 : 27 ≤ 3 ^ t := by
+    calc (27 : ℕ) = 3 ^ 3 := by norm_num
+      _ ≤ 3 ^ t := Nat.pow_le_pow_right (by norm_num) ht
+  omega
+
+lemma not_InE_of_ge_fifteen_le_twenty {n : ℕ}
+    (hlo : 15 ≤ n) (hhi : n ≤ 20) : ¬ InE n := by
+  intro h
+  unfold InE InN1 InN2 at h
+  rcases h with (h | ⟨t, ht, hbad⟩) | (h13 | ⟨t, ht, hbad⟩ | ⟨t, ht, hbad⟩)
+  · omega
+  · have ht3 : 3 ≤ t := by
+      by_contra hNot
+      have ht2 : t = 2 := by omega
+      subst t
+      norm_num at hbad
+      omega
+    have hb := pow_three_cluster_bounds ht3 hlo hhi
+    omega
+  · omega
+  · have ht3 : 3 ≤ t := by
+      by_contra hNot
+      have ht2 : t = 2 := by omega
+      subst t
+      norm_num at hbad
+      omega
+    have hb := pow_three_cluster_bounds ht3 hlo hhi
+    omega
+  · have ht3 : 3 ≤ t := by
+      by_contra hNot
+      have ht2 : t = 2 := by omega
+      subst t
+      norm_num at hbad
+      omega
+    have hb := pow_three_cluster_bounds ht3 hlo hhi
+    omega
+
+#print axioms ProofGen.GurvichNaumova.InE_twentyone
+#print axioms ProofGen.GurvichNaumova.not_InE_of_ge_fifteen_le_twenty
+
+/-! ### Lemma 3(1): general balanced partition of [-L, L] -/
+
+private def BalA (k i : ℕ) : Finset ℤ :=
+  {(-((3 * k - i : ℕ) : ℤ)), ((1 + i : ℕ) : ℤ), ((3 * k - 1 - 2 * i : ℕ) : ℤ)}
+
+private def BalB (k i : ℕ) : Finset ℤ :=
+  {(-((2 * k - i : ℕ) : ℤ)), (-((k - i : ℕ) : ℤ)), ((3 * k - 2 * i : ℕ) : ℤ)}
+
+private def BalOne (L : ℕ) : Finset (Finset ℤ) :=
+  let k := L / 3
+  ((Finset.range k).image (BalA k) ∪ (Finset.range k).image (BalB k)) ∪
+    (if L % 3 = 0 then ({({0} : Finset ℤ)} : Finset (Finset ℤ))
+     else {({(-(L : ℤ)), 0, (L : ℤ)} : Finset ℤ)})
+
+private lemma mem_triple {a b c z : ℤ} (h : z ∈ ({a, b, c} : Finset ℤ)) :
+    z = a ∨ z = b ∨ z = c := by
+  simpa [Finset.mem_insert, Finset.mem_singleton, or_assoc] using h
+
+private lemma BalA_block {k i : ℕ} (hk : 1 ≤ k) (hi : i ≤ k - 1) : IsBalancedBlock (BalA k i) := by
+  right
+  have h1 : (0 : ℤ) < ((3 * k - i : ℕ) : ℤ) := by exact_mod_cast (show 0 < 3 * k - i by omega)
+  have h2 : (0 : ℤ) ≤ (1 : ℤ) + (i : ℤ) := by positivity
+  have h3 : (1 : ℤ) + (i : ℤ) < ((3 * k - 1 - 2 * i : ℕ) : ℤ) := by
+    exact_mod_cast (show 1 + i < 3 * k - 1 - 2 * i by omega)
+  have hne12 : -((3 * k - i : ℕ) : ℤ) ≠ (1 : ℤ) + (i : ℤ) := by linarith
+  have hne13 : -((3 * k - i : ℕ) : ℤ) ≠ ((3 * k - 1 - 2 * i : ℕ) : ℤ) := by linarith
+  have hne23 : (1 : ℤ) + (i : ℤ) ≠ ((3 * k - 1 - 2 * i : ℕ) : ℤ) := by linarith
+  refine ⟨?_, ?_⟩
+  · unfold BalA
+    simp [hne12, hne13, hne23]
+  · unfold BalA
+    simp [hne12, hne13, hne23]
+    omega
+
+private lemma BalB_block {k i : ℕ} (hk : 1 ≤ k) (hi : i ≤ k - 1) : IsBalancedBlock (BalB k i) := by
+  right
+  have h1 : (0 : ℤ) < ((2 * k - i : ℕ) : ℤ) := by exact_mod_cast (show 0 < 2 * k - i by omega)
+  have h2 : (0 : ℤ) < ((k - i : ℕ) : ℤ) := by exact_mod_cast (show 0 < k - i by omega)
+  have h3 : (0 : ℤ) < ((3 * k - 2 * i : ℕ) : ℤ) := by exact_mod_cast (show 0 < 3 * k - 2 * i by omega)
+  have h12 : ((k - i : ℕ) : ℤ) < ((2 * k - i : ℕ) : ℤ) := by
+    exact_mod_cast (show k - i < 2 * k - i by omega)
+  have hne12 : -((2 * k - i : ℕ) : ℤ) ≠ -((k - i : ℕ) : ℤ) := by linarith
+  have hne13 : -((2 * k - i : ℕ) : ℤ) ≠ ((3 * k - 2 * i : ℕ) : ℤ) := by linarith
+  have hne23 : -((k - i : ℕ) : ℤ) ≠ ((3 * k - 2 * i : ℕ) : ℤ) := by linarith
+  refine ⟨?_, ?_⟩
+  · unfold BalB
+    simp [hne12, hne13, hne23]
+  · unfold BalB
+    simp [hne12, hne13, hne23]
+    omega
+
+/-! ### Lemma 3(1): region analysis for the BalOne families -/
+
+private def RegA1 (k w : ℕ) : Prop := 2 * k + 1 ≤ w ∧ w ≤ 3 * k
+private def RegB1 (k w : ℕ) : Prop := k + 1 ≤ w ∧ w ≤ 2 * k
+private def RegB2 (k w : ℕ) : Prop := 1 ≤ w ∧ w ≤ k
+private def RegA2 (k z : ℕ) : Prop := 1 ≤ z ∧ z ≤ k
+private def RegA3 (k z : ℕ) : Prop :=
+  k + 1 ≤ z ∧ z ≤ 3 * k - 1 ∧ (3 * k - 1 - z) % 2 = 0
+private def RegB3 (k z : ℕ) : Prop :=
+  k + 2 ≤ z ∧ z ≤ 3 * k ∧ (3 * k - z) % 2 = 0
+
+private lemma RegA3_B3_disjoint {k z : ℕ} (hA : RegA3 k z) (hB : RegB3 k z) : False := by
+  unfold RegA3 at hA
+  unfold RegB3 at hB
+  omega
+
+private lemma BalA_regions {k i : ℕ} (hk : 1 ≤ k) (hi : i ≤ k - 1)
+    {z : ℤ} (hz : z ∈ BalA k i) :
+    (0 ≤ z ∧ (RegA2 k z.toNat ∨ RegA3 k z.toNat)) ∨
+    (z < 0 ∧ RegA1 k (-z).toNat) := by
+  unfold BalA at hz
+  rcases mem_triple hz with hz | hz | hz
+  · right
+    constructor
+    · have hcast : ((3 * k - i : ℕ) : ℤ) = -z := by omega
+      have hpos : (0 : ℤ) < ((3 * k - i : ℕ) : ℤ) := by
+        exact_mod_cast (show 0 < 3 * k - i by omega)
+      omega
+    · unfold RegA1
+      have h1 : (3 * k - i : ℕ) = (-z).toNat := by
+        have hcast : ((3 * k - i : ℕ) : ℤ) = -z := by omega
+        omega
+      constructor <;> omega
+  · left
+    constructor
+    · have hcast : ((1 + i : ℕ) : ℤ) = z := by omega
+      have hnn : (0 : ℤ) ≤ ((1 + i : ℕ) : ℤ) := by positivity
+      omega
+    · left
+      unfold RegA2
+      have h1 : (1 + i : ℕ) = z.toNat := by omega
+      constructor <;> omega
+  · left
+    constructor
+    · have hcast : ((3 * k - 1 - 2 * i : ℕ) : ℤ) = z := by omega
+      have hnn : (0 : ℤ) ≤ ((3 * k - 1 - 2 * i : ℕ) : ℤ) := by positivity
+      omega
+    · right
+      unfold RegA3
+      have h1 : (3 * k - 1 - 2 * i : ℕ) = z.toNat := by omega
+      refine ⟨by omega, by omega, ?_⟩
+      omega
+
+private lemma BalB_regions {k i : ℕ} (hk : 1 ≤ k) (hi : i ≤ k - 1)
+    {z : ℤ} (hz : z ∈ BalB k i) :
+    (0 ≤ z ∧ RegB3 k z.toNat) ∨
+    (z < 0 ∧ (RegB1 k (-z).toNat ∨ RegB2 k (-z).toNat)) := by
+  unfold BalB at hz
+  rcases mem_triple hz with hz | hz | hz
+  · right
+    constructor
+    · have hcast : ((2 * k - i : ℕ) : ℤ) = -z := by omega
+      have hpos : (0 : ℤ) < ((2 * k - i : ℕ) : ℤ) := by
+        exact_mod_cast (show 0 < 2 * k - i by omega)
+      omega
+    · left
+      unfold RegB1
+      have h1 : (2 * k - i : ℕ) = (-z).toNat := by
+        have hcast : ((2 * k - i : ℕ) : ℤ) = -z := by omega
+        omega
+      constructor <;> omega
+  · right
+    constructor
+    · have hcast : ((k - i : ℕ) : ℤ) = -z := by omega
+      have hpos : (0 : ℤ) < ((k - i : ℕ) : ℤ) := by
+        exact_mod_cast (show 0 < k - i by omega)
+      omega
+    · right
+      unfold RegB2
+      have h1 : (k - i : ℕ) = (-z).toNat := by
+        have hcast : ((k - i : ℕ) : ℤ) = -z := by omega
+        omega
+      constructor <;> omega
+  · left
+    constructor
+    · have hcast : ((3 * k - 2 * i : ℕ) : ℤ) = z := by omega
+      have hnn : (0 : ℤ) ≤ ((3 * k - 2 * i : ℕ) : ℤ) := by positivity
+      omega
+    · unfold RegB3
+      have h1 : (3 * k - 2 * i : ℕ) = z.toNat := by omega
+      refine ⟨by omega, by omega, ?_⟩
+      omega
+
+/-! ### Lemma 3(1): injectivity and absolute-value bounds -/
+
+private lemma BalA_injOn {k : ℕ} (hk : 1 ≤ k) :
+    Set.InjOn (BalA k) (Finset.Icc 0 (k - 1) : Set ℕ) := by
+  intro i hi j hj hEq
+  have hi2 : i ≤ k - 1 := (Finset.mem_Icc.mp hi).2
+  have hj2 : j ≤ k - 1 := (Finset.mem_Icc.mp hj).2
+  have hmem : ((1 + i : ℕ) : ℤ) ∈ BalA k j := by
+    rw [← hEq]
+    unfold BalA
+    simp
+  unfold BalA at hmem
+  rcases mem_triple hmem with h | h | h
+  · have hpos : (0 : ℤ) < ((3 * k - j : ℕ) : ℤ) := by
+      exact_mod_cast (show 0 < 3 * k - j by omega)
+    omega
+  · omega
+  · have hle : (1 + i : ℕ) ≤ k := by omega
+    have hge : k + 1 ≤ (3 * k - 1 - 2 * j : ℕ) := by omega
+    omega
+
+private lemma BalB_injOn {k : ℕ} (hk : 1 ≤ k) :
+    Set.InjOn (BalB k) (Finset.Icc 0 (k - 1) : Set ℕ) := by
+  intro i hi j hj hEq
+  have hi2 : i ≤ k - 1 := (Finset.mem_Icc.mp hi).2
+  have hj2 : j ≤ k - 1 := (Finset.mem_Icc.mp hj).2
+  have hmem : -((k - i : ℕ) : ℤ) ∈ BalB k j := by
+    rw [← hEq]
+    unfold BalB
+    simp
+  unfold BalB at hmem
+  rcases mem_triple hmem with h | h | h
+  · have h1 : (k - i : ℕ) = 2 * k - j := by omega
+    have h2 : (k - i : ℕ) ≤ k := by omega
+    omega
+  · omega
+  · have hneg : -((k - i : ℕ) : ℤ) < 0 := by
+      have hpos : (0 : ℤ) < ((k - i : ℕ) : ℤ) := by
+        exact_mod_cast (show 0 < k - i by omega)
+      omega
+    have hnn : (0 : ℤ) ≤ ((3 * k - 2 * j : ℕ) : ℤ) := by positivity
+    omega
+
+private lemma BalA_abs_le {k i : ℕ} (hk : 1 ≤ k) (hi : i ≤ k - 1)
+    {z : ℤ} (hz : z ∈ BalA k i) : |z| ≤ (3 * k : ℤ) := by
+  unfold BalA at hz
+  rcases mem_triple hz with h | h | h
+  · rw [h, abs_neg, abs_of_nonneg (by positivity : (0 : ℤ) ≤ ((3 * k - i : ℕ) : ℤ))]
+    exact_mod_cast (show 3 * k - i ≤ 3 * k by omega)
+  · rw [h, abs_of_nonneg (by positivity : (0 : ℤ) ≤ ((1 + i : ℕ) : ℤ))]
+    exact_mod_cast (show 1 + i ≤ 3 * k by omega)
+  · rw [h, abs_of_nonneg (by positivity : (0 : ℤ) ≤ ((3 * k - 1 - 2 * i : ℕ) : ℤ))]
+    exact_mod_cast (show 3 * k - 1 - 2 * i ≤ 3 * k by omega)
+
+private lemma BalB_abs_le {k i : ℕ} (hk : 1 ≤ k) (hi : i ≤ k - 1)
+    {z : ℤ} (hz : z ∈ BalB k i) : |z| ≤ (3 * k : ℤ) := by
+  unfold BalB at hz
+  rcases mem_triple hz with h | h | h
+  · rw [h, abs_neg, abs_of_nonneg (by positivity : (0 : ℤ) ≤ ((2 * k - i : ℕ) : ℤ))]
+    exact_mod_cast (show 2 * k - i ≤ 3 * k by omega)
+  · rw [h, abs_neg, abs_of_nonneg (by positivity : (0 : ℤ) ≤ ((k - i : ℕ) : ℤ))]
+    exact_mod_cast (show k - i ≤ 3 * k by omega)
+  · rw [h, abs_of_nonneg (by positivity : (0 : ℤ) ≤ ((3 * k - 2 * i : ℕ) : ℤ))]
+    exact_mod_cast (show 3 * k - 2 * i ≤ 3 * k by omega)
+
+private lemma BalA_nonzero {k i : ℕ} (hk : 1 ≤ k) (hi : i ≤ k - 1)
+    {z : ℤ} (hz : z ∈ BalA k i) : z ≠ 0 := by
+  unfold BalA at hz
+  rcases mem_triple hz with h | h | h
+  · have hpos : (0 : ℤ) < ((3 * k - i : ℕ) : ℤ) := by
+      exact_mod_cast (show 0 < 3 * k - i by omega)
+    omega
+  · have hpos : (0 : ℤ) < ((1 + i : ℕ) : ℤ) := by positivity
+    omega
+  · have hpos : (0 : ℤ) < ((3 * k - 1 - 2 * i : ℕ) : ℤ) := by
+      exact_mod_cast (show 0 < 3 * k - 1 - 2 * i by omega)
+    omega
+
+private lemma BalB_nonzero {k i : ℕ} (hk : 1 ≤ k) (hi : i ≤ k - 1)
+    {z : ℤ} (hz : z ∈ BalB k i) : z ≠ 0 := by
+  unfold BalB at hz
+  rcases mem_triple hz with h | h | h
+  · have hpos : (0 : ℤ) < ((2 * k - i : ℕ) : ℤ) := by
+      exact_mod_cast (show 0 < 2 * k - i by omega)
+    omega
+  · have hpos : (0 : ℤ) < ((k - i : ℕ) : ℤ) := by
+      exact_mod_cast (show 0 < k - i by omega)
+    omega
+  · have hpos : (0 : ℤ) < ((3 * k - 2 * i : ℕ) : ℤ) := by
+      exact_mod_cast (show 0 < 3 * k - 2 * i by omega)
+    omega
+
+
+
+private lemma BalA_coord {k i : ℕ} (hk : 1 ≤ k) (hi : i ≤ k - 1) {z : ℤ}
+    (hz : z ∈ BalA k i) :
+    (z = ((1 + i : ℕ) : ℤ) ∧ RegA2 k z.toNat) ∨
+    (z = ((3 * k - 1 - 2 * i : ℕ) : ℤ) ∧ RegA3 k z.toNat) ∨
+    (z = -((3 * k - i : ℕ) : ℤ) ∧ RegA1 k (-z).toNat) := by
+  unfold BalA at hz
+  rcases mem_triple hz with h | h | h
+  · right; right; refine ⟨h, ?_⟩
+    unfold RegA1
+    have h1 : (3 * k - i : ℕ) = (-z).toNat := by omega
+    constructor <;> omega
+  · left; refine ⟨h, ?_⟩
+    unfold RegA2
+    have h1 : (1 + i : ℕ) = z.toNat := by omega
+    constructor <;> omega
+  · right; left; refine ⟨h, ?_⟩
+    unfold RegA3
+    have h1 : (3 * k - 1 - 2 * i : ℕ) = z.toNat := by omega
+    refine ⟨by omega, by omega, ?_⟩
+    omega
+
+private lemma BalB_coord {k i : ℕ} (hk : 1 ≤ k) (hi : i ≤ k - 1) {z : ℤ}
+    (hz : z ∈ BalB k i) :
+    (z = ((3 * k - 2 * i : ℕ) : ℤ) ∧ RegB3 k z.toNat) ∨
+    (z = -((2 * k - i : ℕ) : ℤ) ∧ RegB1 k (-z).toNat) ∨
+    (z = -((k - i : ℕ) : ℤ) ∧ RegB2 k (-z).toNat) := by
+  unfold BalB at hz
+  rcases mem_triple hz with h | h | h
+  · right; left; refine ⟨h, ?_⟩
+    unfold RegB1
+    have h1 : (2 * k - i : ℕ) = (-z).toNat := by omega
+    constructor <;> omega
+  · right; right; refine ⟨h, ?_⟩
+    unfold RegB2
+    have h1 : (k - i : ℕ) = (-z).toNat := by omega
+    constructor <;> omega
+  · left; refine ⟨h, ?_⟩
+    unfold RegB3
+    have h1 : (3 * k - 2 * i : ℕ) = z.toNat := by omega
+    refine ⟨by omega, by omega, ?_⟩
+    omega
+
+private lemma BalA_disjoint {k i j : ℕ} (hk : 1 ≤ k)
+    (hi : i ≤ k - 1) (hj : j ≤ k - 1) (hij : i ≠ j) :
+    Disjoint (BalA k i) (BalA k j) := by
+  rw [Finset.disjoint_left]
+  intro z hzi hzj
+  unfold BalA at hzi hzj
+  rcases mem_triple hzi with hzi | hzi | hzi
+  <;> rcases mem_triple hzj with hzj | hzj | hzj
+  <;> omega
+
+private lemma BalB_disjoint {k i j : ℕ} (hk : 1 ≤ k)
+    (hi : i ≤ k - 1) (hj : j ≤ k - 1) (hij : i ≠ j) :
+    Disjoint (BalB k i) (BalB k j) := by
+  rw [Finset.disjoint_left]
+  intro z hzi hzj
+  unfold BalB at hzi hzj
+  rcases mem_triple hzi with hzi | hzi | hzi
+  <;> rcases mem_triple hzj with hzj | hzj | hzj
+  <;> omega
+
+private lemma BalA_BalB_disjoint {k i j : ℕ} (hk : 1 ≤ k)
+    (hi : i ≤ k - 1) (hj : j ≤ k - 1) :
+    Disjoint (BalA k i) (BalB k j) := by
+  rw [Finset.disjoint_left]
+  intro z hza hzb
+  unfold BalA at hza
+  unfold BalB at hzb
+  rcases mem_triple hza with hza | hza | hza
+  <;> rcases mem_triple hzb with hzb | hzb | hzb
+  <;> omega
+
+private lemma mem_BalA_A1 {k w : ℕ} (hk : 1 ≤ k) (hw : 2 * k + 1 ≤ w) (hwk : w ≤ 3 * k) :
+    -((w : ℕ) : ℤ) ∈ BalA k (3 * k - w) := by
+  unfold BalA
+  simp only [Finset.mem_insert, Finset.mem_singleton]
+  left; omega
+
+private lemma mem_BalA_A2 {k w : ℕ} (hk : 1 ≤ k) (hw : 1 ≤ w) (hwk : w ≤ k) :
+    ((w : ℕ) : ℤ) ∈ BalA k (w - 1) := by
+  unfold BalA
+  simp only [Finset.mem_insert, Finset.mem_singleton]
+  right; left; omega
+
+private lemma mem_BalA_A3 {k w : ℕ} (hk : 1 ≤ k) (hwk : k + 1 ≤ w) (hw3 : w ≤ 3 * k - 1)
+    (he : (3 * k - 1 - w) % 2 = 0) :
+    ((w : ℕ) : ℤ) ∈ BalA k ((3 * k - 1 - w) / 2) := by
+  unfold BalA
+  simp only [Finset.mem_insert, Finset.mem_singleton]
+  right; right; omega
+
+private lemma mem_BalB_B1 {k w : ℕ} (hk : 1 ≤ k) (hw : k + 1 ≤ w) (hwk : w ≤ 2 * k) :
+    -((w : ℕ) : ℤ) ∈ BalB k (2 * k - w) := by
+  unfold BalB
+  simp only [Finset.mem_insert, Finset.mem_singleton]
+  left; omega
+
+private lemma mem_BalB_B2 {k w : ℕ} (hk : 1 ≤ k) (hw : 1 ≤ w) (hwk : w ≤ k) :
+    -((w : ℕ) : ℤ) ∈ BalB k (k - w) := by
+  unfold BalB
+  simp only [Finset.mem_insert, Finset.mem_singleton]
+  right; left; omega
+
+private lemma mem_BalB_B3 {k w : ℕ} (hk : 1 ≤ k) (hwk : k + 2 ≤ w) (hw3 : w ≤ 3 * k)
+    (he : (3 * k - w) % 2 = 0) :
+    ((w : ℕ) : ℤ) ∈ BalB k ((3 * k - w) / 2) := by
+  unfold BalB
+  simp only [Finset.mem_insert, Finset.mem_singleton]
+  right; right; omega
+
+
+
+private lemma extra_block_balanced_zero : IsBalancedBlock ({0} : Finset ℤ) := by
+  left; rfl
+
+private lemma extra_block_balanced_ends {L : ℕ} (hL : L = 3 * (L / 3) + 1) :
+    IsBalancedBlock ({(-(L : ℤ)), 0, (L : ℤ)} : Finset ℤ) := by
+  right
+  have hLpos : (0 : ℤ) < (L : ℤ) := by omega
+  have hne1 : -(L : ℤ) ≠ 0 := by omega
+  have hne2 : -(L : ℤ) ≠ (L : ℤ) := by omega
+  have hne3 : (L : ℤ) ≠ 0 := by omega
+  constructor
+  · simp [hne1, hne2, hne3.symm]
+  · simp [hne1, hne2, hne3.symm]
+
+private lemma zero_disjoint_BalP {k : ℕ} (hk : 1 ≤ k) {C : Finset ℤ}
+    (hC : C ∈ (Finset.range k).image (BalA k) ∪ (Finset.range k).image (BalB k)) :
+    Disjoint ({0} : Finset ℤ) C := by
+  rw [Finset.disjoint_left]
+  intro z hz hzC
+  simp only [Finset.mem_singleton] at hz
+  subst z
+  rw [Finset.mem_union] at hC
+  rcases hC with hC | hC
+  · rcases Finset.mem_image.mp hC with ⟨i, hi, rfl⟩
+    exact (BalA_nonzero hk (by have := Finset.mem_range.mp hi; omega) hzC) rfl
+  · rcases Finset.mem_image.mp hC with ⟨i, hi, rfl⟩
+    exact (BalB_nonzero hk (by have := Finset.mem_range.mp hi; omega) hzC) rfl
+
+private lemma ends_disjoint_BalP {L k : ℕ} (hk : 1 ≤ k) (hL : L = 3 * k + 1) {C : Finset ℤ}
+    (hC : C ∈ (Finset.range k).image (BalA k) ∪ (Finset.range k).image (BalB k)) :
+    Disjoint ({(-(L : ℤ)), 0, (L : ℤ)} : Finset ℤ) C := by
+  rw [Finset.disjoint_left]
+  intro z hz hzC
+  rw [Finset.mem_union] at hC
+  rcases mem_triple hz with hz | hz | hz
+  · subst z
+    have hLnonneg : (0 : ℤ) ≤ (L : ℤ) := by positivity
+    have habs : |(-(L : ℤ))| = (L : ℤ) := by rw [abs_neg, abs_of_nonneg hLnonneg]
+    rcases hC with hC | hC
+    · rcases Finset.mem_image.mp hC with ⟨i, hi, rfl⟩
+      have hle := BalA_abs_le hk (by have := Finset.mem_range.mp hi; omega) hzC
+      omega
+    · rcases Finset.mem_image.mp hC with ⟨i, hi, rfl⟩
+      have hle := BalB_abs_le hk (by have := Finset.mem_range.mp hi; omega) hzC
+      omega
+  · subst z
+    exact Finset.disjoint_left.mp (zero_disjoint_BalP hk (Finset.mem_union.mpr hC)) (by simp) hzC
+  · subst z
+    have hLnonneg : (0 : ℤ) ≤ (L : ℤ) := by positivity
+    have habs : |(L : ℤ)| = (L : ℤ) := abs_of_nonneg hLnonneg
+    rcases hC with hC | hC
+    · rcases Finset.mem_image.mp hC with ⟨i, hi, rfl⟩
+      have hle := BalA_abs_le hk (by have := Finset.mem_range.mp hi; omega) hzC
+      omega
+    · rcases Finset.mem_image.mp hC with ⟨i, hi, rfl⟩
+      have hle := BalB_abs_le hk (by have := Finset.mem_range.mp hi; omega) hzC
+      omega
+
+private lemma pos_covered {k w : ℕ} (hk : 1 ≤ k) (hw1 : 1 ≤ w) (hw3 : w ≤ 3 * k) :
+    ((w : ℕ) : ℤ) ∈
+      ((Finset.range k).image (BalA k) ∪ (Finset.range k).image (BalB k)).biUnion id := by
+  by_cases hwk : w ≤ k
+  · refine Finset.mem_biUnion.mpr ⟨BalA k (w - 1),
+      Finset.mem_union_left _ (Finset.mem_image.mpr ⟨w - 1, Finset.mem_range.mpr (by omega), rfl⟩),
+      mem_BalA_A2 hk hw1 hwk⟩
+  · by_cases hwtop : w = 3 * k
+    · subst w
+      refine Finset.mem_biUnion.mpr ⟨BalB k 0,
+        Finset.mem_union_right _ (Finset.mem_image.mpr ⟨0, Finset.mem_range.mpr (by omega), rfl⟩),
+        ?_⟩
+      have h := mem_BalB_B3 (k := k) (w := 3 * k) hk (by omega) (by omega) (by simp)
+      simpa using h
+    · have hw3' : w ≤ 3 * k - 1 := by omega
+      have hwk1 : k + 1 ≤ w := by omega
+      have hlt : (3 * k - 1 - w) % 2 < 2 := Nat.mod_lt _ (by norm_num)
+      by_cases he : (3 * k - 1 - w) % 2 = 0
+      · refine Finset.mem_biUnion.mpr ⟨BalA k ((3 * k - 1 - w) / 2),
+          Finset.mem_union_left _ (Finset.mem_image.mpr ⟨(3 * k - 1 - w) / 2,
+            Finset.mem_range.mpr (by omega), rfl⟩),
+          mem_BalA_A3 hk hwk1 hw3' he⟩
+      · have he' : (3 * k - w) % 2 = 0 := by omega
+        have hwk2 : k + 2 ≤ w := by omega
+        refine Finset.mem_biUnion.mpr ⟨BalB k ((3 * k - w) / 2),
+          Finset.mem_union_right _ (Finset.mem_image.mpr ⟨(3 * k - w) / 2,
+            Finset.mem_range.mpr (by omega), rfl⟩),
+          mem_BalB_B3 hk hwk2 hw3 he'⟩
+
+private lemma neg_covered {k w : ℕ} (hk : 1 ≤ k) (hw1 : 1 ≤ w) (hw3 : w ≤ 3 * k) :
+    -((w : ℕ) : ℤ) ∈
+      ((Finset.range k).image (BalA k) ∪ (Finset.range k).image (BalB k)).biUnion id := by
+  by_cases hwk : w ≤ k
+  · refine Finset.mem_biUnion.mpr ⟨BalB k (k - w),
+      Finset.mem_union_right _ (Finset.mem_image.mpr ⟨k - w, Finset.mem_range.mpr (by omega), rfl⟩),
+      mem_BalB_B2 hk hw1 hwk⟩
+  · by_cases hw2k : w ≤ 2 * k
+    · refine Finset.mem_biUnion.mpr ⟨BalB k (2 * k - w),
+        Finset.mem_union_right _ (Finset.mem_image.mpr ⟨2 * k - w,
+          Finset.mem_range.mpr (by omega), rfl⟩),
+        mem_BalB_B1 hk (by omega) hw2k⟩
+    · refine Finset.mem_biUnion.mpr ⟨BalA k (3 * k - w),
+        Finset.mem_union_left _ (Finset.mem_image.mpr ⟨3 * k - w,
+          Finset.mem_range.mpr (by omega), rfl⟩),
+        mem_BalA_A1 hk (by omega) hw3⟩
+
+
+lemma balanced_partition_BalOne {L : ℕ} (hmod : L % 3 ≠ 2) :
+    IsBalancedPartition (Finset.Icc (-(L : ℤ)) (L : ℤ)) (BalOne L) := by
+  classical
+  set k := L / 3 with hkdef
+  have hkL : L = 3 * k + L % 3 := by omega
+  have hr : L % 3 = 0 ∨ L % 3 = 1 := by omega
+  have hL : L = 3 * k ∨ L = 3 * k + 1 := by omega
+  by_cases hk0 : k = 0
+  · subst k
+    have hL01 : L = 0 ∨ L = 1 := by omega
+    rcases hL01 with rfl | rfl
+    · unfold BalOne
+      simp [IsBalancedPartition, IsBalancedBlock]
+    · unfold BalOne
+      simp [IsBalancedPartition, IsBalancedBlock]
+      decide
+  have hk : 1 ≤ k := by omega
+  let P : Finset (Finset ℤ) := (Finset.range k).image (BalA k) ∪ (Finset.range k).image (BalB k)
+  let E : Finset (Finset ℤ) :=
+    if L % 3 = 0 then ({({0} : Finset ℤ)} : Finset (Finset ℤ))
+    else {({(-(L : ℤ)), 0, (L : ℤ)} : Finset ℤ)}
+  have hBal : BalOne L = P ∪ E := by
+    simp [BalOne, P, E, hkdef]
+  rw [hBal]
+  refine ⟨?_, ?_, ?_⟩
+  · intro A hA
+    rw [Finset.mem_union] at hA
+    rcases hA with hA | hA
+    · rw [Finset.mem_union] at hA
+      rcases hA with hA | hA
+      · rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+        exact BalA_block hk (by have := Finset.mem_range.mp hi; omega)
+      · rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+        exact BalB_block hk (by have := Finset.mem_range.mp hi; omega)
+    · by_cases h0 : L % 3 = 0
+      · simp [E, h0] at hA
+        subst A
+        exact extra_block_balanced_zero
+      · simp [E, h0] at hA
+        subst A
+        exact extra_block_balanced_ends (by omega)
+  · intro A hA C hC hne
+    rw [Finset.mem_union] at hA hC
+    rcases hA with hA | hA
+    · rcases hC with hC | hC
+      · rw [Finset.mem_union] at hA hC
+        rcases hA with hA | hA
+        · rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+          rcases hC with hC | hC
+          · rcases Finset.mem_image.mp hC with ⟨j, hj, rfl⟩
+            have hij : i ≠ j := by intro h; apply hne; rw [h]
+            exact BalA_disjoint hk (by have := Finset.mem_range.mp hi; omega)
+              (by have := Finset.mem_range.mp hj; omega) hij
+          · rcases Finset.mem_image.mp hC with ⟨j, hj, rfl⟩
+            exact BalA_BalB_disjoint hk (by have := Finset.mem_range.mp hi; omega)
+              (by have := Finset.mem_range.mp hj; omega)
+        · rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+          rcases hC with hC | hC
+          · rcases Finset.mem_image.mp hC with ⟨j, hj, rfl⟩
+            exact (BalA_BalB_disjoint hk (by have := Finset.mem_range.mp hj; omega)
+              (by have := Finset.mem_range.mp hi; omega)).symm
+          · rcases Finset.mem_image.mp hC with ⟨j, hj, rfl⟩
+            have hij : i ≠ j := by intro h; apply hne; rw [h]
+            exact BalB_disjoint hk (by have := Finset.mem_range.mp hi; omega)
+              (by have := Finset.mem_range.mp hj; omega) hij
+      · by_cases h0 : L % 3 = 0
+        · simp [E, h0] at hC
+          subst C
+          exact (zero_disjoint_BalP hk hA).symm
+        · simp [E, h0] at hC
+          subst C
+          exact (ends_disjoint_BalP hk (by omega) hA).symm
+    · rcases hC with hC | hC
+      · by_cases h0 : L % 3 = 0
+        · simp [E, h0] at hA
+          subst A
+          exact zero_disjoint_BalP hk hC
+        · simp [E, h0] at hA
+          subst A
+          exact ends_disjoint_BalP hk (by omega) hC
+      · have hEcard : E.card ≤ 1 := by
+          by_cases h0 : L % 3 = 0 <;> simp [E, h0]
+        exact (hne ((Finset.card_le_one.mp hEcard) A hA C hC)).elim
+  · ext z
+    constructor
+    · intro hz
+      rcases Finset.mem_biUnion.mp hz with ⟨A, hA, hzA⟩
+      rw [Finset.mem_union] at hA
+      rcases hA with hA | hA
+      · rw [Finset.mem_union] at hA
+        rcases hA with hA | hA
+        · rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+          have hle := BalA_abs_le hk (by have := Finset.mem_range.mp hi; omega) hzA
+          have hL3 : 3 * k ≤ L := by omega
+          have habs := abs_le.mp hle
+          rw [Finset.mem_Icc]
+          omega
+        · rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+          have hle := BalB_abs_le hk (by have := Finset.mem_range.mp hi; omega) hzA
+          have hL3 : 3 * k ≤ L := by omega
+          have habs := abs_le.mp hle
+          rw [Finset.mem_Icc]
+          omega
+      · by_cases h0 : L % 3 = 0
+        · simp [E, h0] at hA
+          subst A
+          have hzEq : z = 0 := by simpa using hzA
+          subst z
+          rw [Finset.mem_Icc]
+          constructor <;> omega
+        · simp [E, h0] at hA
+          subst A
+          rcases mem_triple hzA with hzA | hzA | hzA
+          <;> subst z
+          <;> rw [Finset.mem_Icc]
+          <;> omega
+    · intro hz
+      rw [Finset.mem_Icc] at hz
+      have hPE : P.biUnion id ⊆ (P ∪ E).biUnion id := by
+        intro x hx
+        rcases Finset.mem_biUnion.mp hx with ⟨A, hA, hxA⟩
+        exact Finset.mem_biUnion.mpr ⟨A, Finset.mem_union_left E hA, hxA⟩
+      have hmemPA : ∀ {i : ℕ}, i < k → ∀ {x : ℤ}, x ∈ BalA k i →
+          x ∈ (P ∪ E).biUnion id := by
+        intro i hi x hx
+        exact Finset.mem_biUnion.mpr ⟨BalA k i,
+          Finset.mem_union_left E (Finset.mem_union_left _ (Finset.mem_image.mpr ⟨i, Finset.mem_range.mpr hi, rfl⟩)), hx⟩
+      have hmemPB : ∀ {i : ℕ}, i < k → ∀ {x : ℤ}, x ∈ BalB k i →
+          x ∈ (P ∪ E).biUnion id := by
+        intro i hi x hx
+        exact Finset.mem_biUnion.mpr ⟨BalB k i,
+          Finset.mem_union_left E (Finset.mem_union_right _ (Finset.mem_image.mpr ⟨i, Finset.mem_range.mpr hi, rfl⟩)), hx⟩
+      have hmemE : ∀ {A : Finset ℤ}, A ∈ E → ∀ {x : ℤ}, x ∈ A →
+          x ∈ (P ∪ E).biUnion id := by
+        intro A hA x hx
+        exact Finset.mem_biUnion.mpr ⟨A, Finset.mem_union_right P hA, hx⟩
+      by_cases hz0 : z = 0
+      · subst z
+        by_cases h0 : L % 3 = 0
+        · exact hmemE (A := {0}) (x := 0) (by simp [E, h0]) (by simp)
+        · exact hmemE (A := {(-(L : ℤ)), 0, (L : ℤ)}) (x := 0) (by simp [E, h0]) (by simp)
+      · rcases lt_or_gt_of_ne hz0 with hzneg | hzpos
+        · let w := (-z).toNat
+          have hzw : -(z) = (w : ℤ) := by omega
+          have hwL : w ≤ L := by omega
+          have hw1 : 1 ≤ w := by omega
+          by_cases h0 : L % 3 = 0
+          · have hL0 : L = 3 * k := by omega
+            have hw3 : w ≤ 3 * k := by omega
+            have hcov : -((w : ℕ) : ℤ) ∈ P.biUnion id := by
+              simpa [P] using (neg_covered hk hw1 hw3)
+            have hzEq : z = -((w : ℕ) : ℤ) := by omega
+            rw [hzEq]
+            exact hPE hcov
+          · by_cases hwtop : w = L
+            · have hzEq : z = -(L : ℤ) := by omega
+              rw [hzEq]
+              exact hmemE (A := {(-(L : ℤ)), 0, (L : ℤ)}) (x := -(L : ℤ)) (by simp [E, h0]) (by simp)
+            · have hL1 : L = 3 * k + 1 := by omega
+              have hw3 : w ≤ 3 * k := by omega
+              have hcov : -((w : ℕ) : ℤ) ∈ P.biUnion id := by
+                simpa [P] using (neg_covered hk hw1 hw3)
+              have hzEq : z = -((w : ℕ) : ℤ) := by omega
+              rw [hzEq]
+              exact hPE hcov
+        · let w := z.toNat
+          have hzw : z = (w : ℤ) := by omega
+          have hwL : w ≤ L := by omega
+          have hw1 : 1 ≤ w := by omega
+          by_cases h0 : L % 3 = 0
+          · have hL0 : L = 3 * k := by omega
+            have hw3 : w ≤ 3 * k := by omega
+            have hcov : ((w : ℕ) : ℤ) ∈ P.biUnion id := by
+              simpa [P] using (pos_covered hk hw1 hw3)
+            rw [hzw]
+            exact hPE hcov
+          · by_cases hwtop : w = L
+            · have hzEq : z = (L : ℤ) := by omega
+              rw [hzEq]
+              exact hmemE (A := {(-(L : ℤ)), 0, (L : ℤ)}) (x := (L : ℤ)) (by simp [E, h0]) (by simp)
+            · have hL1 : L = 3 * k + 1 := by omega
+              have hw3 : w ≤ 3 * k := by omega
+              have hcov : ((w : ℕ) : ℤ) ∈ P.biUnion id := by
+                simpa [P] using (pos_covered hk hw1 hw3)
+              rw [hzw]
+              exact hPE hcov
+
+#print axioms ProofGen.GurvichNaumova.balanced_partition_BalOne
+
+
+/-! ### Lemma 2(2): the general even halving lift -/
+
+private def oddMap (x : ℕ) : ℕ := 2 * x - 1
+
+private def OddLift (M : Finset (Finset ℕ)) : Finset (Finset ℕ) :=
+  M.image (fun A => A.image oddMap)
+
+private def EvenLift (m : ℕ) : Finset (Finset ℕ) :=
+  (Finset.Icc 1 m).image (fun i => ({2 * i, 2 * (m + i)} : Finset ℕ))
+
+private def Meven (m : ℕ) (M : Finset (Finset ℕ)) : Finset (Finset ℕ) :=
+  OddLift M ∪ EvenLift m
+
+private lemma oddMap_inj {m a b : ℕ} (ha : a ∈ Finset.Icc 1 (2 * m))
+    (hb : b ∈ Finset.Icc 1 (2 * m)) (h : oddMap a = oddMap b) : a = b := by
+  unfold oddMap at h
+  have ha1 := (Finset.mem_Icc.mp ha).1
+  have hb1 := (Finset.mem_Icc.mp hb).1
+  omega
+
+private lemma oddMap_mem_Icc {m a : ℕ} (ha : a ∈ Finset.Icc 1 (2 * m)) :
+    oddMap a ∈ Finset.Icc 1 (4 * m) := by
+  unfold oddMap
+  have ha1 := (Finset.mem_Icc.mp ha).1
+  have ha2 := (Finset.mem_Icc.mp ha).2
+  rw [Finset.mem_Icc]
+  constructor <;> omega
+
+private lemma oddMap_odd {a : ℕ} (ha : 1 ≤ a) : Odd (oddMap a) := by
+  refine ⟨a - 1, ?_⟩
+  unfold oddMap
+  omega
+
+private lemma EvenLift_card {m : ℕ} (hm : 1 ≤ m) (i : ℕ) :
+    ({2 * i, 2 * (m + i)} : Finset ℕ).card = 2 := by
+  have hne : 2 * i ≠ 2 * (m + i) := by omega
+  simp [hne]
+
+private lemma EvenLift_sum {m : ℕ} (hm : 1 ≤ m) (i : ℕ) :
+    ({2 * i, 2 * (m + i)} : Finset ℕ).sum id = 2 * m + 4 * i := by
+  have hne : 2 * i ≠ 2 * (m + i) := by omega
+  rw [pair_sum hne]
+  ring
+
+private lemma OddLift_card {m : ℕ} {M : Finset (Finset ℕ)} (hM : IsKMatching m M)
+    {A : Finset ℕ} (hA : A ∈ M) : (A.image oddMap).card = 2 := by
+  rw [← hM.1 A hA]
+  refine Finset.card_image_of_injOn ?_
+  intro a ha b hb h
+  have haI : a ∈ Finset.Icc 1 (2 * m) := by
+    rw [← hM.2.2.1]
+    exact Finset.mem_biUnion.mpr ⟨A, hA, (show a ∈ A from ha)⟩
+  have hbI : b ∈ Finset.Icc 1 (2 * m) := by
+    rw [← hM.2.2.1]
+    exact Finset.mem_biUnion.mpr ⟨A, hA, (show b ∈ A from hb)⟩
+  exact oddMap_inj haI hbI h
+
+private lemma OddLift_sum {m : ℕ} {M : Finset (Finset ℕ)} (hM : IsKMatching m M)
+    {A : Finset ℕ} (hA : A ∈ M) :
+    (A.image oddMap).sum id = 2 * A.sum id - 2 := by
+  rcases Finset.card_eq_two.mp (hM.1 A hA) with ⟨a, b, hne, rfl⟩
+  have haI : a ∈ Finset.Icc 1 (2 * m) := by
+    rw [← hM.2.2.1]
+    exact Finset.mem_biUnion.mpr ⟨{a, b}, hA, by simp⟩
+  have hbI : b ∈ Finset.Icc 1 (2 * m) := by
+    rw [← hM.2.2.1]
+    exact Finset.mem_biUnion.mpr ⟨{a, b}, hA, by simp⟩
+  have ha1 := (Finset.mem_Icc.mp haI).1
+  have hb1 := (Finset.mem_Icc.mp hbI).1
+  have hne' : oddMap a ≠ oddMap b := by unfold oddMap; omega
+  rw [show ({a, b} : Finset ℕ).image oddMap = {oddMap a, oddMap b} by
+    ext z; simp only [Finset.mem_image, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨x, hx, rfl⟩
+      rcases hx with rfl | rfl
+      · exact Or.inl rfl
+      · exact Or.inr rfl
+    · intro hz
+      rcases hz with hz | hz
+      · exact ⟨a, by simp, hz.symm⟩
+      · exact ⟨b, by simp, hz.symm⟩]
+  rw [pair_sum hne', pair_sum hne]
+  unfold oddMap
+  omega
+
+
+
+private lemma mem_OddLift_biUnion {M : Finset (Finset ℕ)} {z : ℕ} :
+    z ∈ (OddLift M).biUnion id ↔
+      ∃ B ∈ M, ∃ x ∈ B, oddMap x = z := by
+  constructor
+  · intro hz
+    rcases Finset.mem_biUnion.mp hz with ⟨A, hA, hzA⟩
+    rcases Finset.mem_image.mp hA with ⟨B, hB, rfl⟩
+    rcases Finset.mem_image.mp hzA with ⟨x, hx, hEq⟩
+    exact ⟨B, hB, x, hx, hEq⟩
+  · rintro ⟨B, hB, x, hx, rfl⟩
+    exact Finset.mem_biUnion.mpr ⟨B.image oddMap, Finset.mem_image.mpr ⟨B, hB, rfl⟩,
+      Finset.mem_image.mpr ⟨x, hx, rfl⟩⟩
+
+private lemma mem_EvenLift_biUnion {m z : ℕ} :
+    z ∈ (EvenLift m).biUnion id ↔
+      ∃ i ∈ Finset.Icc 1 m, z = 2 * i ∨ z = 2 * (m + i) := by
+  constructor
+  · intro hz
+    rcases Finset.mem_biUnion.mp hz with ⟨A, hA, hzA⟩
+    rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+    exact ⟨i, hi, mem_pair_or hzA⟩
+  · rintro ⟨i, hi, hz | hz⟩
+    · exact Finset.mem_biUnion.mpr ⟨{2 * i, 2 * (m + i)},
+        Finset.mem_image.mpr ⟨i, hi, rfl⟩, by simp [hz]⟩
+    · exact Finset.mem_biUnion.mpr ⟨{2 * i, 2 * (m + i)},
+        Finset.mem_image.mpr ⟨i, hi, rfl⟩, by simp [hz]⟩
+
+private lemma OddLift_biUnion {m : ℕ} (hm : 1 ≤ m) {M : Finset (Finset ℕ)}
+    (hM : IsKMatching m M) :
+    (OddLift M).biUnion id = (Finset.Icc 1 (4 * m)).filter (fun x => Odd x) := by
+  ext z
+  rw [mem_OddLift_biUnion, Finset.mem_filter]
+  constructor
+  · rintro ⟨B, hB, x, hx, rfl⟩
+    have hxI : x ∈ Finset.Icc 1 (2 * m) := by
+      rw [← hM.2.2.1]
+      exact Finset.mem_biUnion.mpr ⟨B, hB, hx⟩
+    exact ⟨oddMap_mem_Icc hxI, oddMap_odd (Finset.mem_Icc.mp hxI).1⟩
+  · rintro ⟨hzI, hzodd⟩
+    have hz1 := (Finset.mem_Icc.mp hzI).1
+    have hz2 := (Finset.mem_Icc.mp hzI).2
+    rcases hzodd with ⟨q, hq⟩
+    let x := q + 1
+    have hxI : x ∈ Finset.Icc 1 (2 * m) := by
+      rw [Finset.mem_Icc]
+      dsimp only [x]
+      constructor <;> omega
+    have hxM : x ∈ M.biUnion id := by rw [hM.2.2.1]; exact hxI
+    rcases Finset.mem_biUnion.mp hxM with ⟨B, hB, hxB⟩
+    exact ⟨B, hB, x, hxB, by unfold oddMap; dsimp only [x]; omega⟩
+
+private lemma EvenLift_biUnion {m : ℕ} (hm : 1 ≤ m) :
+    (EvenLift m).biUnion id = (Finset.Icc 1 (4 * m)).filter (fun x => Even x) := by
+  ext z
+  rw [mem_EvenLift_biUnion, Finset.mem_filter]
+  constructor
+  · rintro ⟨i, hi, hz | hz⟩
+    · refine ⟨?_, ?_⟩
+      · rw [Finset.mem_Icc]
+        have hi1 := (Finset.mem_Icc.mp hi).1
+        have hi2 := (Finset.mem_Icc.mp hi).2
+        constructor <;> omega
+      · exact ⟨i, by rw [hz]; ring⟩
+    · refine ⟨?_, ?_⟩
+      · rw [Finset.mem_Icc]
+        have hi1 := (Finset.mem_Icc.mp hi).1
+        have hi2 := (Finset.mem_Icc.mp hi).2
+        constructor <;> omega
+      · exact ⟨m + i, by rw [hz]; ring⟩
+  · rintro ⟨hzI, hzeven⟩
+    have hz1 := (Finset.mem_Icc.mp hzI).1
+    have hz2 := (Finset.mem_Icc.mp hzI).2
+    rcases hzeven with ⟨j, hj⟩
+    have hzEven2 : z = 2 * j := by omega
+    by_cases hjm : j ≤ m
+    · refine ⟨j, Finset.mem_Icc.mpr ⟨by omega, hjm⟩, Or.inl ?_⟩
+      omega
+    · refine ⟨j - m, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, Or.inr ?_⟩
+      omega
+
+private lemma OddLift_internal_disjoint {m : ℕ} {M : Finset (Finset ℕ)}
+    (hM : IsKMatching m M) {A B : Finset ℕ} (hA : A ∈ M) (hB : B ∈ M)
+    (hne : A ≠ B) : Disjoint (A.image oddMap) (B.image oddMap) := by
+  rw [Finset.disjoint_left]
+  intro z hzA hzB
+  rcases Finset.mem_image.mp hzA with ⟨a, ha, rfl⟩
+  rcases Finset.mem_image.mp hzB with ⟨b, hb, hEq⟩
+  have haI : a ∈ Finset.Icc 1 (2 * m) := by
+    rw [← hM.2.2.1]
+    exact Finset.mem_biUnion.mpr ⟨A, hA, ha⟩
+  have hbI : b ∈ Finset.Icc 1 (2 * m) := by
+    rw [← hM.2.2.1]
+    exact Finset.mem_biUnion.mpr ⟨B, hB, hb⟩
+  have hab : a = b := oddMap_inj haI hbI hEq.symm
+  subst b
+  exact Finset.disjoint_left.mp (hM.2.1 A hA B hB hne) ha hb
+
+private lemma EvenLift_internal_disjoint {m : ℕ} (hm : 1 ≤ m)
+    {i j : ℕ} (hi : i ∈ Finset.Icc 1 m) (hj : j ∈ Finset.Icc 1 m)
+    (hne : i ≠ j) :
+    Disjoint ({2 * i, 2 * (m + i)} : Finset ℕ) ({2 * j, 2 * (m + j)} : Finset ℕ) := by
+  rw [Finset.disjoint_left]
+  intro z hzi hzj
+  have hi1 := (Finset.mem_Icc.mp hi).1
+  have hi2 := (Finset.mem_Icc.mp hi).2
+  have hj1 := (Finset.mem_Icc.mp hj).1
+  have hj2 := (Finset.mem_Icc.mp hj).2
+  rcases mem_pair_or hzi with hzi | hzi <;> rcases mem_pair_or hzj with hzj | hzj <;> omega
+
+private lemma OddLift_EvenLift_disjoint {m : ℕ} (hm : 1 ≤ m)
+    {M : Finset (Finset ℕ)} (hM : IsKMatching m M)
+    {A C : Finset ℕ} (hA : A ∈ OddLift M) (hC : C ∈ EvenLift m) :
+    Disjoint A C := by
+  rw [Finset.disjoint_left]
+  intro z hzA hzC
+  rcases Finset.mem_image.mp hA with ⟨B, hB, rfl⟩
+  rcases Finset.mem_image.mp hC with ⟨i, hi, rfl⟩
+  rcases Finset.mem_image.mp hzA with ⟨x, hx, rfl⟩
+  have hxI : x ∈ Finset.Icc 1 (2 * m) := by
+    rw [← hM.2.2.1]
+    exact Finset.mem_biUnion.mpr ⟨B, hB, hx⟩
+  have ho : Odd (oddMap x) := oddMap_odd (Finset.mem_Icc.mp hxI).1
+  rcases mem_pair_or hzC with hzC | hzC
+  · rw [hzC] at ho
+    rcases ho with ⟨q, hq⟩
+    omega
+  · rw [hzC] at ho
+    rcases ho with ⟨q, hq⟩
+    omega
+
+private lemma OddLift_sum_image {m : ℕ} {M : Finset (Finset ℕ)} (hM : IsKMatching m M) :
+    (OddLift M).image (fun A => A.sum id) = (Sk m).image (fun s => 2 * s - 2) := by
+  ext s
+  simp only [OddLift, Finset.mem_image, Function.comp_apply]
+  constructor
+  · rintro ⟨A, ⟨B, hB, rfl⟩, hs⟩
+    refine ⟨B.sum id, ?_, ?_⟩
+    · rw [← hM.2.2.2]
+      exact Finset.mem_image.mpr ⟨B, hB, rfl⟩
+    · rw [OddLift_sum hM hB] at hs
+      exact hs
+  · rintro ⟨t, ht, rfl⟩
+    have htM : t ∈ M.image (fun A => A.sum id) := by rw [hM.2.2.2]; exact ht
+    rcases Finset.mem_image.mp htM with ⟨B, hB, rfl⟩
+    refine ⟨B.image oddMap, ⟨B, hB, rfl⟩, ?_⟩
+    exact OddLift_sum hM hB
+
+private lemma EvenLift_sum_image {m : ℕ} (hm : 1 ≤ m) :
+    (EvenLift m).image (fun A => A.sum id) = (Finset.Icc 1 m).image (fun i => 2 * m + 4 * i) := by
+  ext s
+  simp only [EvenLift, Finset.mem_image, Function.comp_apply]
+  constructor
+  · rintro ⟨A, ⟨i, hi, rfl⟩, hs⟩
+    exact ⟨i, hi, by rw [← hs, EvenLift_sum hm i]⟩
+  · rintro ⟨i, hi, rfl⟩
+    refine ⟨{2 * i, 2 * (m + i)}, ⟨i, hi, rfl⟩, ?_⟩
+    exact EvenLift_sum hm i
+
+private lemma Sk_even_split {m : ℕ} (hm : 1 ≤ m) :
+    Sk (2 * m) = (Sk m).image (fun s => 2 * s - 2) ∪
+      (Finset.Icc 1 m).image (fun i => 2 * m + 4 * i) := by
+  ext s
+  simp only [Sk, Finset.mem_image, Finset.mem_union, Finset.mem_Icc]
+  constructor
+  · rintro ⟨j, hj, rfl⟩
+    have hj1 : 1 ≤ j := hj.1
+    have hj2 : j ≤ 2 * m := hj.2
+    rcases Nat.even_or_odd j with ⟨i, hi⟩ | ⟨i, hi⟩
+    · right
+      refine ⟨i, ?_, ?_⟩
+      · constructor <;> omega
+      · omega
+    · left
+      refine ⟨m + 2 * (i + 1), ?_, ?_⟩
+      · refine ⟨i + 1, ?_, ?_⟩
+        · constructor <;> omega
+        · omega
+      · omega
+  · intro h
+    rcases h with ⟨t, ⟨i, hi, rfl⟩, rfl⟩ | ⟨i, hi, rfl⟩
+    · have hi1 : 1 ≤ i := hi.1
+      have hi2 : i ≤ m := hi.2
+      refine ⟨2 * i - 1, ?_, ?_⟩
+      · constructor <;> omega
+      · omega
+    · have hi1 : 1 ≤ i := hi.1
+      have hi2 : i ≤ m := hi.2
+      refine ⟨2 * i, ?_, ?_⟩
+      · constructor <;> omega
+      · omega
+
+
+
+private lemma biUnion_union_id {s t : Finset (Finset ℕ)} :
+    (s ∪ t).biUnion id = s.biUnion id ∪ t.biUnion id := by
+  ext z
+  simp only [Finset.mem_biUnion, Finset.mem_union]
+  constructor
+  · rintro ⟨A, hA | hA, hzA⟩
+    · exact Or.inl ⟨A, hA, hzA⟩
+    · exact Or.inr ⟨A, hA, hzA⟩
+  · rintro (⟨A, hA, hzA⟩ | ⟨A, hA, hzA⟩)
+    · exact ⟨A, Or.inl hA, hzA⟩
+    · exact ⟨A, Or.inr hA, hzA⟩
+
+private lemma diff_k_of_mem_Mstd {k a b : ℕ} (hab : a ≠ b)
+    (h : ({a, b} : Finset ℕ) ∈ Mstd k) : b = a + k ∨ a = b + k := by
+  rcases Finset.mem_image.mp h with ⟨i, hi, hEq⟩
+  have hi1 := (Finset.mem_Icc.mp hi).1
+  have hi2 := (Finset.mem_Icc.mp hi).2
+  have ha : a = i ∨ a = k + i := by
+    have := (by rw [hEq]; simp : a ∈ ({i, k + i} : Finset ℕ))
+    exact mem_pair_or this
+  have hb : b = i ∨ b = k + i := by
+    have := (by rw [hEq]; simp : b ∈ ({i, k + i} : Finset ℕ))
+    exact mem_pair_or this
+  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> omega
+
+lemma Meven_matching {m : ℕ} (hm : 1 ≤ m) {M : Finset (Finset ℕ)}
+    (hM : IsKMatching m M) : IsKMatching (2 * m) (Meven m M) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro A hA
+    rw [Meven, Finset.mem_union] at hA
+    rcases hA with hA | hA
+    · rcases Finset.mem_image.mp hA with ⟨B, hB, rfl⟩
+      exact OddLift_card hM hB
+    · rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+      exact EvenLift_card hm i
+  · intro A hA C hC hne
+    rw [Meven, Finset.mem_union] at hA hC
+    rcases hA with hA | hA
+    · rcases hC with hC | hC
+      · rcases Finset.mem_image.mp hA with ⟨B, hB, rfl⟩
+        rcases Finset.mem_image.mp hC with ⟨D, hD, rfl⟩
+        have hBD : B ≠ D := by intro h; apply hne; rw [h]
+        exact OddLift_internal_disjoint hM hB hD hBD
+      · rcases Finset.mem_image.mp hA with ⟨B, hB, rfl⟩
+        rcases Finset.mem_image.mp hC with ⟨j, hj, rfl⟩
+        exact OddLift_EvenLift_disjoint hm hM (Finset.mem_image.mpr ⟨B, hB, rfl⟩)
+          (Finset.mem_image.mpr ⟨j, hj, rfl⟩)
+    · rcases hC with hC | hC
+      · rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+        rcases Finset.mem_image.mp hC with ⟨D, hD, rfl⟩
+        exact (OddLift_EvenLift_disjoint hm hM (Finset.mem_image.mpr ⟨D, hD, rfl⟩)
+          (Finset.mem_image.mpr ⟨i, hi, rfl⟩)).symm
+      · rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+        rcases Finset.mem_image.mp hC with ⟨j, hj, rfl⟩
+        have hij : i ≠ j := by intro h; apply hne; rw [h]
+        exact EvenLift_internal_disjoint hm hi hj hij
+  · rw [Meven, biUnion_union_id, OddLift_biUnion hm hM, EvenLift_biUnion hm]
+    have h2 : 2 * (2 * m) = 4 * m := by ring
+    rw [h2]
+    ext z
+    simp only [Finset.mem_union, Finset.mem_filter]
+    constructor
+    · rintro (⟨hzI, _⟩ | ⟨hzI, _⟩) <;> exact hzI
+    · intro hzI
+      rcases Nat.even_or_odd z with hze | hzo
+      · exact Or.inr ⟨hzI, hze⟩
+      · exact Or.inl ⟨hzI, hzo⟩
+  · rw [Meven, Finset.image_union, OddLift_sum_image hM, EvenLift_sum_image hm, Sk_even_split hm]
+
+private lemma OddLift_pair_image {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
+    ({a, b} : Finset ℕ).image oddMap = {oddMap a, oddMap b} := by
+  ext z
+  simp only [Finset.mem_image, Finset.mem_insert, Finset.mem_singleton]
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    rcases hx with rfl | rfl
+    · exact Or.inl rfl
+    · exact Or.inr rfl
+  · intro hz
+    rcases hz with hz | hz
+    · exact ⟨a, by simp, hz.symm⟩
+    · exact ⟨b, by simp, hz.symm⟩
+
+private lemma eq_Mstd_of_all_diff {k : ℕ} {M : Finset (Finset ℕ)}
+    (hM : IsKMatching k M)
+    (hdiff : ∀ A ∈ M, ∃ a, A = {a, a + k}) : M = Mstd k := by
+  ext A
+  constructor
+  · intro hA
+    rcases hdiff A hA with ⟨a, rfl⟩
+    have hmem : a ∈ M.biUnion id := Finset.mem_biUnion.mpr ⟨{a, a + k}, hA, by simp⟩
+    have hI : a ∈ Finset.Icc 1 (2 * k) := by rwa [hM.2.2.1] at hmem
+    have ha1 := (Finset.mem_Icc.mp hI).1
+    have ha2 := (Finset.mem_Icc.mp hI).2
+    have hmem2 : a + k ∈ M.biUnion id := Finset.mem_biUnion.mpr ⟨{a, a + k}, hA, by simp⟩
+    have hI2 : a + k ∈ Finset.Icc 1 (2 * k) := by rwa [hM.2.2.1] at hmem2
+    have ha2' := (Finset.mem_Icc.mp hI2).2
+    have hale : a ≤ k := by omega
+    exact Finset.mem_image.mpr ⟨a, Finset.mem_Icc.mpr ⟨ha1, hale⟩, by simp [Nat.add_comm]⟩
+  · intro hA
+    rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+    have hi1 := (Finset.mem_Icc.mp hi).1
+    have hi2 := (Finset.mem_Icc.mp hi).2
+    have hiM : i ∈ M.biUnion id := by rw [hM.2.2.1]; exact Finset.mem_Icc.mpr ⟨hi1, by omega⟩
+    rcases Finset.mem_biUnion.mp hiM with ⟨B, hB, hiB⟩
+    rcases hdiff B hB with ⟨a, rfl⟩
+    have haI : a ∈ Finset.Icc 1 (2 * k) := by
+      rw [← hM.2.2.1]
+      exact Finset.mem_biUnion.mpr ⟨{a, a + k}, hB, by simp⟩
+    have ha1 := (Finset.mem_Icc.mp haI).1
+    have ha2 := (Finset.mem_Icc.mp haI).2
+    rcases mem_pair_or hiB with rfl | rfl
+    · simpa [Nat.add_comm] using hB
+    · omega
+
+private lemma Meven_ne_Mstd {m : ℕ} (hm : 1 ≤ m) {M : Finset (Finset ℕ)}
+    (hM : IsKMatching m M) (hne : M ≠ Mstd m) : Meven m M ≠ Mstd (2 * m) := by
+  intro hEq
+  apply hne
+  apply eq_Mstd_of_all_diff hM
+  intro A hA
+  rcases Finset.card_eq_two.mp (hM.1 A hA) with ⟨a, b, hab, rfl⟩
+  have haI : a ∈ Finset.Icc 1 (2 * m) := by
+    rw [← hM.2.2.1]
+    exact Finset.mem_biUnion.mpr ⟨{a, b}, hA, by simp⟩
+  have hbI : b ∈ Finset.Icc 1 (2 * m) := by
+    rw [← hM.2.2.1]
+    exact Finset.mem_biUnion.mpr ⟨{a, b}, hA, by simp⟩
+  have ha1 := (Finset.mem_Icc.mp haI).1
+  have hb1 := (Finset.mem_Icc.mp hbI).1
+  have hmem : ({a, b} : Finset ℕ).image oddMap ∈ Meven m M := by
+    rw [Meven]
+    exact Finset.mem_union_left _ (Finset.mem_image.mpr ⟨{a, b}, hA, rfl⟩)
+  rw [hEq] at hmem
+  rw [OddLift_pair_image ha1 hb1] at hmem
+  have hdiff : oddMap b = oddMap a + 2 * m ∨ oddMap a = oddMap b + 2 * m :=
+    diff_k_of_mem_Mstd (by unfold oddMap; omega) hmem
+  unfold oddMap at hdiff
+  rcases hdiff with h | h
+  · exact ⟨a, by ext z; simp only [Finset.mem_insert, Finset.mem_singleton]; omega⟩
+  · exact ⟨b, by ext z; simp only [Finset.mem_insert, Finset.mem_singleton]; omega⟩
+
+theorem exists_alt_matching (k : ℕ) (hk : 3 ≤ k) (hk4 : k ≠ 4) :
+    ∃ M : Finset (Finset ℕ), IsKMatching k M ∧ M ≠ Mstd k := by
+  induction k using Nat.strong_induction_on with
+  | ind k ih =>
+    by_cases hkodd : k % 2 = 1
+    · let m := k / 2
+      have hkform : k = 2 * m + 1 := by omega
+      refine ⟨Modd m, ?_, ?_⟩
+      · simpa [hkform] using Modd_matching m (by omega : 1 ≤ m)
+      · intro hEq
+        apply Modd_ne_Mstd m (by omega)
+        rwa [hkform] at hEq
+    · by_cases hk8 : k = 8
+      · subst k
+        exact ⟨M8, matching_eight, by decide⟩
+      · let m := k / 2
+        have hkform : k = 2 * m := by omega
+        have hm : 3 ≤ m := by omega
+        have hm4 : m ≠ 4 := by omega
+        rcases ih m (by omega : m < k) hm hm4 with ⟨M, hM, hMne⟩
+        refine ⟨Meven m M, ?_, ?_⟩
+        · simpa [hkform] using Meven_matching (by omega : 1 ≤ m) hM
+        · intro hEq
+          apply Meven_ne_Mstd (by omega : 1 ≤ m) hM hMne
+          rwa [hkform] at hEq
+
+#print axioms ProofGen.GurvichNaumova.exists_alt_matching
+
+end ProofGen.GurvichNaumova

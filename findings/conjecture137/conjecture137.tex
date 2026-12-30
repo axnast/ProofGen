@@ -1,0 +1,357 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\pathN}{\operatorname{path}}
+\newcommand{\pathCov}{p}
+\newcommand{\Gbar}{\overline{G}}
+\newcommand{\nV}{n}
+\setlength{\emergencystretch}{3em}
+\sloppy
+
+\title{An Unconditional Proof of WOWII Conjecture 137: Induced Paths versus Complement Path Covers}
+\author{Rajveersinh Pardeshi \and Ayan Asthana}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+ProofGen Project
+\end{center}
+
+\noindent\textbf{MSC 2020:} Primary 05C38; Secondary 05C40.
+
+\noindent\textbf{Keywords:} induced path, path cover number, complement graph,
+Written on the Wall II, Lean 4.
+
+\begin{abstract}
+We prove WOWII Conjecture 137 unconditionally: for every finite simple
+connected graph $G$ on $\nV\ge 2$ vertices,
+$\pathN(G)\ge 4/\pathCov(\Gbar)$, where $\pathN(G)$ is the number of vertices
+of a largest induced path of $G$ and $\pathCov(\Gbar)$ is the minimum number
+of vertex-disjoint induced paths covering the complement $\Gbar$. The proof
+splits at $\pathCov(\Gbar)=1$: then $\Gbar$ is itself an induced spanning
+path, connectivity forces it to have at least four vertices, and its first
+four vertices induce a $P_4$ in $G$ in the order $f_2,f_0,f_3,f_1$; if
+$\pathCov(\Gbar)\ge2$, the bound $4/\pathCov(\Gbar)\le2\le\pathN(G)$ already
+suffices. The result is formalized in Lean~4 as
+\texttt{ProofGen.Conjecture137.conjecture137} in
+\texttt{ProofGen/Conjecture137.lean}; the full \texttt{lake build} completed
+successfully (exit~0, 19520 jobs) and \texttt{\#print axioms} reports only
+the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+\end{abstract}
+
+\section{Introduction and definitions}
+
+WOWII Conjecture 137 \cite{wowii} asserts an inequality comparing the largest
+induced path in a connected graph with a path-cover invariant of its
+complement. The Lean formalization in the ProofGen repository states the
+conjecture exactly in the form quoted in its header
+(\texttt{ProofGen/Conjecture137.lean}, lines~13--20), following the
+\texttt{formal-conjectures} file \texttt{GraphConjecture137.lean} named
+there. This paper reconstructs the proof from that file, step by step.
+
+Throughout, $G$ is a finite simple graph with vertex set $V$, $|V|=\nV$, and
+$\Gbar$ is its complement: distinct vertices are adjacent in $\Gbar$ if and
+only if they are non-adjacent in $G$.
+
+\begin{definition}[Induced path and $\pathN(G)$]\label{def:path}
+An \emph{induced path} in $G$ is an ordering $v_0,v_1,\dots,v_k$ of distinct
+vertices such that consecutive vertices are adjacent in $G$ and no other pair
+is adjacent in $G$; equivalently, the induced subgraph on
+$\{v_0,\dots,v_k\}$ is a path. The invariant $\pathN(G)$ is the number of
+vertices of a largest induced path of $G$; thus an induced path on $k+1$
+vertices has $\pathN(G)\ge k+1$, and $\pathN(G)$ is the maximum taken in the
+Lean definition \texttt{pathNumber} (lines~71--73) over the vertex sets
+satisfying \texttt{IsInducedPathSet} (lines~67--68) for the chains
+\texttt{IsInducedPathChain} (lines~59--64).
+\end{definition}
+
+\begin{definition}[Path cover and $\pathCov(H)$]\label{def:cover}
+A \emph{path cover} of a graph $H$ is a partition of $V(H)$ into nonempty
+parts, each inducing a path in $H$. The invariant $\pathCov(H)$, Lean
+\texttt{pathCoverNumber} (lines~163--167), is the minimum number of parts
+over all path covers of $H$. Singleton parts always give a path cover
+(\texttt{isPathCover\_singletons}, lines~142--154), so a minimum exists by
+\texttt{exists\_pathCover\_card} and \texttt{exists\_pathCover\_card\_eq}
+(lines~157--175).
+\end{definition}
+
+The conjecture is the following statement.
+
+\begin{theorem}[WOWII Conjecture 137]\label{thm:main}
+For every finite simple connected graph $G$ on $\nV\ge2$ vertices,
+\[
+  \frac{4}{\pathCov(\Gbar)}\ \le\ \pathN(G),
+  \qquad\text{equivalently}\qquad
+  \pathN(G)\ge\frac{4}{\pathCov(\Gbar)}.
+\]
+\end{theorem}
+
+In Lean this is \texttt{Conjecture137Statement} (lines~358--360):
+for every type $\alpha$ with \texttt{Fintype}, \texttt{DecidableEq} and
+\texttt{Nontrivial} instances (the last is ``$\nV\ge2$''), every connected
+\texttt{SimpleGraph} $G$ on $\alpha$ satisfies
+$(4:\mathbb{R})/(\pathCov(\Gbar):\mathbb{R})\le(\pathN(G):\mathbb{R})$.
+The main theorem is \texttt{conjecture137} (line~364).
+
+Remarkably, no deep structural theory is needed. The repository README
+notes that the proof needs no Seinsche/cograph theory; the formal proof
+indeed invokes no such result. The whole argument is the dichotomy
+$\pathCov(\Gbar)=1$ versus $\pathCov(\Gbar)\ge2$, proved below.
+
+\section{Proof}
+
+Put $p=\pathCov(\Gbar)$ and $q=\pathN(G)$. We follow the Lean proof
+(lines~104--380) in order.
+
+\subsection{The complement dichotomy for a spanning chain}
+
+Let $f_0,f_1,\dots,f_k$ be distinct vertices inducing a path in $\Gbar$:
+consecutive $f_i,f_{i+1}$ are adjacent in $\Gbar$, and no non-consecutive
+pair is adjacent in $\Gbar$. Complementing adjacency gives, for $i\ne j$,
+\begin{equation}\label{eq:dichotomy}
+\begin{cases}
+\text{$f_i,f_j$ non-adjacent in $G$} & \text{if $|i-j|=1$ (consecutive),}\\
+\text{$f_i,f_j$ adjacent in $G$} & \text{if $|i-j|\ge2$ (far).}
+\end{cases}
+\end{equation}
+Indeed, adjacency in $\Gbar$ implies non-adjacency in $G$, giving the first
+line (\texttt{not\_adj\_of\_val\_consecutive}, lines~113--125, via
+\texttt{not\_adj\_of\_compl\_adj}, lines~109--110). Conversely, if $f_i,f_j$
+are distinct and far apart, they are non-adjacent in $\Gbar$ by the induced
+condition, hence adjacent in $G$
+(\texttt{adj\_of\_val\_not\_consecutive}, lines~129--137).
+
+\subsection{Two elementary bounds}
+
+\begin{lemma}[$p\ge1$ and $q\ge2$]\label{lem:bounds}
+For $G$ connected on $\nV\ge2$ vertices, $p\ge1$ and $q\ge2$.
+\end{lemma}
+
+\begin{proof}
+A minimum path cover of $\Gbar$ has a part because $V$ is nonempty and the
+parts cover $V$ (\texttt{one\_le\_pathCoverNumber}, lines~178--189), so
+$p\ge1$. For $q\ge2$ (\texttt{two\_le\_pathNumber}, lines~313--337): pick a
+vertex $x$ and $w\ne x$; by connectivity $x$ is reachable to $w$, and a walk
+to a distinct vertex begins with an edge at $x$
+(\texttt{exists\_adj\_of\_reachable}, lines~194--196, using Mathlib's
+\texttt{Reachable.nonempty\_neighborSet\_left} \cite{mathlib}). The two
+endpoints of that edge form an induced $P_2$, so $q\ge2$.
+\end{proof}
+
+Both hypotheses are used here: $\nV\ge2$ supplies $w\ne x$, and connectivity
+supplies the edge.
+
+\subsection{A spanning induced path of $\Gbar$ has at least four vertices}
+
+\begin{lemma}[Connectivity forces $k\ge3$]\label{lem:kge3}
+Let $G$ be connected, let $f_0,\dots,f_k$ be an injective ordering of all
+vertices of $G$ whose consecutive pairs are adjacent in $\Gbar$. Then
+$3\le k$, i.e.~the ordering has at least four vertices.
+\end{lemma}
+
+\begin{proof}
+This is \texttt{three\_le\_index\_of\_spanning\_compl\_chain}
+(lines~200--245); note it assumes only injectivity, spanning, and
+consecutive $\Gbar$-adjacency. Spanning and injectivity give
+$\nV=k+1$, and $\nV\ge2$ gives $k\ge1$, so index $1$ exists. Suppose instead
+$k\le2$. We show $f_1$ is isolated in $G$: every vertex is some $f_i$, and
+$i\ne1$ forces $i\in\{0,2\}$ since $k\le2$, so $f_1$ is index-consecutive to
+every other vertex, hence non-adjacent to it in $G$ by
+\eqref{eq:dichotomy}. But $\nV\ge2$ gives $w\ne f_1$, connectivity gives a
+walk from $f_1$ to $w$, and its first step is an edge at $f_1$ ---
+a contradiction. Hence $k\ge3$.
+\end{proof}
+
+It is exactly here, and in Lemma~\ref{lem:bounds}, that connectivity of $G$
+is consumed.
+
+\subsection{The induced $P_4$ in $G$}
+
+\begin{lemma}[$\pathCov(\Gbar)=1$ gives $q\ge4$]\label{lem:P4}
+If $G$ is connected on $\nV\ge2$ vertices and $\Gbar$ has an induced path
+through all vertices, then $\pathN(G)\ge4$.
+\end{lemma}
+
+\begin{proof}
+This is \texttt{four\_le\_pathNumber\_of\_spanning\_compl\_chain}
+(lines~249--308). By Lemma~\ref{lem:kge3}, $k\ge3$; write $a_i=f_i$ for
+$i=0,1,2,3$. By \eqref{eq:dichotomy}, applied in the Lean proof as
+\texttt{hfar} and \texttt{hclose} (lines~262--268), the six pairs among
+$a_0,a_1,a_2,a_3$ behave as follows in $G$:
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+Pair & Status in $G$ & Reason (index distance)\\
+\midrule
+$a_2a_0$ & edge & far, distance $2$\\
+$a_0a_3$ & edge & far, distance $3$\\
+$a_3a_1$ & edge & far, distance $2$\\
+$a_2a_3$ & non-edge & consecutive, distance $1$\\
+$a_2a_1$ & non-edge & consecutive, distance $1$\\
+$a_0a_1$ & non-edge & consecutive, distance $1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Hence in the order $a_2,a_0,a_3,a_1$ the consecutive pairs are exactly the
+three edges and the three non-consecutive pairs are exactly the three
+non-edges: this ordering is an induced $P_4$ in $G$. (In Lean, the chain
+$g:\mathrm{Fin}\,4\to\alpha$ with $g(0)=a_2$, $g(1)=a_0$, $g(2)=a_3$,
+$g(3)=a_1$ is checked by \texttt{fin\_cases}, lines~288--303.) Its vertex
+set has cardinality $4$, and by \texttt{card\_le\_pathNumber}
+(lines~98--102) every induced path set has cardinality at most $q$, so
+$q\ge4$.
+\end{proof}
+
+\subsection{The two cases and the real inequality}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+This is \texttt{conjecture137} (lines~364--380). Let $p=\pathCov(\Gbar)$ and
+$q=\pathN(G)$; by Lemma~\ref{lem:bounds}, $p\ge1$ and $q\ge2$.
+
+\emph{Case $p=1$.} A path cover of $\Gbar$ with $\pathCov(\Gbar)=1$ part
+exists (\texttt{exists\_pathCover\_card\_eq}); its single part $P$ is
+nonempty, induces a path in $\Gbar$, and its union is $V$, so $P=V$ and
+$\Gbar$ has an induced spanning path
+(\texttt{four\_le\_pathNumber\_of\_pathCoverNumber\_compl\_eq\_one},
+lines~341--355). By Lemma~\ref{lem:P4}, $q\ge4$, and
+$4/p=4/1=4\le q$.
+
+\emph{Case $p\ge2$.} Now $4/p\le2$: in Lean this is
+\texttt{div\_le\_iff}\textsubscript{0} applied to $4\le2p$ (from $p\ge2$) after casting to
+$\mathbb{R}$ (lines~373--379). Combined with $q\ge2$,
+$4/p\le2\le q$.
+
+In both cases $4/p\le q$, as required. The case split is
+\texttt{Nat.eq\_or\_lt\_of\_le} applied to $1\le p$ (line~368).
+\end{proof}
+
+\begin{center}
+\small
+\begin{tabular}{llll}
+\toprule
+Case & Lower bound on $q$ & Value of $4/p$ & Conclusion\\
+\midrule
+$p=1$ & $q\ge4$ (induced $P_4$) & $4$ & $4/p\le q$\\
+$p\ge2$ & $q\ge2$ (any edge) & $\le2$ & $4/p\le q$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Remarks on sharpness and the hypotheses}
+
+The Lean file proves the inequality and contains no sharpness or extremal
+characterization claim, and none is needed for the theorem. Two elementary
+checks, \emph{not} formalized in the Lean file, illustrate tightness of the
+constant and necessity of connectivity:
+
+\begin{remark}[Elementary, not formalized]\label{rem:sharp}
+For $\nV=2$, $G=K_2$ is connected, $\Gbar$ is edgeless so $p=2$ (only
+singleton induced paths), and $q=2$: equality $4/2=2$ holds, so the constant
+$4$ cannot be improved uniformly. For $\nV=4$, $G=P_4$ has $\Gbar$ again an
+induced $P_4$ under reordering, so $p=1$ and $q=4$: equality in the case
+$p=1$. Conversely, connectivity cannot be dropped: the edgeless graph on
+four vertices has $q=1$ while $\Gbar=K_4$ has $p=2$, and $4/2=2>1$.
+\end{remark}
+
+The hypotheses enter the formal proof at exactly three places:
+$\nV\ge2$ (nontriviality) for $p\ge1$, for $q\ge2$, and for the index-$1$
+vertex in Lemma~\ref{lem:kge3}; connectivity for the edge giving $q\ge2$ and
+for excluding an isolated $f_1$ in Lemma~\ref{lem:kge3}; and finiteness for
+the definitions of $\pathN$ (a finite supremum) and $\pathCov$ (a minimum
+over the nonempty set of covers, supplied by the singleton cover).
+
+\section{Lean 4 formalization status}
+
+The proof above is the formalization in \texttt{ProofGen/Conjecture137.lean}
+(namespace \texttt{ProofGen.Conjecture137}), reconstructed line by line from
+the file. The correspondence is summarized in Table~\ref{tab:lean}.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+Mathematical object / step & Lean declaration & Lines\\
+\midrule
+Induced-path chain & \texttt{IsInducedPathChain} & 59--64\\
+Induced-path set & \texttt{IsInducedPathSet} & 67--68\\
+$\pathN(G)$ & \texttt{pathNumber} & 71--73\\
+Path cover & \texttt{IsPathCover} & 77--81\\
+Singleton cover exists & \texttt{isPathCover\_singletons} & 142--154\\
+$\pathCov(G)$ (minimum) & \texttt{pathCoverNumber} & 163--167\\
+$p\ge1$ & \texttt{one\_le\_pathCoverNumber} & 178--189\\
+First step of a walk is an edge & \texttt{exists\_adj\_of\_reachable} & 194--196\\
+$k\ge3$ (Lemma~\ref{lem:kge3}) & \texttt{three\_le\_index\_...} & 200--245\\
+$q\ge4$ from spanning chain & \texttt{four\_le\_pathNumber\_of\_spanning\_...} & 249--308\\
+$q\ge2$ & \texttt{two\_le\_pathNumber} & 313--337\\
+$q\ge4$ when $p(\Gbar)=1$ & \texttt{four\_le\_...\_eq\_one} & 341--355\\
+Statement & \texttt{Conjecture137Statement} & 358--360\\
+Main theorem & \texttt{conjecture137} & 364--380\\
+\bottomrule
+\end{tabular}
+\caption{Declaration map for \texttt{ProofGen/Conjecture137.lean}. Long
+declaration names are abbreviated with ellipses where the full names appear
+in the text.}
+\label{tab:lean}
+\end{table}
+
+Verification performed for this paper in the ProofGen worktree:
+\texttt{lake build ProofGen.Conjecture137} completed successfully
+(2167 jobs) and the full \texttt{lake build} completed successfully
+(exit~0, 19520 jobs), with no \texttt{sorry} (a text search of
+\texttt{Conjecture137.lean} finds no \texttt{sorry}, \texttt{admit},
+\texttt{native\_decide}, or \texttt{axiom} declaration). A scratch file
+importing the module and printing axioms reports
+\texttt{ProofGen.Conjecture137.conjecture137 depends on axioms:
+[propext, Classical.choice, Quot.sound]} --- only the standard Lean axioms,
+no custom axioms. The only Mathlib graph API used at the two key points is
+\texttt{SimpleGraph.compl\_adj} (complement adjacency,
+lines~109--110) and \texttt{Reachable.nonempty\_neighborSet\_left}
+(lines~194--196) \cite{mathlib}; no Seinsche/cograph theorem is invoked.
+Every mathematical step in Sections~2--4 is present in the file; the only
+material in this paper not in the Lean file is Remark~\ref{rem:sharp},
+which is labelled as elementary and unformalized.
+
+\begin{thebibliography}{9}
+
+\bibitem{wowii}
+Written on the Wall II (WOWII), Conjecture 137, as formalized in
+\texttt{formal-conjectures}, \texttt{GraphConjecture137.lean}, the source
+cited in the header (lines~13--20) of \texttt{ProofGen/Conjecture137.lean}
+\cite{proofgen}.
+
+\bibitem{proofgen}
+Rajveersinh Pardeshi and Ayan Asthana (ProofGen Project),
+\texttt{ProofGen/Conjecture137.lean}, theorem
+\texttt{ProofGen.Conjecture137.conjecture137} (line~364).
+
+\bibitem{mathlib}
+Mathlib4, SimpleGraph connectivity and finiteness modules (imports,
+\texttt{ProofGen/Conjecture137.lean} lines~3--6); API used:
+\texttt{SimpleGraph.compl\_adj} and
+\texttt{Reachable.nonempty\_neighborSet\_left}.
+
+\end{thebibliography}
+
+\end{document}

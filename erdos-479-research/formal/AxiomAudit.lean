@@ -1,5 +1,9 @@
 import ProofGen.Erdos479.Main
 import ProofGen.Conjecture84.Conjecture84Main
+import ProofGen.Conjecture189.Proof
+import ProofGen.Conjecture179.Proof
+import ProofGen.A006165.Proof
+import ProofGen.GurvichNaumova.Classification
 import ProofGen.Conjecture199.Conjecture199
 
 #print axioms ProofGen.Erdos479.erdos479Statement_iff
@@ -27904,11 +27908,347 @@ import ProofGen.Conjecture199.Conjecture199
 #print axioms ProofGen.Erdos479.psiRate_general_proved271
 #print axioms ProofGen.Erdos479.psiRate173_proved271
 
+-- Phases 273-275 (wave A: Mersenne V4; order-lattice M1 core; two-adic M2 split).
+#print axioms ProofGen.Erdos479.factorization_gt_of_residual_failure_mod_eight_four
+#print axioms ProofGen.Erdos479.wieferichTwo_of_residual_failure_mod_eight_four
+#print axioms ProofGen.Erdos479.kummerIndicatorTwo_four_eq_two
+#print axioms ProofGen.Erdos479.prime_dvd_orderOf_iff_pow_div_ne_one_of_not_sq
+#print axioms ProofGen.Erdos479.prime_dvd_orderOf_iff_kummerIndicator_eq_neg_one_of_not_sq
+#print axioms ProofGen.Erdos479.card_filter_dvd_orderOf_eq_of_not_sq
+#print axioms ProofGen.Erdos479.orderOf_two_dvd_two_mul_pred
+#print axioms ProofGen.Erdos479.twoPowPart_orderOf_four_eq_of_dvd_two_pow_add_one
+
+-- Phases 276-278 (wave B: small-order count; per-class order certificates; class-count budget form).
+#print axioms ProofGen.Erdos479.card_filter_totient_ordFour_le254
+#print axioms ProofGen.Erdos479.exists_hit_of_no_small_candidate
+#print axioms ProofGen.Erdos479.exists_hit_at_pred_with_order
+#print axioms ProofGen.Erdos479.phi_mul_nu_sub_omega_eq_sum_classCount
+#print axioms ProofGen.Erdos479.badSetPointwise_one_iff_classCount
+#print axioms ProofGen.Erdos479.mainTerm_le_nuFour_of_classCount
+
+-- Phases 279-280 (wave C: bad-set density from AvgOmega; certificate lower bound).
+#print axioms ProofGen.Erdos479.card_badSet_le_of_avgOmega267
+#print axioms ProofGen.Erdos479.orderWitnessCountFour_ge_of_certificates
+
+-- Phases 281-282 (wave D: per-level uniform-split bridge; per-level strategy NO-GOs).
+#print axioms ProofGen.Erdos479.uniformSplitPlusOne_of_perLevelKummerDevFour
+#print axioms ProofGen.Erdos479.card_splitPrimesLe_M4_le_sq_not_suffices
+#print axioms ProofGen.Erdos479.apFinset169_card_le_not_suffices
+
+-- Phase 283 (wave E: AP-dev composition from the second-moment input).
+#print axioms ProofGen.Erdos479.apDevSmallHyp172_of_apSecMoment
+
+-- Phase 284 (wave E: the ℓ²-centre OrbitH remainder is refuted at k = 2^a).
+#print axioms ProofGen.Erdos479.not_orbitHRemainderTwo_two_pow
+
+-- Phase 285 (wave E: unconditional Kummer tail at X/log X; small-tranche trivial scale).
+#print axioms ProofGen.Erdos479.sum_kummerDev_tail_le_X_log220
+#print axioms ProofGen.Erdos479.sum_kummerDev_small_le_trivial220
+
+-- Phase 286 (wave F: AP margin closes MersenneMaxPrimeFacHyp).
+#print axioms ProofGen.Erdos479.half_add_one_le_of_residual_failure_mod_eight_four
+#print axioms ProofGen.Erdos479.mersenneMaxPrimeFacHyp_proved
+
+-- Phase 288 (wave F: Mersenne consumers discharged unconditionally).
+#print axioms ProofGen.Erdos479.mersenneAdmHyp_proved
+#print axioms ProofGen.Erdos479.PPowHypTwo_two_pow_proved
+#print axioms ProofGen.Erdos479.PPowHypTwoTwoPowOdd_proved
+
+-- Phase 289 (wave G: the only known instances of the sharp signed-equid wall).
+#print axioms ProofGen.Erdos479.signedEquidHypFour_zero
+#print axioms ProofGen.Erdos479.signedEquidHypFour_one
+#print axioms ProofGen.Erdos479.signedEquidHypFour_negOne
+
+-- Phase 290 (wave G: principal-character diagonal of the AP second moment, unconditional).
+#print axioms ProofGen.Erdos479.sum_inv_totient_le290
+#print axioms ProofGen.Erdos479.sum_principal_sq_div_totient_le
+#print axioms ProofGen.Erdos479.sum_principal_sq_div_totient_le_unconditional
+
+-- Phase 291 (wave G: exception conjuncts of PerLevelKummerDevFour on the BV range).
+#print axioms ProofGen.Erdos479.one_le_scale291
+#print axioms ProofGen.Erdos479.card_splitPrimesLe_inter_E4'_le
+#print axioms ProofGen.Erdos479.card_splitPrimesLe_inter_Ek'_le
+#print axioms ProofGen.Erdos479.perLevelKummer_half_bounded
+
+-- Phase 293 (wave H: order-witness inequality fails at p = 13).
+#print axioms ProofGen.Erdos479.not_orderWitness_thirteen
+
+-- Phase 292 (wave H: Dedekind zeta dominated by the Riemann zeta power).
+#print axioms ProofGen.Erdos479.norm_dedekindZeta_le_riemannZeta_pow
+#print axioms ProofGen.Erdos479.norm_dedekindZeta_two_le_two_pow
+#print axioms ProofGen.Erdos479.zetaKContinuationHyp_all
+#print axioms ProofGen.Erdos479.zetaKNonvanishingHyp_all
+
+-- Phase 294 (wave H: explicit class-number bound from zeta_K(2) <= 2^d).
+#print axioms ProofGen.Erdos479.natCard_absNorm_le_eq_idealSummatory223
+#print axioms ProofGen.Erdos479.idealSummatory_le_sq_mul_zeta_two223
+#print axioms ProofGen.Erdos479.classNumber_le_zeta_two_pow223
+
+-- Phase 295 (wave H: bounded-level range of the uniform split bound).
+#print axioms ProofGen.Erdos479.uniformSplitPlusOne_bounded_level
+
+-- Phase 296 (wave H: sector-split capstones at k = 6, 10 made unconditional via PIT).
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_six_uncond
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_ten_uncond
+
+-- Phase 297 (wave I: split density made unconditional via PIT for Galois K).
+#print axioms ProofGen.Erdos479.tendsto_split_density_uncond
+
+-- Phase 298 (wave I: sector split for all k with HrAll + DeltaBasePosFour).
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_of_hrAll_deltaBasePosFour_uncond
+
+-- Phase 299 (wave I: honest refutation of square descent; fourth-power descent proved).
+#print axioms ProofGen.Erdos479.hrAll_mul_sq_iff_counterexample
+#print axioms ProofGen.Erdos479.hrAll_mul_sq_iff_of_no_odd_dvd
+#print axioms ProofGen.Erdos479.quarticArith_not_sq_invariant
+#print axioms ProofGen.Erdos479.deltaBasePosFour_of_mul_pow_four
+
+-- Phase 300 (wave I: second-moment defect bound implies signed positivity, and the in-tree bound cannot meet it).
+#print axioms ProofGen.Erdos479.nuFour_ge_of_classCount_secondMoment
+#print axioms ProofGen.Erdos479.max265_bound_lt_required
+#print axioms ProofGen.Erdos479.max265_bound_lt_required_needs_hc1
+
+-- Phase 301 (wave I: fourth-power descents give SectorSplitHypFour at new odd k).
+#print axioms ProofGen.Erdos479.deltaBasePosFour_three
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_three
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_seven
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_nine
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_eleven
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_thirteen
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_fifteen
+
+-- Phase 302 (wave I: exception conjuncts empty on the full range).
+#print axioms ProofGen.Erdos479.card_splitPrimesLe_inter_E4'_eq_zero
+#print axioms ProofGen.Erdos479.card_splitPrimesLe_inter_Ek'_eq_zero_of_maxPrimeFac_lt
+#print axioms ProofGen.Erdos479.not_splitCompletely_M4_two
+#print axioms ProofGen.Erdos479.not_splitCompletely_M4_ell
+
+-- Phase 303 (wave I: KMN remainder splits exactly; refuted at k = 4^a).
+#print axioms ProofGen.Erdos479.kmnCharRemainder169_implies_apDev_kummer172
+#print axioms ProofGen.Erdos479.not_KMNCharRemainder169_four_pow
+
+-- Phase 306 (wave J: ExpFamAP audit).
+#print axioms ProofGen.Erdos479.not_ExpFamAP_neg_two
+#print axioms ProofGen.Erdos479.NAPUnbounded_iff_unbounded_odd_mem_A
+
+-- Phase 305 (wave J: H_pair implies the anchored pair condition).
+#print axioms ProofGen.Erdos479.H_pair_implies_H_anchor_pair
+
+-- Phase 304 (wave J: Mk/M4 split sets agree at k = 4 outside the exceptions).
+#print axioms ProofGen.Erdos479.splitPrimesLe_Mk_four_eq_M4
+#print axioms ProofGen.Erdos479.mem_splitPrimesLe_Mk_iff_ratio_of_mem_M4
+
+-- Phase 308 (wave J: exact bad-set census at 73).
+#print axioms ProofGen.Erdos479.badSetFour257_seventyThree
+
+-- Phase 307 (wave J: signed-wall obstruction lemmas).
+#print axioms ProofGen.Erdos479.totient_ordFour_le_half
+#print axioms ProofGen.Erdos479.charSecondMomentTermFour_four_seven_ne_zero
+
+-- Phase 310 (wave J: paired real form of the a = 4 Kummer sum).
+#print axioms ProofGen.Erdos479.sum_erase_four_eq_four_re_half
+
+-- Phase 309 (wave J: more SectorSplitHypFour instances).
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_five
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_seventeen
+
+-- Phase 311 (wave K: further odd-k instances and the k = 72 cutoff extension).
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_nineteen
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_twentyone
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_twentythree
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_twentynine
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_thirtyone
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_seventytwo
+
+-- Phase 312 (wave K: odd-k batch three).
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_thirtythree
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_thirtyfive
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_thirtyseven
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_thirtynine
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_fortyone
+
+-- Phase 313 (wave K: odd-k batch four).
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_fortyfive
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_fiftyfive
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_sixtythree
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_sixtyfive
+
+-- Phase 314 (wave K: primitive mass reduces to the Type-II Vaughan piece).
+#print axioms ProofGen.Erdos479.psiMeanSq166_two_of_typeII
+#print axioms ProofGen.Erdos479.primMeanSq166_le_sum_inv_totient_ne_one
+
+-- Phase 315 (wave K: machine-checked no-go certificate for the sieve route to Type-II).
+#print axioms ProofGen.Erdos479.sum_sq_vaughanTypeII_one_one_ge260_eventually
+#print axioms ProofGen.Erdos479.boxRoute_shortfall238_two
+#print axioms ProofGen.Erdos479.boxRoute_shortfall238_two_bv
+
+-- Phase 316 (wave K: hyperbola split and the two-piece Type-II reduction).
+#print axioms ProofGen.Erdos479.psiChiOf_mul_zetaR_eq_hyperbola224
+#print axioms ProofGen.Erdos479.vaughanTypeII_eq_hyperbola224
+#print axioms ProofGen.Erdos479.typeIIPieceL2Hyp238_of_hyperbolaHalf
+
+-- Phase 317 (wave K: even gaps 80 and 86).
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_eighty
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_eightysix
+
+-- Phase 318 (wave K: remaining even gaps).
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_onehundredfortytwo
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_twohundredeighteen
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_twohundredsixtysix
+
+-- Phase 319 (wave K: the square-blocked values 25 and 49).
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_twentyfive
+#print axioms ProofGen.Erdos479.sectorSplitHypFour_fortynine
+
+-- Phase 320 (wave K: bad-prime structure).
+#print axioms ProofGen.Erdos479.ordFour_le_two_mul_omegaFour_sq_of_bad
+#print axioms ProofGen.Erdos479.not_ordFour_determines_bad
+
+-- Phase 321 (wave K: AdjoinableHyp bridge and the n = 1 instance at k = 3).
+#print axioms ProofGen.Erdos479.H_adjoin_of_AdjoinableHyp
+#print axioms ProofGen.Erdos479.H_adjoin_three_at_one
+
+-- Phase 324 (wave K: Ek' exception conjunct uniformly, no BV range).
+#print axioms ProofGen.Erdos479.card_splitPrimesLe_inter_Ek'_le_all
+
+-- Phase 323 (wave K: DeltaBasePosFour reduces to a finite base over the prime divisors of k).
+#print axioms ProofGen.Erdos479.deltaBasePosFour_iff
+#print axioms ProofGen.Erdos479.deltaSumOver_primeSetUpTo_pos_iff
+
+-- Phase 322 (wave K: explicit abc inequality implies AbcConjecture / AbcPow10).
+#print axioms ProofGen.Erdos479.abcConjecture_of_explicit
+#print axioms ProofGen.Erdos479.abcPow10_of_explicit
+
+-- Phase 325 (wave K: ell = 3 extraction from the summed chiRep hypothesis).
+#print axioms ProofGen.Erdos479.cubicChiThree226_of_fourCubicSum226
+
+-- Phase 326 (wave K: signed budget interfaces).
+#print axioms ProofGen.Erdos479.exists_badSetBudget_of_tail252
+#print axioms ProofGen.Erdos479.weakSignedFour168_of_sq_le_slack259
+
+-- Phase 327 (wave K: AdjoinableAboveHyp structure).
+#print axioms ProofGen.Erdos479.AdjoinableAboveHyp.mono
+#print axioms ProofGen.Erdos479.AdjoinableAboveHyp.of_adjoinableHyp
+#print axioms ProofGen.Erdos479.not_adjoinableAbove_three_one
+#print axioms ProofGen.Erdos479.not_adjoinableAbove_six_two
+
+-- Phase 328 (wave K: MainSquareLinear constant sharpened to C <= 4).
+#print axioms ProofGen.Erdos479.signedEquidHypFour_of_mainSquareLinear_le_four
+
+-- Phase 329 (wave K: order equality at a = 4 between the opaque and explicit Kummer values).
+#print axioms ProofGen.Erdos479.orderOf_eq_of_pow_eq_one_of_iff329
+#print axioms ProofGen.Erdos479.orderOf_powResidueVal169_four_eq237
+#print axioms ProofGen.Erdos479.orbitCount235_powResidueVal169_eq_kummerChar237
+
+-- Phase 332 (wave K: centered-pairs split into the ell = 3 condition and the general aggregate).
+#print axioms ProofGen.Erdos479.fourCenteredPairsHyp228_iff_three_and_rest237
+
+-- Phase 330 (wave K: Kummer deviation bounded by the square roots of the two chi^2 statistics).
+#print axioms ProofGen.Erdos479.kummerDev172_le_sqrt_chiSq_add
+
+-- Phase 331 (wave K: H_pair self-loop bounded; H_pair(-1) refuted).
+#print axioms ProofGen.Erdos479.self_loop_iff
+#print axioms ProofGen.Erdos479.not_H_pair_neg_one
+
+-- Phase 333 (wave K: edge separation for zeta).
+#print axioms ProofGen.Erdos479.stripSeparation236_edge237
+
+-- Phase 334 (wave K: uniform-in-c vertical band constants).
+#print axioms ProofGen.Erdos479.exists_integral_norm_logDeriv_zeta₁_le_uniform237
+#print axioms ProofGen.Erdos479.exists_integral_norm_logDeriv_L3_le_uniform237
+
+-- Phase 335 (wave K: uniform half-band log-derivative bound).
+#print axioms ProofGen.Erdos479.exists_halfBand_verticalLogDerivBound_uniform237
+
+-- Phase 336 (wave K: base-2 l^2-centre orbit route is dead at 2^a).
+#print axioms ProofGen.Erdos479.not_orbitTwoLogFiveWeighted_two_pow
+
+-- Phase 337 (wave K: zero-free disc on a selected circle).
+#print axioms ProofGen.Erdos479.exists_zeroFreeDisc191
+
+-- Phase 338 (wave K: vertical edge for the specific counting constant and c0 <= cStar).
+#print axioms ProofGen.Erdos479.exists_edgeSeparation237
+#print axioms ProofGen.Erdos479.KEdgeVertical237_of_le_sep
+#print axioms ProofGen.Erdos479.exists_KEdgeVertical237_capped
+
+-- Phase 339 (wave K: good-height edge predicate reduces DedekindPsiRate).
+#print axioms ProofGen.Erdos479.exists_good_height_both339
+#print axioms ProofGen.Erdos479.dedekindPsiRate226_of_edgeGoodHeight237
+#print axioms ProofGen.Erdos479.dedekindPsiRate226_of_edgeGoodHeight237_auto
+
+-- Phase 340 (wave K: polynomial disc upper bound for L(., chi3)).
+#print axioms ProofGen.Erdos479.exists_norm_LFunction_chi3_le_disc232
+
+-- Phase 341 (wave K: BC step and disc log bound for L(., chi3); ChiLeftLogDerivSharp251 NOT proved).
+#print axioms ProofGen.Erdos479.norm_logDeriv_le_of_ball_L251
+#print axioms ProofGen.Erdos479.log_norm_LFunction_chi3_le_disc251
+
+-- Phase 342 (wave K: direct 3-4-1 lower bound for L(., chi3) on sigma >= 1 + w).
+#print axioms ProofGen.Erdos479.width159_pow_three_div_le_norm_LFunction_chi3_pow_four
+
+-- Phase 343 (wave K: value bounds for L(., chi3), up to and at Re = 1).
+#print axioms ProofGen.Erdos479.norm_LFunction_chi3_le_log
+#print axioms ProofGen.Erdos479.exists_norm_LFunction_chi3_one_le_log
+
+-- Phase 344 (wave K: three-lines interpolation bound for L(., chi3)).
+#print axioms ProofGen.Erdos479.exists_norm_LFunction_chi3_le_rpow_interp232
+
+-- Phase 345 (wave K: derivative bound for L(., chi3) with exponent 5/32).
+#print axioms ProofGen.Erdos479.exists_norm_deriv_LFunction_chi3_le_interp232
+
+-- Phase 346 (wave K: the chi narrow-strip lower bound).
+#print axioms ProofGen.Erdos479.chiNarrowStripLower251
+
+-- Phase 347 (wave K: good-height log-derivative bound on the narrow strip; ChiStripLogLower reduces to ChiLeftLogDerivSharp).
+#print axioms ProofGen.Erdos479.exists_norm_logDeriv_LFunction_chi3_le_sq_of_good_height_narrow
+#print axioms ProofGen.Erdos479.chiStripLogLower251_of_chiLeftLogDerivSharp251
+
 -- WOWII Conjecture 84 (unconditional) and Conjecture 199 (proved regimes),
 -- added 2026-12-18 (repository hygiene pass). Expected: only
 -- [propext, Classical.choice, Quot.sound].
 #print axioms ProofGen.Conjecture84.conjecture84
 #print axioms ProofGen.Conjecture84.conjecture84_unconditional
+#print axioms ProofGen.Conjecture189.conjecture189
+#print axioms ProofGen.Conjecture179.strengthened179
+#print axioms ProofGen.Conjecture179.conjecture179
+#print axioms ProofGen.A006165.bala_conjecture_vi
+#print axioms ProofGen.A006165.bala_conjectures_all
+#print axioms ProofGen.GurvichNaumova.f_ge_three_of_ge_fifteen_le_twenty
+#print axioms ProofGen.GurvichNaumova.inv_config_four
+#print axioms ProofGen.GurvichNaumova.inv_config_seven
+#print axioms ProofGen.GurvichNaumova.inv_config_thirteen
+#print axioms ProofGen.GurvichNaumova.two_le_b_four
+#print axioms ProofGen.GurvichNaumova.two_le_b_six
+#print axioms ProofGen.GurvichNaumova.inv_config_one
+#print axioms ProofGen.GurvichNaumova.matching_three
+#print axioms ProofGen.GurvichNaumova.matching_five
+#print axioms ProofGen.GurvichNaumova.matching_seven
+#print axioms ProofGen.GurvichNaumova.matching_eight
+#print axioms ProofGen.GurvichNaumova.Mref_matching
+#print axioms ProofGen.GurvichNaumova.neg_balanced_interval
+#print axioms ProofGen.GurvichNaumova.two_le_b_six_via_neg
+#print axioms ProofGen.GurvichNaumova.Modd_matching
+#print axioms ProofGen.GurvichNaumova.three_distinct_matchings_odd
+#print axioms ProofGen.GurvichNaumova.one_le_b_0
+#print axioms ProofGen.GurvichNaumova.one_le_b_1
+#print axioms ProofGen.GurvichNaumova.one_le_b_3
+#print axioms ProofGen.GurvichNaumova.three_le_b_7
+#print axioms ProofGen.GurvichNaumova.three_le_b_9
+#print axioms ProofGen.GurvichNaumova.three_le_b_10
+#print axioms ProofGen.GurvichNaumova.three_le_b_12
+#print axioms ProofGen.GurvichNaumova.three_le_b_13
+#print axioms ProofGen.GurvichNaumova.three_le_b_15
+#print axioms ProofGen.GurvichNaumova.three_le_b_16
+#print axioms ProofGen.GurvichNaumova.three_le_b_18
+#print axioms ProofGen.GurvichNaumova.three_le_b_19
+#print axioms ProofGen.GurvichNaumova.three_le_b_21
+#print axioms ProofGen.GurvichNaumova.three_le_b_22
+#print axioms ProofGen.GurvichNaumova.three_le_b_24
+#print axioms ProofGen.GurvichNaumova.three_le_b_25
+#print axioms ProofGen.GurvichNaumova.InE_twentyone
+#print axioms ProofGen.GurvichNaumova.not_InE_of_ge_fifteen_le_twenty
+#print axioms ProofGen.GurvichNaumova.balanced_partition_BalOne
+#print axioms ProofGen.GurvichNaumova.exists_alt_matching
 #print axioms ProofGen.Conjecture199.conjecture199_of_tree_le_three
 #print axioms ProofGen.Conjecture199.conjecture199_of_kappa_le_one
 #print axioms ProofGen.Conjecture199.hamPath_of_alpha_le_two
