@@ -706,7 +706,7 @@ theorem application_c4_traceability_tough (S : Finset (Fin 4)) :
     (cycleGraph 4) (SimpleGraph.connected_cycleGraph_add_one (n := 3))
     (by rw [vertexConnectivity_cycleGraph_four])
     ((largestInducedTreeSize_le_card (cycleGraph 4)).trans (by simp)) S
-  exact (Fintype.card_congr (Equiv.refl _)).le.trans h
+  exact (congrArg (@Fintype.card _) (Subsingleton.elim _ _)).le.trans h
 
 /-- Split-graph and minimum-cut non-toughness theorems apply to the claw `K_{1,3}`. -/
 def starFourGraph : SimpleGraph (Fin 4) where
