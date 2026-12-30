@@ -2482,4 +2482,369 @@ private lemma OddLift_sum {m : ℕ} {M : Finset (Finset ℕ)} (hM : IsKMatching 
   unfold oddMap
   omega
 
+
+
+private lemma mem_OddLift_biUnion {M : Finset (Finset ℕ)} {z : ℕ} :
+    z ∈ (OddLift M).biUnion id ↔
+      ∃ B ∈ M, ∃ x ∈ B, oddMap x = z := by
+  constructor
+  · intro hz
+    rcases Finset.mem_biUnion.mp hz with ⟨A, hA, hzA⟩
+    rcases Finset.mem_image.mp hA with ⟨B, hB, rfl⟩
+    rcases Finset.mem_image.mp hzA with ⟨x, hx, hEq⟩
+    exact ⟨B, hB, x, hx, hEq⟩
+  · rintro ⟨B, hB, x, hx, rfl⟩
+    exact Finset.mem_biUnion.mpr ⟨B.image oddMap, Finset.mem_image.mpr ⟨B, hB, rfl⟩,
+      Finset.mem_image.mpr ⟨x, hx, rfl⟩⟩
+
+private lemma mem_EvenLift_biUnion {m z : ℕ} :
+    z ∈ (EvenLift m).biUnion id ↔
+      ∃ i ∈ Finset.Icc 1 m, z = 2 * i ∨ z = 2 * (m + i) := by
+  constructor
+  · intro hz
+    rcases Finset.mem_biUnion.mp hz with ⟨A, hA, hzA⟩
+    rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+    exact ⟨i, hi, mem_pair_or hzA⟩
+  · rintro ⟨i, hi, hz | hz⟩
+    · exact Finset.mem_biUnion.mpr ⟨{2 * i, 2 * (m + i)},
+        Finset.mem_image.mpr ⟨i, hi, rfl⟩, by simp [hz]⟩
+    · exact Finset.mem_biUnion.mpr ⟨{2 * i, 2 * (m + i)},
+        Finset.mem_image.mpr ⟨i, hi, rfl⟩, by simp [hz]⟩
+
+private lemma OddLift_biUnion {m : ℕ} (hm : 1 ≤ m) {M : Finset (Finset ℕ)}
+    (hM : IsKMatching m M) :
+    (OddLift M).biUnion id = (Finset.Icc 1 (4 * m)).filter (fun x => Odd x) := by
+  ext z
+  rw [mem_OddLift_biUnion, Finset.mem_filter]
+  constructor
+  · rintro ⟨B, hB, x, hx, rfl⟩
+    have hxI : x ∈ Finset.Icc 1 (2 * m) := by
+      rw [← hM.2.2.1]
+      exact Finset.mem_biUnion.mpr ⟨B, hB, hx⟩
+    exact ⟨oddMap_mem_Icc hxI, oddMap_odd (Finset.mem_Icc.mp hxI).1⟩
+  · rintro ⟨hzI, hzodd⟩
+    have hz1 := (Finset.mem_Icc.mp hzI).1
+    have hz2 := (Finset.mem_Icc.mp hzI).2
+    rcases hzodd with ⟨q, hq⟩
+    let x := q + 1
+    have hxI : x ∈ Finset.Icc 1 (2 * m) := by
+      rw [Finset.mem_Icc]
+      dsimp only [x]
+      constructor <;> omega
+    have hxM : x ∈ M.biUnion id := by rw [hM.2.2.1]; exact hxI
+    rcases Finset.mem_biUnion.mp hxM with ⟨B, hB, hxB⟩
+    exact ⟨B, hB, x, hxB, by unfold oddMap; dsimp only [x]; omega⟩
+
+private lemma EvenLift_biUnion {m : ℕ} (hm : 1 ≤ m) :
+    (EvenLift m).biUnion id = (Finset.Icc 1 (4 * m)).filter (fun x => Even x) := by
+  ext z
+  rw [mem_EvenLift_biUnion, Finset.mem_filter]
+  constructor
+  · rintro ⟨i, hi, hz | hz⟩
+    · refine ⟨?_, ?_⟩
+      · rw [Finset.mem_Icc]
+        have hi1 := (Finset.mem_Icc.mp hi).1
+        have hi2 := (Finset.mem_Icc.mp hi).2
+        constructor <;> omega
+      · exact ⟨i, by rw [hz]; ring⟩
+    · refine ⟨?_, ?_⟩
+      · rw [Finset.mem_Icc]
+        have hi1 := (Finset.mem_Icc.mp hi).1
+        have hi2 := (Finset.mem_Icc.mp hi).2
+        constructor <;> omega
+      · exact ⟨m + i, by rw [hz]; ring⟩
+  · rintro ⟨hzI, hzeven⟩
+    have hz1 := (Finset.mem_Icc.mp hzI).1
+    have hz2 := (Finset.mem_Icc.mp hzI).2
+    rcases hzeven with ⟨j, hj⟩
+    have hzEven2 : z = 2 * j := by omega
+    by_cases hjm : j ≤ m
+    · refine ⟨j, Finset.mem_Icc.mpr ⟨by omega, hjm⟩, Or.inl ?_⟩
+      omega
+    · refine ⟨j - m, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, Or.inr ?_⟩
+      omega
+
+private lemma OddLift_internal_disjoint {m : ℕ} {M : Finset (Finset ℕ)}
+    (hM : IsKMatching m M) {A B : Finset ℕ} (hA : A ∈ M) (hB : B ∈ M)
+    (hne : A ≠ B) : Disjoint (A.image oddMap) (B.image oddMap) := by
+  rw [Finset.disjoint_left]
+  intro z hzA hzB
+  rcases Finset.mem_image.mp hzA with ⟨a, ha, rfl⟩
+  rcases Finset.mem_image.mp hzB with ⟨b, hb, hEq⟩
+  have haI : a ∈ Finset.Icc 1 (2 * m) := by
+    rw [← hM.2.2.1]
+    exact Finset.mem_biUnion.mpr ⟨A, hA, ha⟩
+  have hbI : b ∈ Finset.Icc 1 (2 * m) := by
+    rw [← hM.2.2.1]
+    exact Finset.mem_biUnion.mpr ⟨B, hB, hb⟩
+  have hab : a = b := oddMap_inj haI hbI hEq.symm
+  subst b
+  exact Finset.disjoint_left.mp (hM.2.1 A hA B hB hne) ha hb
+
+private lemma EvenLift_internal_disjoint {m : ℕ} (hm : 1 ≤ m)
+    {i j : ℕ} (hi : i ∈ Finset.Icc 1 m) (hj : j ∈ Finset.Icc 1 m)
+    (hne : i ≠ j) :
+    Disjoint ({2 * i, 2 * (m + i)} : Finset ℕ) ({2 * j, 2 * (m + j)} : Finset ℕ) := by
+  rw [Finset.disjoint_left]
+  intro z hzi hzj
+  have hi1 := (Finset.mem_Icc.mp hi).1
+  have hi2 := (Finset.mem_Icc.mp hi).2
+  have hj1 := (Finset.mem_Icc.mp hj).1
+  have hj2 := (Finset.mem_Icc.mp hj).2
+  rcases mem_pair_or hzi with hzi | hzi <;> rcases mem_pair_or hzj with hzj | hzj <;> omega
+
+private lemma OddLift_EvenLift_disjoint {m : ℕ} (hm : 1 ≤ m)
+    {M : Finset (Finset ℕ)} (hM : IsKMatching m M)
+    {A C : Finset ℕ} (hA : A ∈ OddLift M) (hC : C ∈ EvenLift m) :
+    Disjoint A C := by
+  rw [Finset.disjoint_left]
+  intro z hzA hzC
+  rcases Finset.mem_image.mp hA with ⟨B, hB, rfl⟩
+  rcases Finset.mem_image.mp hC with ⟨i, hi, rfl⟩
+  rcases Finset.mem_image.mp hzA with ⟨x, hx, rfl⟩
+  have hxI : x ∈ Finset.Icc 1 (2 * m) := by
+    rw [← hM.2.2.1]
+    exact Finset.mem_biUnion.mpr ⟨B, hB, hx⟩
+  have ho : Odd (oddMap x) := oddMap_odd (Finset.mem_Icc.mp hxI).1
+  rcases mem_pair_or hzC with hzC | hzC
+  · rw [hzC] at ho
+    rcases ho with ⟨q, hq⟩
+    omega
+  · rw [hzC] at ho
+    rcases ho with ⟨q, hq⟩
+    omega
+
+private lemma OddLift_sum_image {m : ℕ} {M : Finset (Finset ℕ)} (hM : IsKMatching m M) :
+    (OddLift M).image (fun A => A.sum id) = (Sk m).image (fun s => 2 * s - 2) := by
+  ext s
+  simp only [OddLift, Finset.mem_image, Function.comp_apply]
+  constructor
+  · rintro ⟨A, ⟨B, hB, rfl⟩, hs⟩
+    refine ⟨B.sum id, ?_, ?_⟩
+    · rw [← hM.2.2.2]
+      exact Finset.mem_image.mpr ⟨B, hB, rfl⟩
+    · rw [OddLift_sum hM hB] at hs
+      exact hs
+  · rintro ⟨t, ht, rfl⟩
+    have htM : t ∈ M.image (fun A => A.sum id) := by rw [hM.2.2.2]; exact ht
+    rcases Finset.mem_image.mp htM with ⟨B, hB, rfl⟩
+    refine ⟨B.image oddMap, ⟨B, hB, rfl⟩, ?_⟩
+    exact OddLift_sum hM hB
+
+private lemma EvenLift_sum_image {m : ℕ} (hm : 1 ≤ m) :
+    (EvenLift m).image (fun A => A.sum id) = (Finset.Icc 1 m).image (fun i => 2 * m + 4 * i) := by
+  ext s
+  simp only [EvenLift, Finset.mem_image, Function.comp_apply]
+  constructor
+  · rintro ⟨A, ⟨i, hi, rfl⟩, hs⟩
+    exact ⟨i, hi, by rw [← hs, EvenLift_sum hm i]⟩
+  · rintro ⟨i, hi, rfl⟩
+    refine ⟨{2 * i, 2 * (m + i)}, ⟨i, hi, rfl⟩, ?_⟩
+    exact EvenLift_sum hm i
+
+private lemma Sk_even_split {m : ℕ} (hm : 1 ≤ m) :
+    Sk (2 * m) = (Sk m).image (fun s => 2 * s - 2) ∪
+      (Finset.Icc 1 m).image (fun i => 2 * m + 4 * i) := by
+  ext s
+  simp only [Sk, Finset.mem_image, Finset.mem_union, Finset.mem_Icc]
+  constructor
+  · rintro ⟨j, hj, rfl⟩
+    have hj1 : 1 ≤ j := hj.1
+    have hj2 : j ≤ 2 * m := hj.2
+    rcases Nat.even_or_odd j with ⟨i, hi⟩ | ⟨i, hi⟩
+    · right
+      refine ⟨i, ?_, ?_⟩
+      · constructor <;> omega
+      · omega
+    · left
+      refine ⟨m + 2 * (i + 1), ?_, ?_⟩
+      · refine ⟨i + 1, ?_, ?_⟩
+        · constructor <;> omega
+        · omega
+      · omega
+  · intro h
+    rcases h with ⟨t, ⟨i, hi, rfl⟩, rfl⟩ | ⟨i, hi, rfl⟩
+    · have hi1 : 1 ≤ i := hi.1
+      have hi2 : i ≤ m := hi.2
+      refine ⟨2 * i - 1, ?_, ?_⟩
+      · constructor <;> omega
+      · omega
+    · have hi1 : 1 ≤ i := hi.1
+      have hi2 : i ≤ m := hi.2
+      refine ⟨2 * i, ?_, ?_⟩
+      · constructor <;> omega
+      · omega
+
+
+
+private lemma biUnion_union_id {s t : Finset (Finset ℕ)} :
+    (s ∪ t).biUnion id = s.biUnion id ∪ t.biUnion id := by
+  ext z
+  simp only [Finset.mem_biUnion, Finset.mem_union]
+  constructor
+  · rintro ⟨A, hA | hA, hzA⟩
+    · exact Or.inl ⟨A, hA, hzA⟩
+    · exact Or.inr ⟨A, hA, hzA⟩
+  · rintro (⟨A, hA, hzA⟩ | ⟨A, hA, hzA⟩)
+    · exact ⟨A, Or.inl hA, hzA⟩
+    · exact ⟨A, Or.inr hA, hzA⟩
+
+private lemma diff_k_of_mem_Mstd {k a b : ℕ} (hab : a ≠ b)
+    (h : ({a, b} : Finset ℕ) ∈ Mstd k) : b = a + k ∨ a = b + k := by
+  rcases Finset.mem_image.mp h with ⟨i, hi, hEq⟩
+  have hi1 := (Finset.mem_Icc.mp hi).1
+  have hi2 := (Finset.mem_Icc.mp hi).2
+  have ha : a = i ∨ a = k + i := by
+    have := (by rw [hEq]; simp : a ∈ ({i, k + i} : Finset ℕ))
+    exact mem_pair_or this
+  have hb : b = i ∨ b = k + i := by
+    have := (by rw [hEq]; simp : b ∈ ({i, k + i} : Finset ℕ))
+    exact mem_pair_or this
+  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> omega
+
+lemma Meven_matching {m : ℕ} (hm : 1 ≤ m) {M : Finset (Finset ℕ)}
+    (hM : IsKMatching m M) : IsKMatching (2 * m) (Meven m M) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro A hA
+    rw [Meven, Finset.mem_union] at hA
+    rcases hA with hA | hA
+    · rcases Finset.mem_image.mp hA with ⟨B, hB, rfl⟩
+      exact OddLift_card hM hB
+    · rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+      exact EvenLift_card hm i
+  · intro A hA C hC hne
+    rw [Meven, Finset.mem_union] at hA hC
+    rcases hA with hA | hA
+    · rcases hC with hC | hC
+      · rcases Finset.mem_image.mp hA with ⟨B, hB, rfl⟩
+        rcases Finset.mem_image.mp hC with ⟨D, hD, rfl⟩
+        have hBD : B ≠ D := by intro h; apply hne; rw [h]
+        exact OddLift_internal_disjoint hM hB hD hBD
+      · rcases Finset.mem_image.mp hA with ⟨B, hB, rfl⟩
+        rcases Finset.mem_image.mp hC with ⟨j, hj, rfl⟩
+        exact OddLift_EvenLift_disjoint hm hM (Finset.mem_image.mpr ⟨B, hB, rfl⟩)
+          (Finset.mem_image.mpr ⟨j, hj, rfl⟩)
+    · rcases hC with hC | hC
+      · rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+        rcases Finset.mem_image.mp hC with ⟨D, hD, rfl⟩
+        exact (OddLift_EvenLift_disjoint hm hM (Finset.mem_image.mpr ⟨D, hD, rfl⟩)
+          (Finset.mem_image.mpr ⟨i, hi, rfl⟩)).symm
+      · rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+        rcases Finset.mem_image.mp hC with ⟨j, hj, rfl⟩
+        have hij : i ≠ j := by intro h; apply hne; rw [h]
+        exact EvenLift_internal_disjoint hm hi hj hij
+  · rw [Meven, biUnion_union_id, OddLift_biUnion hm hM, EvenLift_biUnion hm]
+    have h2 : 2 * (2 * m) = 4 * m := by ring
+    rw [h2]
+    ext z
+    simp only [Finset.mem_union, Finset.mem_filter]
+    constructor
+    · rintro (⟨hzI, _⟩ | ⟨hzI, _⟩) <;> exact hzI
+    · intro hzI
+      rcases Nat.even_or_odd z with hze | hzo
+      · exact Or.inr ⟨hzI, hze⟩
+      · exact Or.inl ⟨hzI, hzo⟩
+  · rw [Meven, Finset.image_union, OddLift_sum_image hM, EvenLift_sum_image hm, Sk_even_split hm]
+
+private lemma OddLift_pair_image {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
+    ({a, b} : Finset ℕ).image oddMap = {oddMap a, oddMap b} := by
+  ext z
+  simp only [Finset.mem_image, Finset.mem_insert, Finset.mem_singleton]
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    rcases hx with rfl | rfl
+    · exact Or.inl rfl
+    · exact Or.inr rfl
+  · intro hz
+    rcases hz with hz | hz
+    · exact ⟨a, by simp, hz.symm⟩
+    · exact ⟨b, by simp, hz.symm⟩
+
+private lemma eq_Mstd_of_all_diff {k : ℕ} {M : Finset (Finset ℕ)}
+    (hM : IsKMatching k M)
+    (hdiff : ∀ A ∈ M, ∃ a, A = {a, a + k}) : M = Mstd k := by
+  ext A
+  constructor
+  · intro hA
+    rcases hdiff A hA with ⟨a, rfl⟩
+    have hmem : a ∈ M.biUnion id := Finset.mem_biUnion.mpr ⟨{a, a + k}, hA, by simp⟩
+    have hI : a ∈ Finset.Icc 1 (2 * k) := by rwa [hM.2.2.1] at hmem
+    have ha1 := (Finset.mem_Icc.mp hI).1
+    have ha2 := (Finset.mem_Icc.mp hI).2
+    have hmem2 : a + k ∈ M.biUnion id := Finset.mem_biUnion.mpr ⟨{a, a + k}, hA, by simp⟩
+    have hI2 : a + k ∈ Finset.Icc 1 (2 * k) := by rwa [hM.2.2.1] at hmem2
+    have ha2' := (Finset.mem_Icc.mp hI2).2
+    have hale : a ≤ k := by omega
+    exact Finset.mem_image.mpr ⟨a, Finset.mem_Icc.mpr ⟨ha1, hale⟩, by simp [Nat.add_comm]⟩
+  · intro hA
+    rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+    have hi1 := (Finset.mem_Icc.mp hi).1
+    have hi2 := (Finset.mem_Icc.mp hi).2
+    have hiM : i ∈ M.biUnion id := by rw [hM.2.2.1]; exact Finset.mem_Icc.mpr ⟨hi1, by omega⟩
+    rcases Finset.mem_biUnion.mp hiM with ⟨B, hB, hiB⟩
+    rcases hdiff B hB with ⟨a, rfl⟩
+    have haI : a ∈ Finset.Icc 1 (2 * k) := by
+      rw [← hM.2.2.1]
+      exact Finset.mem_biUnion.mpr ⟨{a, a + k}, hB, by simp⟩
+    have ha1 := (Finset.mem_Icc.mp haI).1
+    have ha2 := (Finset.mem_Icc.mp haI).2
+    rcases mem_pair_or hiB with rfl | rfl
+    · simpa [Nat.add_comm] using hB
+    · omega
+
+private lemma Meven_ne_Mstd {m : ℕ} (hm : 1 ≤ m) {M : Finset (Finset ℕ)}
+    (hM : IsKMatching m M) (hne : M ≠ Mstd m) : Meven m M ≠ Mstd (2 * m) := by
+  intro hEq
+  apply hne
+  apply eq_Mstd_of_all_diff hM
+  intro A hA
+  rcases Finset.card_eq_two.mp (hM.1 A hA) with ⟨a, b, hab, rfl⟩
+  have haI : a ∈ Finset.Icc 1 (2 * m) := by
+    rw [← hM.2.2.1]
+    exact Finset.mem_biUnion.mpr ⟨{a, b}, hA, by simp⟩
+  have hbI : b ∈ Finset.Icc 1 (2 * m) := by
+    rw [← hM.2.2.1]
+    exact Finset.mem_biUnion.mpr ⟨{a, b}, hA, by simp⟩
+  have ha1 := (Finset.mem_Icc.mp haI).1
+  have hb1 := (Finset.mem_Icc.mp hbI).1
+  have hmem : ({a, b} : Finset ℕ).image oddMap ∈ Meven m M := by
+    rw [Meven]
+    exact Finset.mem_union_left _ (Finset.mem_image.mpr ⟨{a, b}, hA, rfl⟩)
+  rw [hEq] at hmem
+  rw [OddLift_pair_image ha1 hb1] at hmem
+  have hdiff : oddMap b = oddMap a + 2 * m ∨ oddMap a = oddMap b + 2 * m :=
+    diff_k_of_mem_Mstd (by unfold oddMap; omega) hmem
+  unfold oddMap at hdiff
+  rcases hdiff with h | h
+  · exact ⟨a, by ext z; simp only [Finset.mem_insert, Finset.mem_singleton]; omega⟩
+  · exact ⟨b, by ext z; simp only [Finset.mem_insert, Finset.mem_singleton]; omega⟩
+
+theorem exists_alt_matching (k : ℕ) (hk : 3 ≤ k) (hk4 : k ≠ 4) :
+    ∃ M : Finset (Finset ℕ), IsKMatching k M ∧ M ≠ Mstd k := by
+  induction k using Nat.strong_induction_on with
+  | ind k ih =>
+    by_cases hkodd : k % 2 = 1
+    · let m := k / 2
+      have hkform : k = 2 * m + 1 := by omega
+      refine ⟨Modd m, ?_, ?_⟩
+      · simpa [hkform] using Modd_matching m (by omega : 1 ≤ m)
+      · intro hEq
+        apply Modd_ne_Mstd m (by omega)
+        rwa [hkform] at hEq
+    · by_cases hk8 : k = 8
+      · subst k
+        exact ⟨M8, matching_eight, by decide⟩
+      · let m := k / 2
+        have hkform : k = 2 * m := by omega
+        have hm : 3 ≤ m := by omega
+        have hm4 : m ≠ 4 := by omega
+        rcases ih m (by omega : m < k) hm hm4 with ⟨M, hM, hMne⟩
+        refine ⟨Meven m M, ?_, ?_⟩
+        · simpa [hkform] using Meven_matching (by omega : 1 ≤ m) hM
+        · intro hEq
+          apply Meven_ne_Mstd (by omega : 1 ≤ m) hM hMne
+          rwa [hkform] at hEq
+
+#print axioms ProofGen.GurvichNaumova.exists_alt_matching
+
 end ProofGen.GurvichNaumova
