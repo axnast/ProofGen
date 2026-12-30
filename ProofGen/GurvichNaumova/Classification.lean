@@ -1761,7 +1761,7 @@ private def BalB (k i : ℕ) : Finset ℤ :=
 
 private def BalOne (L : ℕ) : Finset (Finset ℤ) :=
   let k := L / 3
-  ((Finset.Icc 0 (k - 1)).image (BalA k) ∪ (Finset.Icc 0 (k - 1)).image (BalB k)) ∪
+  ((Finset.range k).image (BalA k) ∪ (Finset.range k).image (BalB k)) ∪
     (if L % 3 = 0 then ({({0} : Finset ℤ)} : Finset (Finset ℤ))
      else {({(-(L : ℤ)), 0, (L : ℤ)} : Finset ℤ)})
 
@@ -1986,5 +1986,118 @@ private lemma BalB_nonzero {k i : ℕ} (hk : 1 ≤ k) (hi : i ≤ k - 1)
   · have hpos : (0 : ℤ) < ((3 * k - 2 * i : ℕ) : ℤ) := by
       exact_mod_cast (show 0 < 3 * k - 2 * i by omega)
     omega
+
+
+
+private lemma BalA_coord {k i : ℕ} (hk : 1 ≤ k) (hi : i ≤ k - 1) {z : ℤ}
+    (hz : z ∈ BalA k i) :
+    (z = ((1 + i : ℕ) : ℤ) ∧ RegA2 k z.toNat) ∨
+    (z = ((3 * k - 1 - 2 * i : ℕ) : ℤ) ∧ RegA3 k z.toNat) ∨
+    (z = -((3 * k - i : ℕ) : ℤ) ∧ RegA1 k (-z).toNat) := by
+  unfold BalA at hz
+  rcases mem_triple hz with h | h | h
+  · right; right; refine ⟨h, ?_⟩
+    unfold RegA1
+    have h1 : (3 * k - i : ℕ) = (-z).toNat := by omega
+    constructor <;> omega
+  · left; refine ⟨h, ?_⟩
+    unfold RegA2
+    have h1 : (1 + i : ℕ) = z.toNat := by omega
+    constructor <;> omega
+  · right; left; refine ⟨h, ?_⟩
+    unfold RegA3
+    have h1 : (3 * k - 1 - 2 * i : ℕ) = z.toNat := by omega
+    refine ⟨by omega, by omega, ?_⟩
+    omega
+
+private lemma BalB_coord {k i : ℕ} (hk : 1 ≤ k) (hi : i ≤ k - 1) {z : ℤ}
+    (hz : z ∈ BalB k i) :
+    (z = ((3 * k - 2 * i : ℕ) : ℤ) ∧ RegB3 k z.toNat) ∨
+    (z = -((2 * k - i : ℕ) : ℤ) ∧ RegB1 k (-z).toNat) ∨
+    (z = -((k - i : ℕ) : ℤ) ∧ RegB2 k (-z).toNat) := by
+  unfold BalB at hz
+  rcases mem_triple hz with h | h | h
+  · right; left; refine ⟨h, ?_⟩
+    unfold RegB1
+    have h1 : (2 * k - i : ℕ) = (-z).toNat := by omega
+    constructor <;> omega
+  · right; right; refine ⟨h, ?_⟩
+    unfold RegB2
+    have h1 : (k - i : ℕ) = (-z).toNat := by omega
+    constructor <;> omega
+  · left; refine ⟨h, ?_⟩
+    unfold RegB3
+    have h1 : (3 * k - 2 * i : ℕ) = z.toNat := by omega
+    refine ⟨by omega, by omega, ?_⟩
+    omega
+
+private lemma BalA_disjoint {k i j : ℕ} (hk : 1 ≤ k)
+    (hi : i ≤ k - 1) (hj : j ≤ k - 1) (hij : i ≠ j) :
+    Disjoint (BalA k i) (BalA k j) := by
+  rw [Finset.disjoint_left]
+  intro z hzi hzj
+  unfold BalA at hzi hzj
+  rcases mem_triple hzi with hzi | hzi | hzi
+  <;> rcases mem_triple hzj with hzj | hzj | hzj
+  <;> omega
+
+private lemma BalB_disjoint {k i j : ℕ} (hk : 1 ≤ k)
+    (hi : i ≤ k - 1) (hj : j ≤ k - 1) (hij : i ≠ j) :
+    Disjoint (BalB k i) (BalB k j) := by
+  rw [Finset.disjoint_left]
+  intro z hzi hzj
+  unfold BalB at hzi hzj
+  rcases mem_triple hzi with hzi | hzi | hzi
+  <;> rcases mem_triple hzj with hzj | hzj | hzj
+  <;> omega
+
+private lemma BalA_BalB_disjoint {k i j : ℕ} (hk : 1 ≤ k)
+    (hi : i ≤ k - 1) (hj : j ≤ k - 1) :
+    Disjoint (BalA k i) (BalB k j) := by
+  rw [Finset.disjoint_left]
+  intro z hza hzb
+  unfold BalA at hza
+  unfold BalB at hzb
+  rcases mem_triple hza with hza | hza | hza
+  <;> rcases mem_triple hzb with hzb | hzb | hzb
+  <;> omega
+
+private lemma mem_BalA_A1 {k w : ℕ} (hk : 1 ≤ k) (hw : 2 * k + 1 ≤ w) (hwk : w ≤ 3 * k) :
+    -((w : ℕ) : ℤ) ∈ BalA k (3 * k - w) := by
+  unfold BalA
+  simp only [Finset.mem_insert, Finset.mem_singleton]
+  left; omega
+
+private lemma mem_BalA_A2 {k w : ℕ} (hk : 1 ≤ k) (hw : 1 ≤ w) (hwk : w ≤ k) :
+    ((w : ℕ) : ℤ) ∈ BalA k (w - 1) := by
+  unfold BalA
+  simp only [Finset.mem_insert, Finset.mem_singleton]
+  right; left; omega
+
+private lemma mem_BalA_A3 {k w : ℕ} (hk : 1 ≤ k) (hwk : k + 1 ≤ w) (hw3 : w ≤ 3 * k - 1)
+    (he : (3 * k - 1 - w) % 2 = 0) :
+    ((w : ℕ) : ℤ) ∈ BalA k ((3 * k - 1 - w) / 2) := by
+  unfold BalA
+  simp only [Finset.mem_insert, Finset.mem_singleton]
+  right; right; omega
+
+private lemma mem_BalB_B1 {k w : ℕ} (hk : 1 ≤ k) (hw : k + 1 ≤ w) (hwk : w ≤ 2 * k) :
+    -((w : ℕ) : ℤ) ∈ BalB k (2 * k - w) := by
+  unfold BalB
+  simp only [Finset.mem_insert, Finset.mem_singleton]
+  left; omega
+
+private lemma mem_BalB_B2 {k w : ℕ} (hk : 1 ≤ k) (hw : 1 ≤ w) (hwk : w ≤ k) :
+    -((w : ℕ) : ℤ) ∈ BalB k (k - w) := by
+  unfold BalB
+  simp only [Finset.mem_insert, Finset.mem_singleton]
+  right; left; omega
+
+private lemma mem_BalB_B3 {k w : ℕ} (hk : 1 ≤ k) (hwk : k + 2 ≤ w) (hw3 : w ≤ 3 * k)
+    (he : (3 * k - w) % 2 = 0) :
+    ((w : ℕ) : ℤ) ∈ BalB k ((3 * k - w) / 2) := by
+  unfold BalB
+  simp only [Finset.mem_insert, Finset.mem_singleton]
+  right; right; omega
 
 end ProofGen.GurvichNaumova
