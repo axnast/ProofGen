@@ -1679,4 +1679,76 @@ theorem three_le_b_25 : 3 ≤ b 25 := by
   · decide
   · decide
 #print axioms ProofGen.GurvichNaumova.three_le_b_25
+/-! ### Small exceptional-set facts for Theorem 2's induction -/
+
+private lemma InE_of_pos_le_fourteen {n : ℕ} (hpos : 1 ≤ n) (hle : n ≤ 14) : InE n := by
+  interval_cases n
+  · left; unfold InN1; simp
+  · left; unfold InN1; simp
+  · left; unfold InN1; simp
+  · left; unfold InN1; simp
+  · left; unfold InN1; right; exact ⟨2, by norm_num, by simp⟩
+  · right; unfold InN2; right; left; exact ⟨2, by norm_num, by norm_num⟩
+  · left; unfold InN1; right; exact ⟨2, by norm_num, by simp⟩
+  · left; unfold InN1; right; exact ⟨2, by norm_num, by simp⟩
+  · left; unfold InN1; right; exact ⟨2, by norm_num, by simp⟩
+  · left; unfold InN1; right; exact ⟨2, by norm_num, by simp⟩
+  · left; unfold InN1; right; exact ⟨2, by norm_num, by simp⟩
+  · left; unfold InN1; right; exact ⟨2, by norm_num, by simp⟩
+  · right; unfold InN2; left; rfl
+  · left; unfold InN1; right; exact ⟨2, by norm_num, by simp⟩
+
+lemma InE_twentyone : InE 21 := by
+  right
+  unfold InN2
+  right; right
+  exact ⟨3, by norm_num, by norm_num⟩
+
+private lemma pow_three_cluster_bounds {t n : ℕ} (ht : 3 ≤ t)
+    (hlo : 15 ≤ n) (hhi : n ≤ 20) :
+    n ≠ 3 ^ t - 4 ∧ n ≠ 3 ^ t - 2 ∧
+    n ≠ 3 ^ t - 1 ∧ n ≠ 3 ^ t ∧
+    n ≠ 3 ^ t + 1 ∧ n ≠ 3 ^ t + 2 ∧
+    n ≠ 3 ^ t + 3 ∧ n ≠ 3 ^ t + 5 ∧
+    n ≠ 3 ^ t - 3 ∧ n ≠ 3 ^ t - 6 := by
+  have h27 : 27 ≤ 3 ^ t := by
+    calc (27 : ℕ) = 3 ^ 3 := by norm_num
+      _ ≤ 3 ^ t := Nat.pow_le_pow_right (by norm_num) ht
+  omega
+
+lemma not_InE_of_ge_fifteen_le_twenty {n : ℕ}
+    (hlo : 15 ≤ n) (hhi : n ≤ 20) : ¬ InE n := by
+  intro h
+  unfold InE InN1 InN2 at h
+  rcases h with (h | ⟨t, ht, hbad⟩) | (h13 | ⟨t, ht, hbad⟩ | ⟨t, ht, hbad⟩)
+  · omega
+  · have ht3 : 3 ≤ t := by
+      by_contra hNot
+      have ht2 : t = 2 := by omega
+      subst t
+      norm_num at hbad
+      omega
+    have hb := pow_three_cluster_bounds ht3 hlo hhi
+    omega
+  · omega
+  · have ht3 : 3 ≤ t := by
+      by_contra hNot
+      have ht2 : t = 2 := by omega
+      subst t
+      norm_num at hbad
+      omega
+    have hb := pow_three_cluster_bounds ht3 hlo hhi
+    omega
+  · have ht3 : 3 ≤ t := by
+      by_contra hNot
+      have ht2 : t = 2 := by omega
+      subst t
+      norm_num at hbad
+      omega
+    have hb := pow_three_cluster_bounds ht3 hlo hhi
+    omega
+
+#print axioms ProofGen.GurvichNaumova.InE_twentyone
+#print axioms ProofGen.GurvichNaumova.not_InE_of_ge_fifteen_le_twenty
+
 end ProofGen.GurvichNaumova

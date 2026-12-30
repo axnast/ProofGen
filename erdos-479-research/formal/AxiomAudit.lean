@@ -28245,6 +28245,8 @@ import ProofGen.Conjecture199.Conjecture199
 #print axioms ProofGen.GurvichNaumova.three_le_b_22
 #print axioms ProofGen.GurvichNaumova.three_le_b_24
 #print axioms ProofGen.GurvichNaumova.three_le_b_25
+#print axioms ProofGen.GurvichNaumova.InE_twentyone
+#print axioms ProofGen.GurvichNaumova.not_InE_of_ge_fifteen_le_twenty
 #print axioms ProofGen.Conjecture199.conjecture199_of_tree_le_three
 #print axioms ProofGen.Conjecture199.conjecture199_of_kappa_le_one
 #print axioms ProofGen.Conjecture199.hamPath_of_alpha_le_two
