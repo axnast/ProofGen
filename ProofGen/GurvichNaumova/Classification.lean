@@ -2396,4 +2396,90 @@ lemma balanced_partition_BalOne {L : ℕ} (hmod : L % 3 ≠ 2) :
 
 #print axioms ProofGen.GurvichNaumova.balanced_partition_BalOne
 
+
+/-! ### Lemma 2(2): the general even halving lift -/
+
+private def oddMap (x : ℕ) : ℕ := 2 * x - 1
+
+private def OddLift (M : Finset (Finset ℕ)) : Finset (Finset ℕ) :=
+  M.image (fun A => A.image oddMap)
+
+private def EvenLift (m : ℕ) : Finset (Finset ℕ) :=
+  (Finset.Icc 1 m).image (fun i => ({2 * i, 2 * (m + i)} : Finset ℕ))
+
+private def Meven (m : ℕ) (M : Finset (Finset ℕ)) : Finset (Finset ℕ) :=
+  OddLift M ∪ EvenLift m
+
+private lemma oddMap_inj {m a b : ℕ} (ha : a ∈ Finset.Icc 1 (2 * m))
+    (hb : b ∈ Finset.Icc 1 (2 * m)) (h : oddMap a = oddMap b) : a = b := by
+  unfold oddMap at h
+  have ha1 := (Finset.mem_Icc.mp ha).1
+  have hb1 := (Finset.mem_Icc.mp hb).1
+  omega
+
+private lemma oddMap_mem_Icc {m a : ℕ} (ha : a ∈ Finset.Icc 1 (2 * m)) :
+    oddMap a ∈ Finset.Icc 1 (4 * m) := by
+  unfold oddMap
+  have ha1 := (Finset.mem_Icc.mp ha).1
+  have ha2 := (Finset.mem_Icc.mp ha).2
+  rw [Finset.mem_Icc]
+  constructor <;> omega
+
+private lemma oddMap_odd {a : ℕ} (ha : 1 ≤ a) : Odd (oddMap a) := by
+  refine ⟨a - 1, ?_⟩
+  unfold oddMap
+  omega
+
+private lemma EvenLift_card {m : ℕ} (hm : 1 ≤ m) (i : ℕ) :
+    ({2 * i, 2 * (m + i)} : Finset ℕ).card = 2 := by
+  have hne : 2 * i ≠ 2 * (m + i) := by omega
+  simp [hne]
+
+private lemma EvenLift_sum {m : ℕ} (hm : 1 ≤ m) (i : ℕ) :
+    ({2 * i, 2 * (m + i)} : Finset ℕ).sum id = 2 * m + 4 * i := by
+  have hne : 2 * i ≠ 2 * (m + i) := by omega
+  rw [pair_sum hne]
+  ring
+
+private lemma OddLift_card {m : ℕ} {M : Finset (Finset ℕ)} (hM : IsKMatching m M)
+    {A : Finset ℕ} (hA : A ∈ M) : (A.image oddMap).card = 2 := by
+  rw [← hM.1 A hA]
+  refine Finset.card_image_of_injOn ?_
+  intro a ha b hb h
+  have haI : a ∈ Finset.Icc 1 (2 * m) := by
+    rw [← hM.2.2.1]
+    exact Finset.mem_biUnion.mpr ⟨A, hA, (show a ∈ A from ha)⟩
+  have hbI : b ∈ Finset.Icc 1 (2 * m) := by
+    rw [← hM.2.2.1]
+    exact Finset.mem_biUnion.mpr ⟨A, hA, (show b ∈ A from hb)⟩
+  exact oddMap_inj haI hbI h
+
+private lemma OddLift_sum {m : ℕ} {M : Finset (Finset ℕ)} (hM : IsKMatching m M)
+    {A : Finset ℕ} (hA : A ∈ M) :
+    (A.image oddMap).sum id = 2 * A.sum id - 2 := by
+  rcases Finset.card_eq_two.mp (hM.1 A hA) with ⟨a, b, hne, rfl⟩
+  have haI : a ∈ Finset.Icc 1 (2 * m) := by
+    rw [← hM.2.2.1]
+    exact Finset.mem_biUnion.mpr ⟨{a, b}, hA, by simp⟩
+  have hbI : b ∈ Finset.Icc 1 (2 * m) := by
+    rw [← hM.2.2.1]
+    exact Finset.mem_biUnion.mpr ⟨{a, b}, hA, by simp⟩
+  have ha1 := (Finset.mem_Icc.mp haI).1
+  have hb1 := (Finset.mem_Icc.mp hbI).1
+  have hne' : oddMap a ≠ oddMap b := by unfold oddMap; omega
+  rw [show ({a, b} : Finset ℕ).image oddMap = {oddMap a, oddMap b} by
+    ext z; simp only [Finset.mem_image, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨x, hx, rfl⟩
+      rcases hx with rfl | rfl
+      · exact Or.inl rfl
+      · exact Or.inr rfl
+    · intro hz
+      rcases hz with hz | hz
+      · exact ⟨a, by simp, hz.symm⟩
+      · exact ⟨b, by simp, hz.symm⟩]
+  rw [pair_sum hne', pair_sum hne]
+  unfold oddMap
+  omega
+
 end ProofGen.GurvichNaumova
