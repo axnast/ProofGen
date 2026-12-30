@@ -682,13 +682,13 @@ lemma indepNum_cycleGraph_four_le_two : (cycleGraph 4).indepNum ≤ 2 := by
     (Finset.card_le_card Finset.inter_subset_right).trans (by decide)
   by_cases h01 : (s ∩ ({0, 1} : Finset (Fin 4))).card = 2
   · have heq : s ∩ ({0, 1} : Finset (Fin 4)) = {0, 1} :=
-      Finset.eq_of_subset_of_card_le Finset.inter_subset_right (by simpa [h01] using le_rfl)
+      Finset.eq_of_subset_of_card_le Finset.inter_subset_right (by simp [h01])
     have h0 : (0 : Fin 4) ∈ s := (Finset.mem_inter.mp (heq ▸ (by simp : (0 : Fin 4) ∈ ({0, 1} : Finset (Fin 4))))).1
     have h1 : (1 : Fin 4) ∈ s := (Finset.mem_inter.mp (heq ▸ (by simp : (1 : Fin 4) ∈ ({0, 1} : Finset (Fin 4))))).1
     exact hind h0 h1 (by decide) (by decide : (cycleGraph 4).Adj 0 1)
   · have h23 : (s ∩ ({2, 3} : Finset (Fin 4))).card = 2 := by omega
     have heq : s ∩ ({2, 3} : Finset (Fin 4)) = {2, 3} :=
-      Finset.eq_of_subset_of_card_le Finset.inter_subset_right (by simpa [h23] using le_rfl)
+      Finset.eq_of_subset_of_card_le Finset.inter_subset_right (by simp [h23])
     have h2 : (2 : Fin 4) ∈ s := (Finset.mem_inter.mp (heq ▸ (by simp : (2 : Fin 4) ∈ ({2, 3} : Finset (Fin 4))))).1
     have h3m : (3 : Fin 4) ∈ s := (Finset.mem_inter.mp (heq ▸ (by simp : (3 : Fin 4) ∈ ({2, 3} : Finset (Fin 4))))).1
     exact hind h2 h3m (by decide) (by decide : (cycleGraph 4).Adj 2 3)
@@ -701,11 +701,12 @@ theorem application_c4_hamCycle_chvatal_erdos : (cycleGraph 4).IsHamiltonian :=
 
 /-- Traceability-toughness bound applies to `C4` (`2 ≤ κ(C4)`, `tree(C4) ≤ 4`). -/
 theorem application_c4_traceability_tough (S : Finset (Fin 4)) :
-    Fintype.card ((cycleGraph 4).induce ((S : Set (Fin 4))ᶜ)).ConnectedComponent ≤ S.card + 1 :=
-  ProofGen.Conjecture199.Toughness.traceability_tough_of_tree_le_four_of_two_connected
+    Fintype.card ((cycleGraph 4).induce ((S : Set (Fin 4))ᶜ)).ConnectedComponent ≤ S.card + 1 := by
+  have h := ProofGen.Conjecture199.Toughness.traceability_tough_of_tree_le_four_of_two_connected
     (cycleGraph 4) (SimpleGraph.connected_cycleGraph_add_one (n := 3))
     (by rw [vertexConnectivity_cycleGraph_four])
     ((largestInducedTreeSize_le_card (cycleGraph 4)).trans (by simp)) S
+  exact (Fintype.card_congr (Equiv.refl _)).le.trans h
 
 /-- Split-graph and minimum-cut non-toughness theorems apply to the claw `K_{1,3}`. -/
 def starFourGraph : SimpleGraph (Fin 4) where
