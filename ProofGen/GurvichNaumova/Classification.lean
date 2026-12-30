@@ -1895,4 +1895,96 @@ private lemma BalB_regions {k i : ℕ} (hk : 1 ≤ k) (hi : i ≤ k - 1)
       refine ⟨by omega, by omega, ?_⟩
       omega
 
+/-! ### Lemma 3(1): injectivity and absolute-value bounds -/
+
+private lemma BalA_injOn {k : ℕ} (hk : 1 ≤ k) :
+    Set.InjOn (BalA k) (Finset.Icc 0 (k - 1) : Set ℕ) := by
+  intro i hi j hj hEq
+  have hi2 : i ≤ k - 1 := (Finset.mem_Icc.mp hi).2
+  have hj2 : j ≤ k - 1 := (Finset.mem_Icc.mp hj).2
+  have hmem : ((1 + i : ℕ) : ℤ) ∈ BalA k j := by
+    rw [← hEq]
+    unfold BalA
+    simp
+  unfold BalA at hmem
+  rcases mem_triple hmem with h | h | h
+  · have hpos : (0 : ℤ) < ((3 * k - j : ℕ) : ℤ) := by
+      exact_mod_cast (show 0 < 3 * k - j by omega)
+    omega
+  · omega
+  · have hle : (1 + i : ℕ) ≤ k := by omega
+    have hge : k + 1 ≤ (3 * k - 1 - 2 * j : ℕ) := by omega
+    omega
+
+private lemma BalB_injOn {k : ℕ} (hk : 1 ≤ k) :
+    Set.InjOn (BalB k) (Finset.Icc 0 (k - 1) : Set ℕ) := by
+  intro i hi j hj hEq
+  have hi2 : i ≤ k - 1 := (Finset.mem_Icc.mp hi).2
+  have hj2 : j ≤ k - 1 := (Finset.mem_Icc.mp hj).2
+  have hmem : -((k - i : ℕ) : ℤ) ∈ BalB k j := by
+    rw [← hEq]
+    unfold BalB
+    simp
+  unfold BalB at hmem
+  rcases mem_triple hmem with h | h | h
+  · have h1 : (k - i : ℕ) = 2 * k - j := by omega
+    have h2 : (k - i : ℕ) ≤ k := by omega
+    omega
+  · omega
+  · have hneg : -((k - i : ℕ) : ℤ) < 0 := by
+      have hpos : (0 : ℤ) < ((k - i : ℕ) : ℤ) := by
+        exact_mod_cast (show 0 < k - i by omega)
+      omega
+    have hnn : (0 : ℤ) ≤ ((3 * k - 2 * j : ℕ) : ℤ) := by positivity
+    omega
+
+private lemma BalA_abs_le {k i : ℕ} (hk : 1 ≤ k) (hi : i ≤ k - 1)
+    {z : ℤ} (hz : z ∈ BalA k i) : |z| ≤ (3 * k : ℤ) := by
+  unfold BalA at hz
+  rcases mem_triple hz with h | h | h
+  · rw [h, abs_neg, abs_of_nonneg (by positivity : (0 : ℤ) ≤ ((3 * k - i : ℕ) : ℤ))]
+    exact_mod_cast (show 3 * k - i ≤ 3 * k by omega)
+  · rw [h, abs_of_nonneg (by positivity : (0 : ℤ) ≤ ((1 + i : ℕ) : ℤ))]
+    exact_mod_cast (show 1 + i ≤ 3 * k by omega)
+  · rw [h, abs_of_nonneg (by positivity : (0 : ℤ) ≤ ((3 * k - 1 - 2 * i : ℕ) : ℤ))]
+    exact_mod_cast (show 3 * k - 1 - 2 * i ≤ 3 * k by omega)
+
+private lemma BalB_abs_le {k i : ℕ} (hk : 1 ≤ k) (hi : i ≤ k - 1)
+    {z : ℤ} (hz : z ∈ BalB k i) : |z| ≤ (3 * k : ℤ) := by
+  unfold BalB at hz
+  rcases mem_triple hz with h | h | h
+  · rw [h, abs_neg, abs_of_nonneg (by positivity : (0 : ℤ) ≤ ((2 * k - i : ℕ) : ℤ))]
+    exact_mod_cast (show 2 * k - i ≤ 3 * k by omega)
+  · rw [h, abs_neg, abs_of_nonneg (by positivity : (0 : ℤ) ≤ ((k - i : ℕ) : ℤ))]
+    exact_mod_cast (show k - i ≤ 3 * k by omega)
+  · rw [h, abs_of_nonneg (by positivity : (0 : ℤ) ≤ ((3 * k - 2 * i : ℕ) : ℤ))]
+    exact_mod_cast (show 3 * k - 2 * i ≤ 3 * k by omega)
+
+private lemma BalA_nonzero {k i : ℕ} (hk : 1 ≤ k) (hi : i ≤ k - 1)
+    {z : ℤ} (hz : z ∈ BalA k i) : z ≠ 0 := by
+  unfold BalA at hz
+  rcases mem_triple hz with h | h | h
+  · have hpos : (0 : ℤ) < ((3 * k - i : ℕ) : ℤ) := by
+      exact_mod_cast (show 0 < 3 * k - i by omega)
+    omega
+  · have hpos : (0 : ℤ) < ((1 + i : ℕ) : ℤ) := by positivity
+    omega
+  · have hpos : (0 : ℤ) < ((3 * k - 1 - 2 * i : ℕ) : ℤ) := by
+      exact_mod_cast (show 0 < 3 * k - 1 - 2 * i by omega)
+    omega
+
+private lemma BalB_nonzero {k i : ℕ} (hk : 1 ≤ k) (hi : i ≤ k - 1)
+    {z : ℤ} (hz : z ∈ BalB k i) : z ≠ 0 := by
+  unfold BalB at hz
+  rcases mem_triple hz with h | h | h
+  · have hpos : (0 : ℤ) < ((2 * k - i : ℕ) : ℤ) := by
+      exact_mod_cast (show 0 < 2 * k - i by omega)
+    omega
+  · have hpos : (0 : ℤ) < ((k - i : ℕ) : ℤ) := by
+      exact_mod_cast (show 0 < k - i by omega)
+    omega
+  · have hpos : (0 : ℤ) < ((3 * k - 2 * i : ℕ) : ℤ) := by
+      exact_mod_cast (show 0 < 3 * k - 2 * i by omega)
+    omega
+
 end ProofGen.GurvichNaumova
