@@ -1802,4 +1802,97 @@ private lemma BalB_block {k i : ℕ} (hk : 1 ≤ k) (hi : i ≤ k - 1) : IsBalan
     simp [hne12, hne13, hne23]
     omega
 
+/-! ### Lemma 3(1): region analysis for the BalOne families -/
+
+private def RegA1 (k w : ℕ) : Prop := 2 * k + 1 ≤ w ∧ w ≤ 3 * k
+private def RegB1 (k w : ℕ) : Prop := k + 1 ≤ w ∧ w ≤ 2 * k
+private def RegB2 (k w : ℕ) : Prop := 1 ≤ w ∧ w ≤ k
+private def RegA2 (k z : ℕ) : Prop := 1 ≤ z ∧ z ≤ k
+private def RegA3 (k z : ℕ) : Prop :=
+  k + 1 ≤ z ∧ z ≤ 3 * k - 1 ∧ (3 * k - 1 - z) % 2 = 0
+private def RegB3 (k z : ℕ) : Prop :=
+  k + 2 ≤ z ∧ z ≤ 3 * k ∧ (3 * k - z) % 2 = 0
+
+private lemma RegA3_B3_disjoint {k z : ℕ} (hA : RegA3 k z) (hB : RegB3 k z) : False := by
+  unfold RegA3 at hA
+  unfold RegB3 at hB
+  omega
+
+private lemma BalA_regions {k i : ℕ} (hk : 1 ≤ k) (hi : i ≤ k - 1)
+    {z : ℤ} (hz : z ∈ BalA k i) :
+    (0 ≤ z ∧ (RegA2 k z.toNat ∨ RegA3 k z.toNat)) ∨
+    (z < 0 ∧ RegA1 k (-z).toNat) := by
+  unfold BalA at hz
+  rcases mem_triple hz with hz | hz | hz
+  · right
+    constructor
+    · have hcast : ((3 * k - i : ℕ) : ℤ) = -z := by omega
+      have hpos : (0 : ℤ) < ((3 * k - i : ℕ) : ℤ) := by
+        exact_mod_cast (show 0 < 3 * k - i by omega)
+      omega
+    · unfold RegA1
+      have h1 : (3 * k - i : ℕ) = (-z).toNat := by
+        have hcast : ((3 * k - i : ℕ) : ℤ) = -z := by omega
+        omega
+      constructor <;> omega
+  · left
+    constructor
+    · have hcast : ((1 + i : ℕ) : ℤ) = z := by omega
+      have hnn : (0 : ℤ) ≤ ((1 + i : ℕ) : ℤ) := by positivity
+      omega
+    · left
+      unfold RegA2
+      have h1 : (1 + i : ℕ) = z.toNat := by omega
+      constructor <;> omega
+  · left
+    constructor
+    · have hcast : ((3 * k - 1 - 2 * i : ℕ) : ℤ) = z := by omega
+      have hnn : (0 : ℤ) ≤ ((3 * k - 1 - 2 * i : ℕ) : ℤ) := by positivity
+      omega
+    · right
+      unfold RegA3
+      have h1 : (3 * k - 1 - 2 * i : ℕ) = z.toNat := by omega
+      refine ⟨by omega, by omega, ?_⟩
+      omega
+
+private lemma BalB_regions {k i : ℕ} (hk : 1 ≤ k) (hi : i ≤ k - 1)
+    {z : ℤ} (hz : z ∈ BalB k i) :
+    (0 ≤ z ∧ RegB3 k z.toNat) ∨
+    (z < 0 ∧ (RegB1 k (-z).toNat ∨ RegB2 k (-z).toNat)) := by
+  unfold BalB at hz
+  rcases mem_triple hz with hz | hz | hz
+  · right
+    constructor
+    · have hcast : ((2 * k - i : ℕ) : ℤ) = -z := by omega
+      have hpos : (0 : ℤ) < ((2 * k - i : ℕ) : ℤ) := by
+        exact_mod_cast (show 0 < 2 * k - i by omega)
+      omega
+    · left
+      unfold RegB1
+      have h1 : (2 * k - i : ℕ) = (-z).toNat := by
+        have hcast : ((2 * k - i : ℕ) : ℤ) = -z := by omega
+        omega
+      constructor <;> omega
+  · right
+    constructor
+    · have hcast : ((k - i : ℕ) : ℤ) = -z := by omega
+      have hpos : (0 : ℤ) < ((k - i : ℕ) : ℤ) := by
+        exact_mod_cast (show 0 < k - i by omega)
+      omega
+    · right
+      unfold RegB2
+      have h1 : (k - i : ℕ) = (-z).toNat := by
+        have hcast : ((k - i : ℕ) : ℤ) = -z := by omega
+        omega
+      constructor <;> omega
+  · left
+    constructor
+    · have hcast : ((3 * k - 2 * i : ℕ) : ℤ) = z := by omega
+      have hnn : (0 : ℤ) ≤ ((3 * k - 2 * i : ℕ) : ℤ) := by positivity
+      omega
+    · unfold RegB3
+      have h1 : (3 * k - 2 * i : ℕ) = z.toNat := by omega
+      refine ⟨by omega, by omega, ?_⟩
+      omega
+
 end ProofGen.GurvichNaumova
