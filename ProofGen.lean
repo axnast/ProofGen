@@ -1074,3 +1074,4 @@ import ProofGen.Conjecture199.Conjecture199Kappa3Tree4Star3
 import ProofGen.Conjecture199.Conjecture199Kappa3Tree4Star3Card2
 import ProofGen.Conjecture199.Conjecture199Kappa3Tree4Star3NoBridge
 import ProofGen.Conjecture199.Conjecture199Kappa3Tree4Star2Chain
+import ProofGen.Conjecture199.Conjecture199Kappa3Tree4SingletonEdge
