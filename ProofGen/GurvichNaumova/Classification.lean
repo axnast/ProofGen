@@ -2100,4 +2100,300 @@ private lemma mem_BalB_B3 {k w : ℕ} (hk : 1 ≤ k) (hwk : k + 2 ≤ w) (hw3 : 
   simp only [Finset.mem_insert, Finset.mem_singleton]
   right; right; omega
 
+
+
+private lemma extra_block_balanced_zero : IsBalancedBlock ({0} : Finset ℤ) := by
+  left; rfl
+
+private lemma extra_block_balanced_ends {L : ℕ} (hL : L = 3 * (L / 3) + 1) :
+    IsBalancedBlock ({(-(L : ℤ)), 0, (L : ℤ)} : Finset ℤ) := by
+  right
+  have hLpos : (0 : ℤ) < (L : ℤ) := by omega
+  have hne1 : -(L : ℤ) ≠ 0 := by omega
+  have hne2 : -(L : ℤ) ≠ (L : ℤ) := by omega
+  have hne3 : (L : ℤ) ≠ 0 := by omega
+  constructor
+  · simp [hne1, hne2, hne3.symm]
+  · simp [hne1, hne2, hne3.symm]
+
+private lemma zero_disjoint_BalP {k : ℕ} (hk : 1 ≤ k) {C : Finset ℤ}
+    (hC : C ∈ (Finset.range k).image (BalA k) ∪ (Finset.range k).image (BalB k)) :
+    Disjoint ({0} : Finset ℤ) C := by
+  rw [Finset.disjoint_left]
+  intro z hz hzC
+  simp only [Finset.mem_singleton] at hz
+  subst z
+  rw [Finset.mem_union] at hC
+  rcases hC with hC | hC
+  · rcases Finset.mem_image.mp hC with ⟨i, hi, rfl⟩
+    exact (BalA_nonzero hk (by have := Finset.mem_range.mp hi; omega) hzC) rfl
+  · rcases Finset.mem_image.mp hC with ⟨i, hi, rfl⟩
+    exact (BalB_nonzero hk (by have := Finset.mem_range.mp hi; omega) hzC) rfl
+
+private lemma ends_disjoint_BalP {L k : ℕ} (hk : 1 ≤ k) (hL : L = 3 * k + 1) {C : Finset ℤ}
+    (hC : C ∈ (Finset.range k).image (BalA k) ∪ (Finset.range k).image (BalB k)) :
+    Disjoint ({(-(L : ℤ)), 0, (L : ℤ)} : Finset ℤ) C := by
+  rw [Finset.disjoint_left]
+  intro z hz hzC
+  rw [Finset.mem_union] at hC
+  rcases mem_triple hz with hz | hz | hz
+  · subst z
+    have hLnonneg : (0 : ℤ) ≤ (L : ℤ) := by positivity
+    have habs : |(-(L : ℤ))| = (L : ℤ) := by rw [abs_neg, abs_of_nonneg hLnonneg]
+    rcases hC with hC | hC
+    · rcases Finset.mem_image.mp hC with ⟨i, hi, rfl⟩
+      have hle := BalA_abs_le hk (by have := Finset.mem_range.mp hi; omega) hzC
+      omega
+    · rcases Finset.mem_image.mp hC with ⟨i, hi, rfl⟩
+      have hle := BalB_abs_le hk (by have := Finset.mem_range.mp hi; omega) hzC
+      omega
+  · subst z
+    exact Finset.disjoint_left.mp (zero_disjoint_BalP hk (Finset.mem_union.mpr hC)) (by simp) hzC
+  · subst z
+    have hLnonneg : (0 : ℤ) ≤ (L : ℤ) := by positivity
+    have habs : |(L : ℤ)| = (L : ℤ) := abs_of_nonneg hLnonneg
+    rcases hC with hC | hC
+    · rcases Finset.mem_image.mp hC with ⟨i, hi, rfl⟩
+      have hle := BalA_abs_le hk (by have := Finset.mem_range.mp hi; omega) hzC
+      omega
+    · rcases Finset.mem_image.mp hC with ⟨i, hi, rfl⟩
+      have hle := BalB_abs_le hk (by have := Finset.mem_range.mp hi; omega) hzC
+      omega
+
+private lemma pos_covered {k w : ℕ} (hk : 1 ≤ k) (hw1 : 1 ≤ w) (hw3 : w ≤ 3 * k) :
+    ((w : ℕ) : ℤ) ∈
+      ((Finset.range k).image (BalA k) ∪ (Finset.range k).image (BalB k)).biUnion id := by
+  by_cases hwk : w ≤ k
+  · refine Finset.mem_biUnion.mpr ⟨BalA k (w - 1),
+      Finset.mem_union_left _ (Finset.mem_image.mpr ⟨w - 1, Finset.mem_range.mpr (by omega), rfl⟩),
+      mem_BalA_A2 hk hw1 hwk⟩
+  · by_cases hwtop : w = 3 * k
+    · subst w
+      refine Finset.mem_biUnion.mpr ⟨BalB k 0,
+        Finset.mem_union_right _ (Finset.mem_image.mpr ⟨0, Finset.mem_range.mpr (by omega), rfl⟩),
+        ?_⟩
+      have h := mem_BalB_B3 (k := k) (w := 3 * k) hk (by omega) (by omega) (by simp)
+      simpa using h
+    · have hw3' : w ≤ 3 * k - 1 := by omega
+      have hwk1 : k + 1 ≤ w := by omega
+      have hlt : (3 * k - 1 - w) % 2 < 2 := Nat.mod_lt _ (by norm_num)
+      by_cases he : (3 * k - 1 - w) % 2 = 0
+      · refine Finset.mem_biUnion.mpr ⟨BalA k ((3 * k - 1 - w) / 2),
+          Finset.mem_union_left _ (Finset.mem_image.mpr ⟨(3 * k - 1 - w) / 2,
+            Finset.mem_range.mpr (by omega), rfl⟩),
+          mem_BalA_A3 hk hwk1 hw3' he⟩
+      · have he' : (3 * k - w) % 2 = 0 := by omega
+        have hwk2 : k + 2 ≤ w := by omega
+        refine Finset.mem_biUnion.mpr ⟨BalB k ((3 * k - w) / 2),
+          Finset.mem_union_right _ (Finset.mem_image.mpr ⟨(3 * k - w) / 2,
+            Finset.mem_range.mpr (by omega), rfl⟩),
+          mem_BalB_B3 hk hwk2 hw3 he'⟩
+
+private lemma neg_covered {k w : ℕ} (hk : 1 ≤ k) (hw1 : 1 ≤ w) (hw3 : w ≤ 3 * k) :
+    -((w : ℕ) : ℤ) ∈
+      ((Finset.range k).image (BalA k) ∪ (Finset.range k).image (BalB k)).biUnion id := by
+  by_cases hwk : w ≤ k
+  · refine Finset.mem_biUnion.mpr ⟨BalB k (k - w),
+      Finset.mem_union_right _ (Finset.mem_image.mpr ⟨k - w, Finset.mem_range.mpr (by omega), rfl⟩),
+      mem_BalB_B2 hk hw1 hwk⟩
+  · by_cases hw2k : w ≤ 2 * k
+    · refine Finset.mem_biUnion.mpr ⟨BalB k (2 * k - w),
+        Finset.mem_union_right _ (Finset.mem_image.mpr ⟨2 * k - w,
+          Finset.mem_range.mpr (by omega), rfl⟩),
+        mem_BalB_B1 hk (by omega) hw2k⟩
+    · refine Finset.mem_biUnion.mpr ⟨BalA k (3 * k - w),
+        Finset.mem_union_left _ (Finset.mem_image.mpr ⟨3 * k - w,
+          Finset.mem_range.mpr (by omega), rfl⟩),
+        mem_BalA_A1 hk (by omega) hw3⟩
+
+
+lemma balanced_partition_BalOne {L : ℕ} (hmod : L % 3 ≠ 2) :
+    IsBalancedPartition (Finset.Icc (-(L : ℤ)) (L : ℤ)) (BalOne L) := by
+  classical
+  set k := L / 3 with hkdef
+  have hkL : L = 3 * k + L % 3 := by omega
+  have hr : L % 3 = 0 ∨ L % 3 = 1 := by omega
+  have hL : L = 3 * k ∨ L = 3 * k + 1 := by omega
+  by_cases hk0 : k = 0
+  · subst k
+    have hL01 : L = 0 ∨ L = 1 := by omega
+    rcases hL01 with rfl | rfl
+    · unfold BalOne
+      simp [IsBalancedPartition, IsBalancedBlock]
+    · unfold BalOne
+      simp [IsBalancedPartition, IsBalancedBlock]
+      decide
+  have hk : 1 ≤ k := by omega
+  let P : Finset (Finset ℤ) := (Finset.range k).image (BalA k) ∪ (Finset.range k).image (BalB k)
+  let E : Finset (Finset ℤ) :=
+    if L % 3 = 0 then ({({0} : Finset ℤ)} : Finset (Finset ℤ))
+    else {({(-(L : ℤ)), 0, (L : ℤ)} : Finset ℤ)}
+  have hBal : BalOne L = P ∪ E := by
+    simp [BalOne, P, E, hkdef]
+  rw [hBal]
+  refine ⟨?_, ?_, ?_⟩
+  · intro A hA
+    rw [Finset.mem_union] at hA
+    rcases hA with hA | hA
+    · rw [Finset.mem_union] at hA
+      rcases hA with hA | hA
+      · rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+        exact BalA_block hk (by have := Finset.mem_range.mp hi; omega)
+      · rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+        exact BalB_block hk (by have := Finset.mem_range.mp hi; omega)
+    · by_cases h0 : L % 3 = 0
+      · simp [E, h0] at hA
+        subst A
+        exact extra_block_balanced_zero
+      · simp [E, h0] at hA
+        subst A
+        exact extra_block_balanced_ends (by omega)
+  · intro A hA C hC hne
+    rw [Finset.mem_union] at hA hC
+    rcases hA with hA | hA
+    · rcases hC with hC | hC
+      · rw [Finset.mem_union] at hA hC
+        rcases hA with hA | hA
+        · rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+          rcases hC with hC | hC
+          · rcases Finset.mem_image.mp hC with ⟨j, hj, rfl⟩
+            have hij : i ≠ j := by intro h; apply hne; rw [h]
+            exact BalA_disjoint hk (by have := Finset.mem_range.mp hi; omega)
+              (by have := Finset.mem_range.mp hj; omega) hij
+          · rcases Finset.mem_image.mp hC with ⟨j, hj, rfl⟩
+            exact BalA_BalB_disjoint hk (by have := Finset.mem_range.mp hi; omega)
+              (by have := Finset.mem_range.mp hj; omega)
+        · rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+          rcases hC with hC | hC
+          · rcases Finset.mem_image.mp hC with ⟨j, hj, rfl⟩
+            exact (BalA_BalB_disjoint hk (by have := Finset.mem_range.mp hj; omega)
+              (by have := Finset.mem_range.mp hi; omega)).symm
+          · rcases Finset.mem_image.mp hC with ⟨j, hj, rfl⟩
+            have hij : i ≠ j := by intro h; apply hne; rw [h]
+            exact BalB_disjoint hk (by have := Finset.mem_range.mp hi; omega)
+              (by have := Finset.mem_range.mp hj; omega) hij
+      · by_cases h0 : L % 3 = 0
+        · simp [E, h0] at hC
+          subst C
+          exact (zero_disjoint_BalP hk hA).symm
+        · simp [E, h0] at hC
+          subst C
+          exact (ends_disjoint_BalP hk (by omega) hA).symm
+    · rcases hC with hC | hC
+      · by_cases h0 : L % 3 = 0
+        · simp [E, h0] at hA
+          subst A
+          exact zero_disjoint_BalP hk hC
+        · simp [E, h0] at hA
+          subst A
+          exact ends_disjoint_BalP hk (by omega) hC
+      · have hEcard : E.card ≤ 1 := by
+          by_cases h0 : L % 3 = 0 <;> simp [E, h0]
+        exact (hne ((Finset.card_le_one.mp hEcard) A hA C hC)).elim
+  · ext z
+    constructor
+    · intro hz
+      rcases Finset.mem_biUnion.mp hz with ⟨A, hA, hzA⟩
+      rw [Finset.mem_union] at hA
+      rcases hA with hA | hA
+      · rw [Finset.mem_union] at hA
+        rcases hA with hA | hA
+        · rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+          have hle := BalA_abs_le hk (by have := Finset.mem_range.mp hi; omega) hzA
+          have hL3 : 3 * k ≤ L := by omega
+          have habs := abs_le.mp hle
+          rw [Finset.mem_Icc]
+          omega
+        · rcases Finset.mem_image.mp hA with ⟨i, hi, rfl⟩
+          have hle := BalB_abs_le hk (by have := Finset.mem_range.mp hi; omega) hzA
+          have hL3 : 3 * k ≤ L := by omega
+          have habs := abs_le.mp hle
+          rw [Finset.mem_Icc]
+          omega
+      · by_cases h0 : L % 3 = 0
+        · simp [E, h0] at hA
+          subst A
+          have hzEq : z = 0 := by simpa using hzA
+          subst z
+          rw [Finset.mem_Icc]
+          constructor <;> omega
+        · simp [E, h0] at hA
+          subst A
+          rcases mem_triple hzA with hzA | hzA | hzA
+          <;> subst z
+          <;> rw [Finset.mem_Icc]
+          <;> omega
+    · intro hz
+      rw [Finset.mem_Icc] at hz
+      have hPE : P.biUnion id ⊆ (P ∪ E).biUnion id := by
+        intro x hx
+        rcases Finset.mem_biUnion.mp hx with ⟨A, hA, hxA⟩
+        exact Finset.mem_biUnion.mpr ⟨A, Finset.mem_union_left E hA, hxA⟩
+      have hmemPA : ∀ {i : ℕ}, i < k → ∀ {x : ℤ}, x ∈ BalA k i →
+          x ∈ (P ∪ E).biUnion id := by
+        intro i hi x hx
+        exact Finset.mem_biUnion.mpr ⟨BalA k i,
+          Finset.mem_union_left E (Finset.mem_union_left _ (Finset.mem_image.mpr ⟨i, Finset.mem_range.mpr hi, rfl⟩)), hx⟩
+      have hmemPB : ∀ {i : ℕ}, i < k → ∀ {x : ℤ}, x ∈ BalB k i →
+          x ∈ (P ∪ E).biUnion id := by
+        intro i hi x hx
+        exact Finset.mem_biUnion.mpr ⟨BalB k i,
+          Finset.mem_union_left E (Finset.mem_union_right _ (Finset.mem_image.mpr ⟨i, Finset.mem_range.mpr hi, rfl⟩)), hx⟩
+      have hmemE : ∀ {A : Finset ℤ}, A ∈ E → ∀ {x : ℤ}, x ∈ A →
+          x ∈ (P ∪ E).biUnion id := by
+        intro A hA x hx
+        exact Finset.mem_biUnion.mpr ⟨A, Finset.mem_union_right P hA, hx⟩
+      by_cases hz0 : z = 0
+      · subst z
+        by_cases h0 : L % 3 = 0
+        · exact hmemE (A := {0}) (x := 0) (by simp [E, h0]) (by simp)
+        · exact hmemE (A := {(-(L : ℤ)), 0, (L : ℤ)}) (x := 0) (by simp [E, h0]) (by simp)
+      · rcases lt_or_gt_of_ne hz0 with hzneg | hzpos
+        · let w := (-z).toNat
+          have hzw : -(z) = (w : ℤ) := by omega
+          have hwL : w ≤ L := by omega
+          have hw1 : 1 ≤ w := by omega
+          by_cases h0 : L % 3 = 0
+          · have hL0 : L = 3 * k := by omega
+            have hw3 : w ≤ 3 * k := by omega
+            have hcov : -((w : ℕ) : ℤ) ∈ P.biUnion id := by
+              simpa [P] using (neg_covered hk hw1 hw3)
+            have hzEq : z = -((w : ℕ) : ℤ) := by omega
+            rw [hzEq]
+            exact hPE hcov
+          · by_cases hwtop : w = L
+            · have hzEq : z = -(L : ℤ) := by omega
+              rw [hzEq]
+              exact hmemE (A := {(-(L : ℤ)), 0, (L : ℤ)}) (x := -(L : ℤ)) (by simp [E, h0]) (by simp)
+            · have hL1 : L = 3 * k + 1 := by omega
+              have hw3 : w ≤ 3 * k := by omega
+              have hcov : -((w : ℕ) : ℤ) ∈ P.biUnion id := by
+                simpa [P] using (neg_covered hk hw1 hw3)
+              have hzEq : z = -((w : ℕ) : ℤ) := by omega
+              rw [hzEq]
+              exact hPE hcov
+        · let w := z.toNat
+          have hzw : z = (w : ℤ) := by omega
+          have hwL : w ≤ L := by omega
+          have hw1 : 1 ≤ w := by omega
+          by_cases h0 : L % 3 = 0
+          · have hL0 : L = 3 * k := by omega
+            have hw3 : w ≤ 3 * k := by omega
+            have hcov : ((w : ℕ) : ℤ) ∈ P.biUnion id := by
+              simpa [P] using (pos_covered hk hw1 hw3)
+            rw [hzw]
+            exact hPE hcov
+          · by_cases hwtop : w = L
+            · have hzEq : z = (L : ℤ) := by omega
+              rw [hzEq]
+              exact hmemE (A := {(-(L : ℤ)), 0, (L : ℤ)}) (x := (L : ℤ)) (by simp [E, h0]) (by simp)
+            · have hL1 : L = 3 * k + 1 := by omega
+              have hw3 : w ≤ 3 * k := by omega
+              have hcov : ((w : ℕ) : ℤ) ∈ P.biUnion id := by
+                simpa [P] using (pos_covered hk hw1 hw3)
+              rw [hzw]
+              exact hPE hcov
+
+#print axioms ProofGen.GurvichNaumova.balanced_partition_BalOne
+
 end ProofGen.GurvichNaumova
