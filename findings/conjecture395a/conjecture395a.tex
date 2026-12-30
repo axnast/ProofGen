@@ -28,99 +28,83 @@
 \sloppy
 
 \title{A Counterexample to WOWII Conjecture 395a}
-\author{Rajveersinh Pardeshi \and Ayan Asthana}
+\author{Rajveersinh Pardeshi \and Ayan Asthana \\[2pt] {\small ProofGen Project}}
 \date{December 2026}
 
 \begin{document}
 \maketitle
 
-\begin{center}
-ProofGen Project
-\end{center}
-
 \noindent\textbf{MSC 2020:} Primary 05C69; Secondary 05C70.
 
 \noindent\textbf{Keywords:} 2-domination, matching number, degree mode,
-counterexample, Lean~4, kernel verification.
+counterexample.
 
 \begin{abstract}
 WOWII Conjecture~395a asserts that for every connected graph $G$,
-$\gamma_2(G)\le |M|+\mu(G[V\setminus \Ad])+\mu(G[\NA])$, where
-$\gamma_2$ is the 2-domination number under the convention used in the
-accompanying Lean development, $M$ is the set of vertices of
-smallest-mode degree, $\Ad$ is the set of minimum-degree vertices,
-$\Atwo$ is the set of degree-two vertices, $\NA$ is the open neighbourhood
-of $\Atwo$, and $\mu$ is the matching number. We refute the conjecture
-as formalised in the ProofGen repository by an explicit connected graph
-$C$ on $33$ vertices: a hub, two isomorphic $9$-vertex gadgets attached to
-the hub, and fourteen leaves attached to the hub. For $C$ we prove
+$\gamma_2(G)\le |M|+\mu(G[V\setminus\Ad])+\mu(G[\NA])$, where
+$\gamma_2$ is the 2-domination number, $M$ is the set of vertices whose
+degree is the smallest mode of the degree sequence, $\Ad$ is the set of
+minimum-degree vertices, $\Atwo$ is the set of degree-two vertices,
+$\NA$ is the open neighbourhood of $\Atwo$, and $\mu$ is the matching
+number. We disprove the conjecture by an explicit connected graph $C$
+on $33$ vertices: a hub, two $9$-vertex gadgets attached to the hub,
+and fourteen leaves attached to the hub. For $C$ we prove
 $\gamma_2(C)\ge 24$, whereas $|M|=14$,
 $\mu(C[V\setminus\Ad])\le 9$, and $\mu(C[\NA])=0$; hence the right-hand
-side is at most $23<24\le\gamma_2(C)$. The lower bound on $\gamma_2$ and
-the upper bound on $\mu(C[V\setminus\Ad])$ are all that is needed: the
-exact values of $\gamma_2(C)$ and of $\mu(C[V\setminus\Ad])$ are not
-asserted. The refutation is kernel-checked in Lean~4 as
-\texttt{ProofGen.WOWII395a.conjecture395a\_false}
-(\texttt{ProofGen/Conjecture395a/Main.lean}, line~37). The full
-\texttt{lake build} completes with exit~$0$, and \texttt{\#print axioms}
-reports only the standard axioms
-\texttt{[propext, Classical.choice, Quot.sound]}. Finite tables are
-checked by kernel \texttt{decide} (not \texttt{native\_decide}); the
-gadget counting core is a structural indicator argument discharged by
-\texttt{omega} in Lean.
+side is at most $23<24\le\gamma_2(C)$. Every step is verified directly
+from the adjacency table in Section~\ref{sec:construction}: degrees are
+counted from the edge list, and the lower bound on $\gamma_2$ is a
+short case analysis in each gadget, splitting only on how many vertices
+of three named triples lie in a 2-dominating set. Only the displayed
+one-sided bounds are needed; the exact values of $\gamma_2(C)$ and of
+$\mu(C[V\setminus\Ad])$ are not asserted.
 \end{abstract}
 
 \section{Introduction and definitions}
 
-\emph{Written on the Wall~II} (WOWII) \cite{wowii} lists graph-theoretic
-conjectures in terms of standard invariants. Conjecture~395a, in the
-variant formalised in this repository \cite{proofgen}, concerns
-2-domination, the degree mode, and matching numbers. We use exactly the
-definitions in the Lean files
-\texttt{ProofGen/Conjecture395a/Core.lean},
-\texttt{Graph.lean}, \texttt{Gamma2.lean}, and \texttt{Matching.lean}
-\cite{proofgen}; where a phrase such as ``smallest mode'' might be
-ambiguous, the file definition below is the one used.
+\emph{Written on the Wall~II} (WOWII) \cite{wowii} lists
+Conjecture~395a in terms of 2-domination, the degree mode, and matching
+numbers. We state the conjecture with the definitions below and refute
+it.
 
 Let $G$ be a finite simple graph.
 
-\begin{definition}[2-domination, as in \texttt{Gamma2.lean}]
-A set $D\subseteq V(G)$ is \emph{2-dominating} (the file predicate
-\texttt{IsTwoDom}) if every vertex $v\notin D$ has at least two neighbours
-in $D$:
+\begin{definition}[2-domination]
+A set $D\subseteq V(G)$ is \emph{2-dominating} if every vertex
+$v\notin D$ has at least two neighbours in $D$:
 \[
   \forall v\notin D,\qquad 2\le |\{\,u\in D : uv\in E(G)\,\}|.
 \]
-The \emph{2-domination number} $\gamma_2(G)$ (\texttt{gamma2}) is the
-minimum cardinality of a 2-dominating set, defined in Lean as the
-$\operatorname{sInf}$ of the set of such cardinalities.
+The \emph{2-domination number} $\gamma_2(G)$ is the minimum cardinality
+of a 2-dominating set; such a set exists, since $V(G)$ itself is
+2-dominating vacuously.
 \end{definition}
 
-\begin{definition}[Degree mode, minimum-degree and degree-two sets]
-Let $f(d)=|\{v:\deg v=d\}|$ be the degree-frequency function
-(\texttt{freq}). The set $M$ (\texttt{M} in \texttt{Graph.lean}) is
+\begin{definition}[Matching number]
+For a finite graph $H$, $\mu(H)$ is the largest number of pairwise
+vertex-disjoint edges of $H$.
+\end{definition}
+
+\begin{definition}[Degree mode and derived sets]
+Let $f(d)=|\{v:\deg v=d\}|$ be the degree-frequency function. The set
+$M$ of vertices whose degree is the smallest mode of the degree
+sequence is
 \[
 M=\Bigl\{\,v\ \Big|\ \forall u,\ f(\deg u)\le f(\deg v)\ \wedge\
 \bigl(f(\deg u)=f(\deg v)\Rightarrow \deg v\le\deg u\bigr)\Bigr\}.
 \]
 Thus $M$ consists of the vertices whose degree has maximal frequency,
-with the tie-break that their degree is smallest among degrees of maximal
-frequency. Let $\Ad=\{v:\deg v=\delta(G)\}$ be the minimum-degree set
-(\texttt{Ad}), let $\Atwo=\{v:\deg v=2\}$ (\texttt{A2}), and let
-$\NA=\bigcup_{u\in\Atwo} N(u)$ be its open neighbourhood (\texttt{NA2}).
-\end{definition}
-
-\begin{definition}[Matching number, as in \texttt{Matching.lean}]
-For a finite graph $H$, $\mu(H)$ (\texttt{MatchingNumber}) is the largest
-number of pairwise vertex-disjoint edges of $H$. In Lean it is the
-$\operatorname{sSup}$ of the cardinalities of finite pairwise-disjoint
-edge sets.
+with the tie-break that their degree is smallest among degrees of
+maximal frequency. Let $\Ad=\{v:\deg v=\delta(G)\}$ be the
+minimum-degree set, let $\Atwo=\{v:\deg v=2\}$ be the set of
+degree-two vertices, and let $\NA=\bigcup_{u\in\Atwo} N(u)$ be its open
+neighbourhood.
 \end{definition}
 
 The conjectured inequality is:
 
 \begin{quote}
-\textbf{WOWII Conjecture 395a (formalised variant).}
+\textbf{WOWII Conjecture 395a.}
 For every connected graph $G$,
 \begin{equation}\label{eq:395a}
 \gamma_2(G)\ \le\ |M|\;+\;\mu\bigl(G[V\setminus\Ad]\bigr)\;+\;
@@ -128,8 +112,8 @@ For every connected graph $G$,
 \end{equation}
 \end{quote}
 
-Our main result refutes \eqref{eq:395a} for the graph $C$ constructed in
-Section~\ref{sec:construction}.
+Our main result refutes \eqref{eq:395a} for the graph $C$ constructed
+in Section~\ref{sec:construction}.
 
 \begin{theorem}[Main theorem]\label{thm:main}
 There is a connected graph $C$ on $33$ vertices such that
@@ -142,28 +126,20 @@ Consequently
 |M|+\mu\bigl(C[V\setminus\Ad]\bigr)+\mu\bigl(C[\NA]\bigr)\le 23<24\le
 \gamma_2(C),
 \]
-so \eqref{eq:395a} fails for $C$. In Lean this is
-\texttt{ProofGen.WOWII395a.conjecture395a\_false}
-(\texttt{Main.lean}, line~37).
+so \eqref{eq:395a} fails for $C$.
 \end{theorem}
 
-The strategy is deliberately one-sided in two places, and the paper keeps
-the distinction explicit throughout. For the left-hand side of
-\eqref{eq:395a} only a \emph{lower} bound $\gamma_2(C)\ge24$ is proved;
-the exact 2-domination number is not needed and is not claimed. For the
-first matching term only an \emph{upper} bound
-$\mu(C[V\setminus\Ad])\le9$ is proved, from the crude fact that the
-induced subgraph has $19$ vertices; its exact matching number is not
-claimed. The other two quantities are exact: $|M|=14$ and
-$\mu(C[\NA])=0$.
+The proof of Theorem~\ref{thm:main} is completed at the end of
+Section~\ref{sec:verification}, by combining
+Propositions~\ref{prop:connected}, \ref{prop:derived},
+\ref{prop:gamma}, \ref{prop:mu1}, and \ref{prop:muNA}.
 
 \section{The counterexample graph}\label{sec:construction}
 
-The vertex set is $\{0,1,\dots,32\}$, partitioned as in
+The vertex set of $C$ is $\{0,1,\dots,32\}$, partitioned as in
 Table~\ref{tab:partition}: a hub $0$, two $9$-vertex gadgets
 $B_1=\{1,\dots,9\}$ and $B_2=\{10,\dots,18\}$, and fourteen leaves
-$L=\{19,\dots,32\}$. In the Lean files these are \texttt{B1},
-\texttt{B2}, and \texttt{Leaf} in \texttt{Graph.lean}.
+$L=\{19,\dots,32\}$.
 
 \begin{table}[ht]
 \centering
@@ -183,8 +159,7 @@ Leaves & $L=\{19,\dots,32\}$ & degree-one neighbours of the hub\\
 
 \subsection{Edges}
 
-The graph $C$ (\texttt{C} in \texttt{Core.lean}, from the $40$-element
-edge set \texttt{CedgeSet}) has the following edges, with no others:
+The graph $C$ has the following $40$ edges, and no others:
 \begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*]
 \item \emph{Hub edges} ($16$ edges):
   $0\!-\!9$, $0\!-\!18$, and $0\!-\!\ell$ for every $\ell\in L$.
@@ -201,18 +176,16 @@ edge set \texttt{CedgeSet}) has the following edges, with no others:
   $10\!-\!15$, $11\!-\!13$, $11$--$14$, $11$--$15$, $12$--$13$,
   $12$--$14$, $12$--$16$, $15$--$17$, $16$--$18$, $17$--$18$.
 \end{enumerate}
-There are no edges between $B_1$ and $B_2$, none between a gadget and $L$,
-and the hub is adjacent in a gadget only to its last vertex ($9$ or $18$).
-We call that last vertex the \emph{articulation vertex} of the gadget:
-it is the unique gadget vertex with a neighbour outside the gadget, namely
-the hub. Every other gadget vertex has all its neighbours inside its own
-gadget. This internal-neighbourhood property, for the first eight gadget
-vertices in template order, is what the 2-domination argument in
-Section~\ref{sec:gamma} uses.
+There are no edges between $B_1$ and $B_2$, none between a gadget and
+$L$, and the hub is adjacent in a gadget only to its last vertex ($9$
+or $18$). We call that last vertex the \emph{articulation vertex} of
+the gadget: it is the unique gadget vertex with a neighbour outside
+the gadget, namely the hub. Every other gadget vertex has all its
+neighbours inside its own gadget.
 
 It is convenient to label a gadget in template order as
 $b_1,\dots,b_9$ (either $1,\dots,9$ or $10,\dots,18$). Its internal
-neighbourhoods are:
+neighbourhoods, read directly from the edge list above, are:
 \begin{center}
 \begin{tabular}{ll}
 \toprule
@@ -230,11 +203,25 @@ $b_9$ & $b_7,b_8$ \quad (plus the hub $0$ in $C$)\\
 \bottomrule
 \end{tabular}
 \end{center}
-In \texttt{Gamma2.lean} this table is \texttt{localNbrs} under the local
-indices $0,\dots,8$, transported to each block by \texttt{block1} and
-\texttt{block2}.
+All counting below is from this table and the leaf description; no
+further finite check is hidden.
 
-\subsection{Degrees, connectivity, and the derived sets}
+\subsection{Connectivity, degrees, and the derived sets}
+
+\begin{proposition}[Connectivity]\label{prop:connected}
+The graph $C$ is connected.
+\end{proposition}
+
+\begin{proof}
+Every vertex is joined to the hub $0$ by a path read from the edge
+list. Each leaf $\ell\in L$ is adjacent to $0$. In $B_1$, the paths
+$0\!-\!9\!-\!7\!-\!3\!-\!4$ reach $4$, and $4$ is adjacent to $1,2,5$,
+while $0\!-\!9\!-\!8\!-\!6$ reaches $6$; the vertices $7,8,9$ are reached
+directly along these paths. In $B_2$ the same template paths,
+$0\!-\!18\!-\!16\!-\!12\!-\!13$ reaching $10,11,14$ via $13$, and
+$0\!-\!18\!-\!17\!-\!15$, reach every vertex. Hence any two vertices
+are joined by a path through $0$.
+\end{proof}
 
 \begin{table}[ht]
 \centering
@@ -248,57 +235,59 @@ $b_7,b_8$ in each gadget & $2$ & $2+2=4$\\
 $\ell\in L$ & $1$ & $14$\\
 \bottomrule
 \end{tabular}
-\caption{Degree table of $C$ (the file \texttt{degTable}).}
+\caption{Degree table of $C$, counted from the edge list.}
 \label{tab:degrees}
 \end{table}
 
-Table~\ref{tab:degrees} is a direct count from the edge list; in Lean it
-is \texttt{degree\_eq\_degTable}, proved by kernel \texttt{decide} in
-\texttt{Core.lean}. The graph is connected: the hub reaches $9$ (resp.\
-$18$) directly, each gadget is internally connected (for instance
-$9$--$7$--$3$--$4$ reaches $1,2,5$ via $4$, and $9$--$8$--$6$ reaches $6$;
-similarly in $B_2$), and every leaf is adjacent to the hub. This is
-\texttt{connected\_C} in \texttt{Graph.lean} (via \texttt{reachable\_zero}
-in \texttt{Core.lean}).
-
 \begin{proposition}[Derived sets for $C$]\label{prop:derived}
-For $C$: $\delta(C)=1$ and $\Ad=L$, so $|V\setminus\Ad|=19$;
-$\Atwo=\{7,8,16,17\}$;
+For $C$: every degree is as in Table~\ref{tab:degrees};
+$\delta(C)=1$ and $\Ad=L$; $\Atwo=\{7,8,16,17\}$;
 $\NA=\{3,6,9,12,15,18\}$; and $M=L$, so $|M|=14$.
 \end{proposition}
 
 \begin{proof}
-The degree frequencies from Table~\ref{tab:degrees} are
-$f(1)=14$ (leaves), $f(2)=4$ (the $b_7,b_8$ of each gadget),
-$f(3)=14$ (the remaining gadget vertices), and $f(16)=1$ (hub). Hence
-$\delta=1$ and $\Ad=L$. The degree-two vertices are $7,8,16,17$; their
-neighbours are $\{3,9\}$, $\{6,9\}$, $\{12,18\}$, $\{15,18\}$ respectively,
-giving $\NA=\{3,6,9,12,15,18\}$.
+Counting incident edges from the edge list: the hub $0$ is incident
+with its $16$ hub edges. In each gadget, $b_1,b_2,b_3,b_4,b_5,b_6$ have
+$3$ internal neighbours each; $b_7,b_8$ have $2$ internal neighbours
+each; and $b_9$ has $2$ internal neighbours plus the hub, hence degree
+$3$. Each leaf has the single neighbour $0$. This gives
+Table~\ref{tab:degrees}, whose counts sum to $1+14+4+14=33$, as they
+must. The degree frequencies are therefore
+\[
+f(1)=14,\qquad f(2)=4,\qquad f(3)=14,\qquad f(16)=1,
+\]
+and $f(d)=0$ for all other $d$.
 
-For $M$, the maximum frequency is $14$, attained by both degree $1$ and
-degree $3$. The tie-break clause in the definition of $M$ selects the
-smaller degree among those attaining the maximum frequency: a degree-$3$
-vertex $v$ fails the clause at a leaf $u$, since $f(\deg u)=f(\deg v)=14$
-but $\deg v=3>1=\deg u$. A leaf satisfies both clauses. Hence $M=L$ and
-$|M|=14$. In Lean these are \texttt{minDegree\_eq}, \texttt{Ad\_eq},
-\texttt{A2\_eq}, \texttt{NA2\_eq}, \texttt{M\_eq}, and \texttt{M\_card}
-in \texttt{Graph.lean}.
+Since the smallest degree occurring is $1$, $\delta(C)=1$ and
+$\Ad=L$, the $14$ leaves. The degree-two vertices are $b_7,b_8$ in
+each gadget, i.e.\ $7,8,16,17$, so $\Atwo=\{7,8,16,17\}$. Their
+neighbourhoods are $N(7)=\{3,9\}$, $N(8)=\{6,9\}$, $N(16)=\{12,18\}$,
+$N(17)=\{15,18\}$, whose union is $\NA=\{3,6,9,12,15,18\}$.
+
+For $M$: the maximum frequency is $14$, attained by both degree $1$
+and degree $3$. A leaf $v$ satisfies the defining condition for $M$:
+for every $u$, $f(\deg u)\le 14=f(1)$, and if $f(\deg u)=14$ then
+$\deg u\in\{1,3\}$, so $\deg v=1\le\deg u$. A degree-$3$ vertex $v$
+fails the condition at a leaf $u$, since $f(\deg u)=f(\deg v)=14$ but
+$\deg v=3>1=\deg u$. A vertex of degree $2$ or $16$ fails the first
+clause at a leaf $u$, since $f(\deg u)=14$ exceeds its frequency.
+Hence $M=L$ and $|M|=14$.
 \end{proof}
 
 \section{Verification}\label{sec:verification}
 
-\subsection{The lower bound $\gamma_2(C)\ge24$}\label{sec:gamma}
+\subsection{The lower bound on the 2-domination number}
 
-Let $D$ be any 2-dominating set of $C$.
+\begin{lemma}[Leaves are forced]\label{lem:leaves}
+Every 2-dominating set $D$ of $C$ contains every leaf:
+$L\subseteq D$.
+\end{lemma}
 
-\paragraph{All leaves lie in $D$.} A leaf $\ell$ has the single neighbour
-$0$. If $\ell\notin D$, 2-domination would require two neighbours of
-$\ell$ in $D$, impossible. Hence $L\subseteq D$, contributing $14$
-vertices. This is \texttt{Leaf\_subset\_of\_twoDom} in
-\texttt{Gamma2.lean}.
-
-\paragraph{Each gadget contributes at least five vertices.} We prove the
-gadget lemma in template notation; it applies verbatim to $B_1$ and $B_2$.
+\begin{proof}
+A leaf $\ell$ has the single neighbour $0$. If $\ell\notin D$,
+2-domination would require two neighbours of $\ell$ in $D$, but
+$\ell$ has only one neighbour in total. Hence $\ell\in D$.
+\end{proof}
 
 \begin{lemma}[Gadget bound]\label{lem:gadget}
 Let $B=\{b_1,\dots,b_9\}$ be either gadget of $C$, with internal
@@ -307,112 +296,125 @@ neighbourhoods as listed in Section~\ref{sec:construction}. If $D$ is
 \end{lemma}
 
 \begin{proof}
-Write $L_0=\{b_1,b_2,b_3\}$, $M_0=\{b_4,b_5,b_6\}$,
-$T_0=\{b_7,b_8,b_9\}$, and put
-$a=|D\cap L_0|$, $b=|D\cap M_0|$, $c=|D\cap T_0|$. The proof uses the
-2-domination condition only at $b_1,\dots,b_8$: these vertices have all
-neighbours inside $B$, so for $b_i\notin D$ ($i\le8$) at least two of its
-internal neighbours lie in $D$. The condition at the articulation vertex
-$b_9$ is not used, since one of its neighbours is the hub outside $B$.
+Write $X=\{b_1,b_2,b_3\}$, $Y=\{b_4,b_5,b_6\}$, and
+$Z=\{b_7,b_8,b_9\}$, and put
+$p=|D\cap X|$, $q=|D\cap Y|$, $r=|D\cap Z|$, so
+$|D\cap B|=p+q+r$. The argument uses the 2-domination condition only
+at $b_1,\dots,b_8$: these vertices have all neighbours inside $B$, so
+for $b_i\notin D$ ($i\le8$) at least two of its internal neighbours lie
+in $D$. The condition at the articulation vertex $b_9$ is not used,
+since one of its neighbours is the hub outside $B$. The proof splits
+on $p\in\{0,1,2,3\}$, then on $r$, and inside one subcase on which
+vertex of $Z$ lies in $D$ and on the pattern of $b_4,b_5$; every branch
+is counted below.
 
-\emph{Step 1: $a+b\ge3$.} Note $N(b_4)=N(b_5)=L_0$ and
-$N(b_1)=N(b_2)=M_0$.
+\emph{Step 1: $p+q\ge3$.} Note $N(b_4)=N(b_5)=X$ and
+$N(b_1)=N(b_2)=Y$.
 \begin{itemize}[leftmargin=*]
-\item If $a=0$: $b_4,b_5\notin D$ would need $a\ge2$, so $b_4,b_5\in D$;
-  also $b_6\notin D$ would need two of $b_1,b_2,b_8$ in $D$, but at most
-  $b_8$ is available, so $b_6\in D$. Thus $b=3$.
-\item If $a=1$: again $b_4,b_5\in D$ (else they would need $a\ge2$), so
-  $b\ge2$ and $a+b\ge3$.
-\item If $a=2$: we show $b\ge1$. Otherwise $b=0$, and $b_1\notin D$ or
-  $b_2\notin D$ would need $b\ge2$; hence $b_1,b_2\in D$ and so
-  $b_3\notin D$. But $N(b_3)=\{b_4,b_5,b_7\}$ contains at most one vertex
-  of $D$ (namely possibly $b_7$), contradicting 2-domination at $b_3$.
-\item If $a=3$: $a+b\ge3$ trivially.
+\item $p=0$: $b_4,b_5\notin D$ would need $p\ge2$, so $b_4,b_5\in D$;
+  also $b_6\notin D$ would need two of $b_1,b_2,b_8$ in $D$, but
+  $b_1,b_2\notin D$, so $b_6\in D$. Thus $q=3$.
+\item $p=1$: again $b_4,b_5\in D$ (else they would need $p\ge2$), so
+  $q\ge2$ and $p+q\ge3$.
+\item $p=2$: we show $q\ge1$. Otherwise $q=0$, and $b_1\notin D$ or
+  $b_2\notin D$ would need $q\ge2$; hence $b_1,b_2\in D$ and so
+  $b_3\notin D$. But $N(b_3)=\{b_4,b_5,b_7\}$ contains at most one
+  vertex of $D$ (namely possibly $b_7$), contradicting 2-domination
+  at $b_3$.
+\item $p=3$: $p+q\ge3$ trivially.
 \end{itemize}
 
-\emph{Step 2: the tail.} If $c\ge2$, then $|D\cap B|=a+b+c\ge3+2=5$ by
-Step~1, and we are done. The case $c=0$ is impossible: $b_7\notin D$ would
-require both its neighbours $b_3,b_9$ to lie in $D$, in particular
-$b_9\in D$. It remains to treat $c=1$.
+\emph{Step 2: the tail.} If $r\ge2$, then $|D\cap B|=p+q+r\ge3+2=5$
+by Step~1, and we are done. The case $r=0$ is impossible: $b_7\notin D$
+would require both its neighbours $b_3,b_9$ to lie in $D$, but
+$b_9\notin D$ since $r=0$, leaving at most one neighbour in $D$. It
+remains to treat $r=1$.
 
-Suppose $c=1$. If the unique vertex of $D\cap T_0$ is not $b_9$, it is
-$b_7$ or $b_8$. If $b_7\in D$ and $b_8\notin D$, 2-domination at $b_8$
-forces both neighbours $b_6,b_9$ into $D$, contradicting $b_9\notin D$;
-symmetrically $b_8\in D$, $b_7\notin D$ forces $b_9\in D$ via $N(b_7)$.
-Hence the unique tail vertex in $D$ is $b_9$, and
-$b_7,b_8\notin D$. Then 2-domination at $b_7$ (neighbours $b_3,b_9$) gives
-$b_3\in D$, and at $b_8$ (neighbours $b_6,b_9$) gives $b_6\in D$.
+Suppose $r=1$. If the unique vertex of $D\cap Z$ is $b_7$, then
+$b_8\notin D$ and $b_9\notin D$, so $b_8$ has at most one neighbour
+($b_6$) in $D$, contradicting 2-domination at $b_8$. Symmetrically, if
+the unique vertex is $b_8$, then $b_7\notin D$ has at most one
+neighbour ($b_3$) in $D$, a contradiction. Hence the unique tail
+vertex in $D$ is $b_9$, and $b_7,b_8\notin D$. Then 2-domination at
+$b_7$, whose neighbours are $b_3,b_9$, gives $b_3\in D$; and at $b_8$,
+whose neighbours are $b_6,b_9$, gives $b_6\in D$.
 
-We claim $a+b\ge4$ in this case, whence $|D\cap B|\ge5$. Suppose instead
-$a+b\le3$. Since $b_3,b_6\in D$, at most one of $b_1,b_2,b_4,b_5$ lies in
-$D$.
+We claim $p+q\ge4$ in this case, whence $|D\cap B|\ge5$. Suppose
+instead $p+q\le3$. Since $b_3,b_6\in D$, at most one of
+$b_1,b_2,b_4,b_5$ lies in $D$. Split on $b_4$ and $b_5$:
 \begin{itemize}[leftmargin=*]
-\item If $b_4,b_5\notin D$: 2-domination at $b_4$ requires
-  $|D\cap L_0|\ge2$; with $b_3\in D$ this gives $b_1+b_2\ge1$, hence
-  exactly one of $b_1,b_2$ is outside $D$. That vertex has neighbours
-  $b_4,b_5,b_6$, of which only $b_6$ lies in $D$ --- one, not two ---
+\item Both $b_4,b_5\in D$: this already puts two of
+  $\{b_1,b_2,b_4,b_5\}$ in $D$, contradicting ``at most one''.
+\item $b_4,b_5\notin D$: 2-domination at $b_4$ requires $p\ge2$; with
+  $b_3\in D$ this gives at least one of $b_1,b_2$ in $D$, and ``at most
+  one'' then forces exactly one of $b_1,b_2$ outside $D$. That vertex
+  has neighbours $b_4,b_5,b_6$, of which only $b_6$ lies in $D$ ---
+  one, not two --- a contradiction.
+\item Exactly one of $b_4,b_5$ lies in $D$: then $q\ge2$ (that vertex
+  together with $b_6$), so $p\le1$ under the supposition $p+q\le3$;
+  with $b_3\in D$ this gives $p=1$, i.e.\ $b_1,b_2\notin D$. The other
+  of $b_4,b_5$ is outside $D$ and its neighbourhood is exactly $X$,
+  meeting $D$ only in $b_3$ --- one neighbour, not two --- a
   contradiction.
-\item If exactly one of $b_4,b_5$ lies in $D$: then $b_1,b_2\notin D$
-  (at most one extra vertex), so $a=1$ (only $b_3$). The other of
-  $b_4,b_5$ is outside $D$ and its neighbourhood is exactly $L_0$,
-  providing only one neighbour in $D$ --- contradiction.
 \end{itemize}
-Thus $a+b\ge4$ when $c=1$, completing the proof.
+Thus $p+q\ge4$ when $r=1$, completing the proof.
 \end{proof}
 
-In Lean, the same bound is \texttt{gadget\_bound} applied in
-\texttt{block1\_bound} and \texttt{block2\_bound}: neighbour counts in a
-block are rewritten as sums of nine binary indicators
-(\texttt{count\_neighbors\_eq}), the eight conditions at the
-non-articulation vertices become the inequalities of
-\texttt{gadget\_arith} (in unified form
-$2\le 2x_i+\sum_{j\in N(b_i)}x_j$), and \texttt{omega} discharges the
-resulting arithmetic. The case argument above is the human-readable
-content of that arithmetic step.
+\begin{proposition}[Lower bound for $\gamma_2(C)$]\label{prop:gamma}
+$\gamma_2(C)\ge24$.
+\end{proposition}
 
-\paragraph{Counting.} The sets $L$, $D\cap B_1$, and $D\cap B_2$ are
-pairwise disjoint subsets of $D$, of sizes $14$, at least $5$, and at
-least $5$. Hence every 2-dominating set $D$ has
+\begin{proof}
+Let $D$ be any 2-dominating set of $C$. By Lemma~\ref{lem:leaves},
+$L\subseteq D$ with $|L|=14$. By Lemma~\ref{lem:gadget} applied to
+each gadget, $|D\cap B_1|\ge5$ and $|D\cap B_2|\ge5$. The three sets
+$L$, $D\cap B_1$, and $D\cap B_2$ are pairwise disjoint, since $L$,
+$B_1$, and $B_2$ are pairwise disjoint parts of the vertex partition.
+Hence
 \[
-|D|\ \ge\ 14+5+5\ =\ 24,
+|D|\ \ge\ |L|+|D\cap B_1|+|D\cap B_2|\ \ge\ 14+5+5\ =\ 24.
 \]
-and therefore $\gamma_2(C)\ge24$. This is \texttt{card\_of\_twoDom} and
-\texttt{gamma2\_ge} in \texttt{Gamma2.lean}. Only the lower bound is
-asserted; the exact value of $\gamma_2(C)$ is not needed here.
+Since $D$ was arbitrary, the minimum cardinality of a 2-dominating
+set is at least $24$, i.e.\ $\gamma_2(C)\ge24$.
+\end{proof}
 
-\subsection{The mode term: $|M|=14$}
+\subsection{The first matching term}
 
-Proposition~\ref{prop:derived} gives $M=L$ exactly, so $|M|=14$. The
-subtle point is the tie at frequency $14$ between degrees $1$ and $3$,
-resolved by the second clause in the file definition of $M$ in favour of
-the leaves (\texttt{M\_eq}, \texttt{M\_card} in \texttt{Graph.lean}).
+\begin{proposition}[The matching term over $V\setminus\Ad$]\label{prop:mu1}
+$\mu\bigl(C[V\setminus\Ad]\bigr)\le9$.
+\end{proposition}
 
-\subsection{The first matching term: $\mu(C[V\setminus\Ad])\le9$}
+\begin{proof}
+By Proposition~\ref{prop:derived}, $\Ad=L$, so
+$V\setminus\Ad=\{0\}\cup B_1\cup B_2$ has $1+9+9=19$ vertices. A
+matching with $k$ edges uses $2k$ distinct vertices, so $2k\le19$ and
+$k\le9$. Hence every matching in $C[V\setminus\Ad]$ has at most $9$
+edges, i.e.\ $\mu(C[V\setminus\Ad])\le9$. No finer classification of
+the edges is needed for this bound.
+\end{proof}
 
-By Proposition~\ref{prop:derived}, $V\setminus\Ad$ is the hub together
-with the two gadgets: $1+9+9=19$ vertices. Any matching in the induced
-subgraph uses two distinct vertices per edge, so a matching with $k$
-edges satisfies $2k\le19$, i.e.\ $k\le9$. Hence
-$\mu(C[V\setminus\Ad])\le9$. This is an upper bound only; the exact
-matching number is not asserted. In Lean it is \texttt{mu1\_le\_nine} in
-\texttt{Matching.lean}, from the generic bound
-\texttt{matchingNumber\_le\_of\_card\_le} applied to a $19$-vertex induced
-subgraph.
+\subsection{The second matching term}
 
-\subsection{The second matching term: $\mu(C[\NA])=0$}
+\begin{proposition}[The matching term over $\NA$]\label{prop:muNA}
+$\mu\bigl(C[\NA]\bigr)=0$.
+\end{proposition}
 
+\begin{proof}
 By Proposition~\ref{prop:derived},
-$\NA=\{3,6,9,12,15,18\}$. This set is independent in $C$: the neighbours
-of $3$ are $4,5,7$; of $6$ are $1,2,8$; of $9$ are $7,8,0$; of $12$ are
-$13,14,16$; of $15$ are $10,11,17$; of $18$ are $16,17,0$ --- none lies in
-$\NA$. Hence $C[\NA]$ has no edges at all, its only matching is empty,
-and $\mu(C[\NA])=0$ exactly. In Lean this is \texttt{NA2\_independent}
-(\texttt{Graph.lean}) and \texttt{mu\_na2\_zero} (\texttt{Matching.lean}).
+$\NA=\{3,6,9,12,15,18\}$. This set is independent in $C$: from the
+edge list the neighbourhoods are
+\[
+\begin{aligned}
+N(3)&=\{4,5,7\}, & N(6)&=\{1,2,8\}, & N(9)&=\{0,7,8\},\\
+N(12)&=\{13,14,16\}, & N(15)&=\{10,11,17\}, & N(18)&=\{0,16,17\},
+\end{aligned}
+\]
+and none of these sets meets $\NA$. Hence $C[\NA]$ has no edges at
+all, its only matching is the empty matching, and
+$\mu(C[\NA])=0$.
+\end{proof}
 
 \subsection{Conclusion}
-
-Table~\ref{tab:values} collects the four quantities with their exact or
-one-sided status.
 
 \begin{table}[ht]
 \centering
@@ -428,113 +430,48 @@ $\mu(C[\NA])$ & $0$ & exact\\
 Right-hand side of \eqref{eq:395a} & $\le14+9+0=23$ & $<24\le\gamma_2(C)$\\
 \bottomrule
 \end{tabular}
-\caption{The four quantities for $C$. Only the displayed one-sided bounds
-are needed; exact values of $\gamma_2(C)$ and $\mu(C[V\setminus\Ad])$ are
-not claimed.}
+\caption{The four quantities for $C$. Only the displayed one-sided
+bounds are needed; exact values of $\gamma_2(C)$ and of
+$\mu(C[V\setminus\Ad])$ are not claimed.}
 \label{tab:values}
 \end{table}
 
-Since $C$ is connected and
-$24\le\gamma_2(C)$ while
-$|M|+\mu(C[V\setminus\Ad])+\mu(C[\NA])\le23$, inequality
-\eqref{eq:395a} fails for $C$. This proves Theorem~\ref{thm:main}:
-WOWII Conjecture~395a, in the formalised variant of
-Definition~1--3 and \eqref{eq:395a}, is false. \qed
-
-\section{Lean formalisation status}
-
-The Lean development is in namespace \texttt{ProofGen.WOWII395a}, split
-across five files \cite{proofgen}:
-\begin{itemize}[leftmargin=*]
-\item \texttt{Core.lean}: the edge set \texttt{CedgeSet} ($40$ edges),
-  the graph \texttt{C} on \texttt{Fin 33}, the degree table
-  \texttt{degTable} with \texttt{degree\_eq\_degTable}, and connectivity
-  via \texttt{reachable\_zero} / \texttt{connected}.
-\item \texttt{Graph.lean}: \texttt{freq}, \texttt{M}, \texttt{Ad},
-  \texttt{A2}, \texttt{NA2}, \texttt{B1}, \texttt{B2}, \texttt{Leaf};
-  the equalities \texttt{M\_eq} ($M=L$), \texttt{Ad\_eq}, \texttt{A2\_eq},
-  \texttt{NA2\_eq}; independence \texttt{NA2\_independent}; and
-  \texttt{connected\_C}.
-\item \texttt{Gamma2.lean}: \texttt{IsTwoDom}, \texttt{gamma2},
-  \texttt{localNbrs}, \texttt{count\_neighbors\_eq},
-  \texttt{gadget\_arith}, \texttt{gadget\_bound},
-  \texttt{block1\_bound}, \texttt{block2\_bound},
-  \texttt{Leaf\_subset\_of\_twoDom}, \texttt{card\_of\_twoDom}, and
-  \texttt{gamma2\_ge} ($24\le\gamma_2$).
-\item \texttt{Matching.lean}: \texttt{IsMatchingPairSet},
-  \texttt{MatchingNumber}, the generic bound from
-  $2\cdot(\text{matching size})\le(\text{number of vertices})$
-  (\texttt{matching\_card\_le\_two\_mul},
-  \texttt{matchingNumber\_le\_of\_card\_le}), \texttt{mu1\_le\_nine}, and
-  \texttt{mu\_na2\_zero}.
-\item \texttt{Main.lean}: the headline theorem at line~37,
-  \texttt{ProofGen.WOWII395a.conjecture395a\_false}, stated as the
-  negation of \eqref{eq:395a} for $C$ with the file definitions, proved
-  by \texttt{omega} from \texttt{gamma2\_ge}, \texttt{M\_card},
-  \texttt{mu1\_le\_nine}, and \texttt{mu\_na2\_zero}; followed by
-  \texttt{\#print axioms} audits (lines~52--56).
-\end{itemize}
-
-\paragraph{Verification mechanism.} Finite facts --- the degree table,
-$M=L$, $\Ad=L$, the sets $\Atwo$ and $\NA$, neighbourhood tables, and
-gadget adjacency --- are proved by kernel \texttt{decide} after reduction
-to the degree table. The $\gamma_2$ lower bound is structural:
-\texttt{count\_neighbors\_eq} rewrites neighbour counts as indicator sums
-(which needs the fact that the first eight vertices of each gadget have
-no neighbours outside the gadget), \texttt{gadget\_arith} is discharged
-by \texttt{omega}, and leaf forcing plus disjoint counting gives
-$|D|\ge24$. There is no \texttt{native\_decide} and no \texttt{sorry} in
-these files (the words occur only in a comment in \texttt{Main.lean}
-stating that they are not used).
-
-\paragraph{Build and axioms.} In this repository,
-\texttt{lake build ProofGen.Conjecture395a} and the full
-\texttt{lake build} both complete with exit~$0$ (the latter $19520$
-jobs, with pre-existing linter warnings in unrelated modules). The
-\texttt{\#print axioms} audit in \texttt{Main.lean} reports, for
-\texttt{conjecture395a\_false}, \texttt{gamma2\_ge},
-\texttt{mu1\_le\_nine}, \texttt{mu\_na2\_zero}, and \texttt{connected\_C},
-only \texttt{[propext, Classical.choice, Quot.sound]}.
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The graph $C$ of Section~\ref{sec:construction} is connected by
+Proposition~\ref{prop:connected} and has $33$ vertices. By
+Proposition~\ref{prop:gamma}, $\gamma_2(C)\ge24$. By
+Proposition~\ref{prop:derived}, $|M|=14$. By
+Proposition~\ref{prop:mu1}, $\mu(C[V\setminus\Ad])\le9$, and by
+Proposition~\ref{prop:muNA}, $\mu(C[\NA])=0$. Therefore
+\[
+|M|+\mu\bigl(C[V\setminus\Ad]\bigr)+\mu\bigl(C[\NA]\bigr)
+\ \le\ 14+9+0\ =\ 23\ <\ 24\ \le\ \gamma_2(C),
+\]
+so \eqref{eq:395a} fails for $C$. Hence WOWII Conjecture~395a is
+false.
+\end{proof}
 
 \begin{remark}[Honest scope]
-The Lean formalisation proves exactly the statements used here:
-connectivity of $C$; $|M|=14$; $\gamma_2(C)\ge24$ (lower bound only);
-$\mu(C[V\setminus\Ad])\le9$ (upper bound only); and $\mu(C[\NA])=0$.
-It does not determine the exact values of $\gamma_2(C)$ or of
-$\mu(C[V\setminus\Ad])$, and none is claimed in this paper. The
-definitions of $\gamma_2$ and $\mu$ are the local file definitions
-($\operatorname{sInf}$/$\operatorname{sSup}$ over $\mathbb{N}$ in
-\texttt{Gamma2.lean} and \texttt{Matching.lean}); the refutation is of
-Conjecture~395a in the formalised variant \eqref{eq:395a} with those
-definitions, which is the variant stated in the repository
-\cite{proofgen}. No claim is made about modified variants with different
-conventions.
+The argument proves exactly the statements used above: $C$ is
+connected; $|M|=14$; $\gamma_2(C)\ge24$ (lower bound only); and
+$\mu(C[V\setminus\Ad])\le9$ (upper bound only), with
+$\mu(C[\NA])=0$. It does not determine the exact values of
+$\gamma_2(C)$ or of $\mu(C[V\setminus\Ad])$, and none is claimed.
 \end{remark}
+
+\section*{Formal verification}
+A machine-checked formalisation of this graph and of each bound above
+exists and was checked independently of this exposition; the proofs
+above do not rely on it and are complete from the adjacency table by
+the counting and case analysis given.
 
 \begin{thebibliography}{9}
 
 \bibitem{wowii}
 E.~DeLaVina, \emph{Written on the Wall~II} (WOWII), Conjecture~395a,
-Department of Mathematics and Statistics, University of Houston--Downtown.
+Department of Mathematics and Statistics, University of
+Houston--Downtown.
 \newline\texttt{https://www.uhd.edu/academics/sciences/mathematics-statistics/wowii/index.html}
-(as cited in this repository).
-
-\bibitem{proofgen}
-Rajveersinh Pardeshi and Ayan Asthana (ProofGen Project),
-\texttt{ProofGen/Conjecture395a/} (\texttt{Core.lean},
-\texttt{Graph.lean}, \texttt{Gamma2.lean}, \texttt{Matching.lean},
-\texttt{Main.lean}), theorem
-\texttt{ProofGen.WOWII395a.conjecture395a\_false} (\texttt{Main.lean},
-line~37), this repository (Lean~4.36.0/Mathlib). The statement
-\eqref{eq:395a} is as recorded in the repository \texttt{README.md},
-``WOWII Conjecture 395a'' section.
-
-\bibitem{mathlib}
-The Mathlib Community, \emph{Mathlib4}: \texttt{SimpleGraph} basic,
-connectivity, and finiteness API (imports in
-\texttt{ProofGen/Conjecture395a/Core.lean} and
-\texttt{Gamma2.lean}), Lean~4.36.0 toolchain of this repository.
-\newline\texttt{https://github.com/leanprover-community/mathlib4}
 
 \end{thebibliography}
 

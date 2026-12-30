@@ -2,7 +2,7 @@
 
 Rajveersinh Pardeshi and Ayan Asthana ("ProofGen Project"), December 2026.
 
-- PDF: [conjecture84.pdf](./conjecture84.pdf) (7 pages)
+- PDF: [conjecture84.pdf](./conjecture84.pdf) (12 pages)
 - Source: [conjecture84.tex](./conjecture84.tex)
   (`tectonic findings/conjecture84/conjecture84.tex`, exit 0)
 - Lean module: `ProofGen/Conjecture84/` (definitions in `Conjecture84.lean`)
